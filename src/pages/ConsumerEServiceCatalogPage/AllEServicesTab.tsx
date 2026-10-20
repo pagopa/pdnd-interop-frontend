@@ -4,7 +4,7 @@ import { EServiceCatalogGrid, EServiceCatalogGridSkeleton } from './components'
 import { EServiceQueries } from '@/api/eservice'
 import { FiltersSection } from '@/components/shared/Filters/FiltersSection'
 import { MIPagination } from '@pagopa/mui-italia'
-import { Stack } from '@mui/material'
+import { Box } from '@mui/material'
 import { useAutocompleteTextInput } from '@pagopa/interop-fe-commons'
 import { useFilters } from '@/hooks/useFilters'
 import type {
@@ -268,12 +268,7 @@ const AllEServicesTab: React.FC = () => {
 
   // Only e-service published or suspended can be shown in the catalog
   // const states: Array<EServiceDescriptorState> = ['PUBLISHED', 'SUSPENDED']
-  const query = {
-    ...paginationParams,
-    ...payload,
-    groupByTemplate: true,
-    sortBy: sortBy as EServiceSortBy,
-  }
+  const query = { ...paginationParams, ...payload, sortBy: sortBy as EServiceSortBy }
 
   const { data } = useQuery({
     ...EServiceQueries.queryCatalogList(query),
@@ -302,17 +297,17 @@ const AllEServicesTab: React.FC = () => {
         sorting={sorting}
         results={data?.pagination.totalCount}
       />
-      <Stack gap={3}>
-        <EServiceCatalogWrapper params={query} />
-        {data && data.pagination.totalCount !== 0 && (
+      <EServiceCatalogWrapper params={query} />
+      {data && data.pagination.totalCount !== 0 && (
+        <Box mt={3}>
           <MIPagination
             page={paginationProps.page}
             itemsPerPageOptions={paginationProps.itemsPerPageOptions}
             count={getTotalPageCount(data?.pagination.totalCount)}
             onChange={(_, page) => paginationProps.onPageChange(page)}
           />
-        )}
-      </Stack>
+        </Box>
+      )}
     </>
   )
 }
@@ -321,7 +316,7 @@ const EServiceCatalogWrapper: React.FC<{ params: CatalogFilterPayload }> = ({ pa
   const { data, isFetching } = useQuery(EServiceQueries.queryCatalogList(params))
 
   if (!data && isFetching) return <EServiceCatalogGridSkeleton />
-  return <EServiceCatalogGrid catalog={data?.results} />
+  return <EServiceCatalogGrid eservices={data?.results} />
 }
 
 export default AllEServicesTab
