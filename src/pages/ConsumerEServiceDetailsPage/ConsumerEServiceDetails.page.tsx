@@ -41,6 +41,8 @@ const ConsumerEServiceDetailsPage: React.FC = () => {
 
   const { primary, secondary, menu } = useActions()
 
+  const { primary, secondary } = useConsumerEServiceActions()
+
   useTrackPageViewEvent('INTEROP_CATALOG_READ', {
     eserviceId: descriptor?.eservice.id,
     descriptorId: descriptor?.id,
