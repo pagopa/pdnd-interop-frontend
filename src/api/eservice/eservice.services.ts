@@ -48,6 +48,7 @@ import type {
 import type { AttributeKey } from '@/types/attribute.types'
 import { getAllFromPaginated, waitFor } from '@/utils/common.utils'
 import { sanitizeImportEserviceFileName } from '@/utils/eservice.utils'
+import type { UseCase } from '@/types/useCase.types'
 
 async function queryCatalogList(query: CatalogFilterPayload) {
   const response = await axiosInstance.post<CatalogQueryResults>(
@@ -81,6 +82,13 @@ async function getCompactCatalogList(params: GetCompactCatalogEServicesParams) {
 async function getFeaturedEServicesCatalog() {
   const response = await axiosInstance.get<Array<CatalogEService>>(
     `${BACKEND_FOR_FRONTEND_URL}/catalog/featured`
+  )
+  return response.data
+}
+
+async function getUseCases() {
+  const response = await axiosInstance.get<Array<UseCase>>(
+    `${BACKEND_FOR_FRONTEND_URL}/catalog/use-cases`
   )
   return response.data
 }
@@ -879,4 +887,5 @@ export const EServiceServices = {
   updateEServiceDelegationFlagsAfterPublication,
   queryCatalogList,
   getFeaturedEServicesCatalog,
+  getUseCases,
 }
