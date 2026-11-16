@@ -143,6 +143,9 @@ export type EServiceProducerCategory =
   | "ISTITUTI_RICERCA"
   | "STAZIONI_APPALTANTI_GESTORI_PUBBLICI_SERVIZI";
 
+/** Role of the requester in a producer delegation */
+export type RequesterDelegationRole = "DELEGATE" | "DELEGATOR";
+
 /** Sort criteria for the catalog query */
 export type EServiceSortBy =
   | "NAME_ASC"
@@ -315,28 +318,6 @@ export interface LocalizedText {
 export interface Dependency {
   id: string;
   value: string;
-}
-
-export interface PatchUpdateEServiceSeed {
-  /**
-   * @minLength 5
-   * @maxLength 60
-   */
-  name?: string;
-  /**
-   * @minLength 10
-   * @maxLength 400
-   */
-  description?: string;
-  /** EService Descriptor State */
-  technology?: EServiceTechnology;
-  /** Risk Analysis Mode */
-  mode?: EServiceMode;
-  isSignalHubEnabled?: boolean;
-  isConsumerDelegable?: boolean;
-  isClientAccessDelegable?: boolean;
-  personalData?: boolean | null;
-  asyncExchange?: boolean | null;
 }
 
 export interface UpdateEServiceSeed {
@@ -967,6 +948,8 @@ export interface CatalogFilterPayload {
   mode?: EServiceMode;
   /** If true, returns only e-services with Signal Hub enabled */
   onlySignalHubEnabled?: boolean;
+  /** Filter by the requester role in producer delegations */
+  requesterDelegationRoles?: RequesterDelegationRole[];
   /**
    * Returns only e-services belonging to the given template collection
    * @format uuid
@@ -1072,20 +1055,6 @@ export interface CompactEService {
 
 export interface CompactEServices {
   results: CompactEService[];
-  pagination: Pagination;
-}
-
-export interface CompactCatalogEService {
-  /** @format uuid */
-  id: string;
-  name: string;
-  producer: CompactOrganization;
-  personalData?: boolean;
-  activeDescriptor?: CompactDescriptor;
-}
-
-export interface CompactCatalogEServices {
-  results: CompactCatalogEService[];
   pagination: Pagination;
 }
 
@@ -2329,8 +2298,6 @@ export interface VerifiedTenantAttributeSeed {
   id: string;
   /** @format uuid */
   agreementId: string;
-  /** @format uuid */
-  delegationId?: string;
   /** @format date-time */
   expirationDate?: string;
 }
@@ -2943,7 +2910,6 @@ export interface Problem {
   detail?: string;
   /** @minItems 1 */
   errors?: ProblemError[];
-  userMessage?: string;
 }
 
 export interface UpdateEServiceTemplateVersionSeed {
@@ -3567,38 +3533,6 @@ export interface GetEServicesCatalogParams {
   /**
    * @format int32
    * @min 1
-   * @max 50
-   */
-  limit: number;
-}
-
-export interface GetCompactCatalogEServicesParams {
-  /** Query to filter EServices by name */
-  q?: string;
-  /**
-   * comma separated sequence of states
-   * @default []
-   */
-  states?: EServiceDescriptorState[];
-  /**
-   * comma separated sequence of agreement states to filter the response with
-   * @default []
-   */
-  agreementStates?: AgreementState[];
-  /** EService Mode filter */
-  mode?: EServiceMode;
-  /** EService isConsumerDelegable filter */
-  isConsumerDelegable?: boolean;
-  /** if "TRUE" only e-services that handle personal data will be returned, if "FALSE" only non-personal data e-services will be returned, if not present all e-services will be returned, if "DEFINED" all e-services with a defined personal data flag will be returned */
-  personalData?: PersonalDataFilter;
-  /**
-   * @format int32
-   * @min 0
-   */
-  offset: number;
-  /**
-   * @format int32
-   * @min 1
    * @max 200
    */
   limit: number;
@@ -4031,14 +3965,6 @@ export interface DeleteEServiceParams {
 }
 
 export interface UpdateEServiceByIdParams {
-  /**
-   * The E-Service id to update
-   * @format uuid
-   */
-  eServiceId: string;
-}
-
-export interface PatchUpdateEServiceByIdParams {
   /**
    * The E-Service id to update
    * @format uuid
@@ -5061,12 +4987,12 @@ export interface UpdateVerifiedAttributeParams {
   attributeId: string;
 }
 
+export interface RevokeVerifiedAttributePayload {
+  /** @format uuid */
+  agreementId: string;
+}
+
 export interface RevokeVerifiedAttributeParams {
-  /**
-   * The ID of the producer Delegation
-   * @format uuid
-   */
-  delegationId?: string;
   /**
    * Tenant id which attribute needs to be verified
    * @format uuid
@@ -7530,19 +7456,8 @@ export namespace Tenants {
        */
       attributeId: string;
     };
-    export type RequestQuery = {
-      /**
-       * Agreement id related to the Verified attribute revocation
-       * @format uuid
-       */
-      agreementId: string;
-      /**
-       * The ID of the producer Delegation
-       * @format uuid
-       */
-      delegationId?: string;
-    };
-    export type RequestBody = never;
+    export type RequestQuery = {};
+    export type RequestBody = RevokeVerifiedAttributePayload;
     export type RequestHeaders = {};
     export type ResponseBody = void;
   }
@@ -7730,7 +7645,7 @@ export namespace Catalog {
       /**
        * @format int32
        * @min 1
-       * @max 50
+       * @max 200
        */
       limit: number;
     };
@@ -7753,52 +7668,6 @@ export namespace Catalog {
     export type RequestBody = CatalogFilterPayload;
     export type RequestHeaders = {};
     export type ResponseBody = CatalogEServices;
-  }
-
-  /**
-   * @description Retrieves a lightweight list of catalog EServices, meant to populate selects and autocomplete inputs
-   * @tags eservices
-   * @name GetCompactCatalogEServices
-   * @summary Retrieves a lightweight list of catalog EServices
-   * @request GET:/catalog/eservices
-   * @secure
-   */
-  export namespace GetCompactCatalogEServices {
-    export type RequestParams = {};
-    export type RequestQuery = {
-      /** Query to filter EServices by name */
-      q?: string;
-      /**
-       * comma separated sequence of states
-       * @default []
-       */
-      states?: EServiceDescriptorState[];
-      /**
-       * comma separated sequence of agreement states to filter the response with
-       * @default []
-       */
-      agreementStates?: AgreementState[];
-      /** EService Mode filter */
-      mode?: EServiceMode;
-      /** EService isConsumerDelegable filter */
-      isConsumerDelegable?: boolean;
-      /** if "TRUE" only e-services that handle personal data will be returned, if "FALSE" only non-personal data e-services will be returned, if not present all e-services will be returned, if "DEFINED" all e-services with a defined personal data flag will be returned */
-      personalData?: PersonalDataFilter;
-      /**
-       * @format int32
-       * @min 0
-       */
-      offset: number;
-      /**
-       * @format int32
-       * @min 1
-       * @max 200
-       */
-      limit: number;
-    };
-    export type RequestBody = never;
-    export type RequestHeaders = {};
-    export type ResponseBody = CompactCatalogEServices;
   }
 
   /**
@@ -8644,28 +8513,6 @@ export namespace Eservices {
     };
     export type RequestQuery = {};
     export type RequestBody = UpdateEServiceSeed;
-    export type RequestHeaders = {};
-    export type ResponseBody = CreatedResource;
-  }
-
-  /**
-   * @description Partially updates the general information of the specified E-Service
-   * @tags eservices
-   * @name PatchUpdateEServiceById
-   * @summary Partially updates E-Service general information
-   * @request PATCH:/eservices/{eServiceId}
-   * @secure
-   */
-  export namespace PatchUpdateEServiceById {
-    export type RequestParams = {
-      /**
-       * The E-Service id to update
-       * @format uuid
-       */
-      eServiceId: string;
-    };
-    export type RequestQuery = {};
-    export type RequestBody = PatchUpdateEServiceSeed;
     export type RequestHeaders = {};
     export type ResponseBody = CreatedResource;
   }
