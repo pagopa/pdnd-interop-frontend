@@ -15,11 +15,11 @@ import type {
   ProducerEServiceMonitoring,
   ProducerEServiceMonitoringSaturation,
 } from '../api.generatedTypes'
-import type { MonitoringConsumerPurposes } from './producer.types'
 import {
   withDefaultEServiceMonitoringSaturationParams,
   type GetProducerEServiceMonitoringSaturationRequest,
 } from './producer.monitoring'
+import type { MonitoringConsumerPurposes } from './producer.types'
 
 async function getDashboard(): Promise<ProducerDashboard> {
   // Dev-only offline mock. `import.meta.env.DEV` is statically false in production builds,

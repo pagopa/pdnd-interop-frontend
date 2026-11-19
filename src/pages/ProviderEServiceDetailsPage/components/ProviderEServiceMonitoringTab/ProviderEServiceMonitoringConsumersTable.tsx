@@ -136,14 +136,6 @@ export function ProviderEServiceMonitoringConsumersTable({
     )
   }
 
-  if (!isPending && data?.results.length === 0) {
-    return (
-      <Box sx={{ mt: 3 }} aria-busy={isFetching}>
-        <EmptyTableState message={t('empty')} />
-      </Box>
-    )
-  }
-
   if (isEmpty) {
     return (
       <NoItemResults padding={1} borderRadius={0}>
