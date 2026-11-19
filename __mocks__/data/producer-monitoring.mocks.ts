@@ -2,7 +2,6 @@ import type {
   GetProducerEServiceMonitoringArchivingParams,
   GetProducerEServiceMonitoringConsumerPurposesParams,
   GetProducerEServiceMonitoringParams,
-  GetProducerEServiceMonitoringSaturationParams,
   DateNameSortBy,
   MonitoringArchiving,
   ProducerEServiceMonitoring,
@@ -14,6 +13,10 @@ import type {
   MonitoringConsumerPurposeItem,
   MonitoringConsumerPurposes,
 } from '@/api/producer/producer.types'
+import {
+  type GetProducerEServiceMonitoringSaturationRequest,
+  withDefaultEServiceMonitoringSaturationParams,
+} from '@/api/producer/producer.monitoring'
 import { NotFoundError } from '@/utils/errors.utils'
 import {
   mockProducerDashboardConsumerEServices,
@@ -231,16 +234,17 @@ export function getMockProducerEServiceMonitoringArchiving({
 }
 
 export function getMockProducerEServiceMonitoringSaturation(
-  {
+  params: GetProducerEServiceMonitoringSaturationRequest,
+  descriptor?: ProducerEServiceDescriptor
+): ProducerEServiceMonitoringSaturation {
+  const {
     eserviceId,
     descriptorId: requestedDescriptorId,
     offset,
     limit,
     q,
     sortBy = 'PERCENTAGE_DESC',
-  }: GetProducerEServiceMonitoringSaturationParams,
-  descriptor?: ProducerEServiceDescriptor
-): ProducerEServiceMonitoringSaturation {
+  } = withDefaultEServiceMonitoringSaturationParams(params)
   const { saturation: fixture } = getKnownDescriptorFixture(
     {
       eserviceId,
