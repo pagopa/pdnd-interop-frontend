@@ -764,7 +764,7 @@
       },
       "consumers": {
         "title": "Expected threshold consumption per consumer",
-        "description": "View the consumers of this version sorted by expected consumption of the API call threshold.",
+        "description": "View the consumers of the e-service sorted by expected consumption of the API call threshold.",
         "columns": {
           "consumer": "Consumer name",
           "purposes": "Purposes created",
@@ -780,7 +780,15 @@
         "loading": "Loading expected consumption per consumer",
         "loadError": "Expected consumption per consumer could not be loaded.",
         "retry": "Retry",
-        "empty": "There are no consumers with active purposes for this e-service"
+        "empty": "There are no consumers with active purposes for this e-service",
+        "monitoringConsumersPage": {
+          "eservice": "E-service",
+          "dailyCallsPerConsumer": "Threshold per consumer",
+          "customizedQuotaConsumersOnConsumers": "Custom quotas/total number of consumers",
+          "dailyCallsTotal": "Total threshold",
+          "goToAnotherVersion": "Go to another version",
+          "editThreshold": "Edit threshold"
+        }
       },
       "versions": {
         "title": "E-service versions and agreement requests",
