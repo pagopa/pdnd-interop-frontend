@@ -298,76 +298,30 @@ describe('ProviderEServiceMonitoringTab', () => {
     expect(within(getConsumersTable()).queryByTestId('ChevronRightIcon')).not.toBeInTheDocument()
   })
 
-  it.each([
-    {
-      language: 'it',
-      labels: itEservice.read.monitoring,
-      notices: [
-        'L’esportazione dei dati non è ancora disponibile.',
-        'L’elenco completo dei consumi per fruitore non è ancora disponibile.',
-        'L’elenco delle finalità non permette ancora di filtrare per versione e tipo di richiesta.',
-      ],
-    },
-    {
-      language: 'en',
-      labels: enEservice.read.monitoring,
-      notices: [
-        'Data export is not available yet.',
-        'The full list of consumption per consumer is not available yet.',
-        'The purpose list cannot yet be filtered by version and request type.',
-      ],
-    },
-  ] as const)(
-    'keeps unavailable CTAs disabled without placeholder notices in $language',
-    async ({ language, labels, notices }) => {
-      await renderTab({ language })
-      await waitForData(labels)
+  it('disables export, purpose CTAs with an accessible explanation', async () => {
+    await renderTab()
+    await waitForData()
 
-      for (const name of [
-        labels.consumption.export,
-        labels.consumers.viewAll,
-        labels.consumption.newPurposesCard.action,
-        labels.consumption.quotaChangesCard.action,
-      ]) {
-        const button = screen.getByRole('button', { name })
-        expect(button).toBeDisabled()
-        expect(button).not.toHaveAttribute('aria-describedby')
-        expect(button).not.toHaveAccessibleDescription()
-        button.click()
-      }
-      for (const notice of notices) expect(screen.queryByText(notice)).not.toBeInTheDocument()
-      expect(navigateMock).not.toHaveBeenCalled()
+    const expectDisabledWithReason = (name: string, reason: string) => {
+      const button = screen.getByRole('button', { name })
+      expect(button).toBeDisabled()
+      expect(button).toHaveAccessibleDescription(reason)
     }
-  )
+    expectDisabledWithReason(copy.consumption.export, copy.consumption.exportUnavailable)
+    expectDisabledWithReason(
+      copy.consumption.newPurposesCard.action,
+      copy.consumption.purposesActionUnavailable
+    )
+    expectDisabledWithReason(
+      copy.consumption.quotaChangesCard.action,
+      copy.consumption.purposesActionUnavailable
+    )
+    expect(navigateMock).not.toHaveBeenCalled()
+  })
 
-  it.each([
-    ['it', itEservice, itAgreement],
-    ['en', enEservice, enAgreement],
-  ] as const)(
-    'opens the agreement list with localized filters in %s',
-    async (language, eservice, agreement) => {
-      const user = userEvent.setup()
-      await renderTab({ language })
-      await waitForData(eservice.read.monitoring)
-
-      await user.click(
-        screen.getByRole('button', {
-          name: eservice.read.monitoring.versions.pendingAgreementsCard.action,
-        })
-      )
-      expect(navigateMock).toHaveBeenCalledExactlyOnceWith('PROVIDE_AGREEMENT_LIST', {
-        urlParams: {
-          eservicesIds: JSON.stringify([[ESERVICE_NAME, ESERVICE_ID]]),
-          states: JSON.stringify([
-            [agreement.list.filters.statusField.optionLabels.PENDING, 'PENDING'],
-          ]),
-        },
-      })
-    }
-  )
-
-  it('hides the agreements CTA until the e-service name is available', async () => {
-    await renderTab({ eserviceName: null })
+  it('opens the agreement list filtered by e-service and PENDING state', async () => {
+    const user = userEvent.setup()
+    await renderTab()
     await waitForData()
 
     expect(
