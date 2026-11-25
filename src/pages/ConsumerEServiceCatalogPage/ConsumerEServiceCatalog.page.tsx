@@ -5,14 +5,14 @@ import { ProductUpdatesBanner } from '@/components/shared/banners/ProductUpdates
 import { Tab, useTheme } from '@mui/material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import { useActiveTab } from '@/hooks/useActiveTab'
+import FeaturedTab from './FeaturedTab'
 import AllEServicesTab from './AllEServicesTab'
-import FeaturedEServicesTab from './FeaturedEServicesTab'
 
 const ConsumerEServiceCatalogPage: React.FC = () => {
   const { t } = useTranslation('pages', { keyPrefix: 'consumerEServiceCatalog' })
   const theme = useTheme()
 
-  const { activeTab, updateActiveTab } = useActiveTab('featuredEServices')
+  const { activeTab, updateActiveTab } = useActiveTab('featured')
 
   return (
     <PageContainer title={t('title')} description={t('description')}>
