@@ -7785,6 +7785,22 @@ export namespace Catalog {
   }
 
   /**
+   * @description Retrieves at most 12 EServices of the catalog. The most recent EService is first. The requester has the certified attributes that each EService requires. The requester has no active or suspended agreement for these EServices.
+   * @tags eservices
+   * @name GetFeaturedEServicesCatalog
+   * @summary Retrieves the featured EServices of the catalog
+   * @request GET:/catalog/featured
+   * @secure
+   */
+  export namespace GetFeaturedEServicesCatalog {
+    export type RequestParams = {};
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = CatalogEService[];
+  }
+
+  /**
    * @description Retrieves a lightweight list of catalog EServices, meant to populate selects and autocomplete inputs
    * @tags eservices
    * @name GetCompactCatalogEServices
