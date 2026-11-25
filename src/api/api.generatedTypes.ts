@@ -193,6 +193,14 @@ export type CatalogQueryResult =
       resultType: "template";
     } & CatalogTemplateInstancesGroupQueryResult);
 
+export type CatalogQueryResult =
+  | ({
+      resultType: "eservice";
+    } & CatalogEServiceQueryResult)
+  | ({
+      resultType: "template";
+    } & CatalogTemplateInstancesGroupQueryResult);
+
 /** models the reject payload for this purpose version. */
 export interface RejectPurposeVersionPayload {
   rejectionReason: string
