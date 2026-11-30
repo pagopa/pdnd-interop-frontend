@@ -87,7 +87,7 @@ const ConsumerEServiceTemplateInstancesGroupPage: React.FC = () => {
   const { sortBy } = sorting
 
   const payload: Partial<CatalogFilterPayload> = {
-    keyword: filters.keyword === undefined || filters.keyword === '' ? undefined : filters.keyword,
+    keyword: filters.keyword && filters.keyword !== '' ? filters.keyword : undefined,
     producersIds:
       Array.isArray(filters.producersIds) && filters.producersIds?.length > 0
         ? filters.producersIds
