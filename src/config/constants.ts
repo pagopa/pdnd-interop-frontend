@@ -48,7 +48,6 @@ export const purposeTemplateGuideLink = `${DOCUMENTATION_URL}/riferimenti-tecnic
 export const archiveEserviceGuideLink = `${DOCUMENTATION_URL}/riferimenti-tecnici/e-service/operazioni-e-ciclo-di-vita`
 export const archivingGuideLink = `${DOCUMENTATION_URL}/riferimenti-tecnici/e-service/archiviazione`
 export const eserviceIntegrationGuideLink = `${DOCUMENTATION_URL}`
-export const checksumGuideLink = `${DOCUMENTATION_URL}#verificare-lintegrita-di-un-file-di-interfaccia`
 
 export const GRACE_PERIOD_DAYS_OPTIONS = [
   30, 60, 90, 120,

@@ -1,6 +1,6 @@
 import { EServiceQueries } from '@/api/eservice'
 import { SectionContainer, SectionContainerSkeleton } from '@/components/layout/containers'
-import { useParams } from '@/router'
+import { useNavigate, useParams } from '@/router'
 import { formatDateStringNumeric } from '@/utils/format.utils'
 import Launch from '@mui/icons-material/Launch'
 import { Divider, Grid, Stack } from '@mui/material'
@@ -9,7 +9,7 @@ import { MIButton as Button } from '@pagopa/mui-italia'
 import { useSuspenseQuery, useQuery } from '@tanstack/react-query'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { eserviceIntegrationGuideLink, checksumGuideLink } from '@/config/constants'
+import { eserviceIntegrationGuideLink, interfaceVerificationGuideLink } from '@/config/constants'
 
 const GeneralInfoTab = () => {
   return (
@@ -37,6 +37,10 @@ const EServiceInformationsSection = () => {
     EServiceQueries.getDescriptorCatalog(eserviceId, descriptorId)
   )
 
+  const templateRef = descriptor.templateRef
+
+  const navigate = useNavigate()
+
   return (
     <SectionContainer title={t('title')}>
       <SectionContainer innerSection title={t('sections.details.title')}>
@@ -49,10 +53,28 @@ const EServiceInformationsSection = () => {
             label={t('sections.details.fields.description')}
             content={descriptor.eservice.description}
           />
-          {descriptor.templateRef && (
+          {templateRef && (
             <InformationContainer
               label={t('sections.details.fields.template')}
-              content={descriptor.templateRef?.templateName}
+              content={
+                templateRef.templateVersionId ? (
+                  <Button
+                    variant="text"
+                    onClick={() =>
+                      navigate('SUBSCRIBE_ESERVICE_TEMPLATE_DETAILS', {
+                        params: {
+                          eServiceTemplateId: templateRef.templateId,
+                          eServiceTemplateVersionId: templateRef.templateVersionId!,
+                        },
+                      })
+                    }
+                  >
+                    {templateRef.templateName}
+                  </Button>
+                ) : (
+                  templateRef.templateName
+                )
+              }
             />
           )}
           <InformationContainer
@@ -212,7 +234,7 @@ const UsefulLinksSection = () => {
           {t('integration')}
         </Button>
 
-        <Button startIcon={<Launch />} variant="text" href={checksumGuideLink}>
+        <Button startIcon={<Launch />} variant="text" href={interfaceVerificationGuideLink}>
           {t('checksum')}
         </Button>
       </Stack>

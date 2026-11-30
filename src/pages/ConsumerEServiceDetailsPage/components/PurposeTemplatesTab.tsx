@@ -146,6 +146,7 @@ const PurposeTemplatesTab = () => {
             onChange: (_, page) => paginationProps.onPageChange(page),
             itemsPerPageOptions: paginationProps.itemsPerPageOptions,
           }}
+          isLoading={isFetching}
         />
       ) : (
         <PurposeTemplatesEmpty />

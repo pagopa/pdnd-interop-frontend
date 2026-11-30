@@ -64,18 +64,20 @@ const SpecsSection = () => {
     <SectionContainer title={t('title')}>
       <SectionContainer innerSection title={t('sections.interface.title')}>
         <Stack spacing={2}>
-          <InformationContainer
-            label={t('sections.interface.fields.interface')}
-            content={
-              <Button
-                startIcon={<AttachFile />}
-                variant="text"
-                onClick={() => download(descriptor.interface)}
-              >
-                {descriptor.interface?.prettyName}
-              </Button>
-            }
-          />
+          {descriptor.interface && (
+            <InformationContainer
+              label={t('sections.interface.fields.interface')}
+              content={
+                <Button
+                  startIcon={<AttachFile />}
+                  variant="text"
+                  onClick={() => download(descriptor.interface)}
+                >
+                  {descriptor.interface.prettyName}
+                </Button>
+              }
+            />
+          )}
           <InformationContainer
             label={t('sections.interface.fields.checksum')}
             content={descriptor.interface?.checksum ?? ''}
@@ -126,18 +128,20 @@ const SpecsSection = () => {
       {descriptor.eservice.asyncExchange && (
         <SectionContainer innerSection title={t('sections.asyncExchange.title')}>
           <Stack spacing={2}>
-            <InformationContainer
-              label={t('sections.asyncExchange.fields.interface')}
-              content={
-                <Button
-                  startIcon={<AttachFile />}
-                  variant="text"
-                  onClick={() => download(descriptor.asyncExchangeCallbackInterface)}
-                >
-                  {descriptor.asyncExchangeCallbackInterface?.prettyName}
-                </Button>
-              }
-            />
+            {descriptor.asyncExchangeCallbackInterface && (
+              <InformationContainer
+                label={t('sections.asyncExchange.fields.interface')}
+                content={
+                  <Button
+                    startIcon={<AttachFile />}
+                    variant="text"
+                    onClick={() => download(descriptor.asyncExchangeCallbackInterface)}
+                  >
+                    {descriptor.asyncExchangeCallbackInterface.prettyName}
+                  </Button>
+                }
+              />
+            )}
             <InformationContainer
               label={t('sections.asyncExchange.fields.responseTime.label')}
               content={t('sections.asyncExchange.fields.responseTime.value', {
