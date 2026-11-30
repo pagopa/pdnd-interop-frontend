@@ -3,6 +3,7 @@ import type { CatalogEServiceDescriptor } from '@/api/api.generatedTypes'
 import { Stack } from '@mui/material'
 import { MIAlert as Alert, type MIAlertProps as AlertProps } from '@pagopa/mui-italia'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { AuthHooks } from '@/api/auth'
 import { useQuery } from '@tanstack/react-query'
 import { DelegationQueries } from '@/api/delegation'
@@ -11,6 +12,9 @@ import { AttributeQueries } from '@/api/attribute'
 import { hasAllDescriptorAttributes } from '@/utils/attribute.utils'
 import { AgreementQueries } from '@/api/agreement'
 import { formatDateStringNumeric } from '@/utils/format.utils'
+import { match, P } from 'ts-pattern'
+
+type AlertItem = Omit<AlertProps, 'children'> & { id: string }
 
 type ConsumerEServiceDetailsAlertsProps = {
   descriptor: CatalogEServiceDescriptor | undefined
@@ -67,9 +71,6 @@ export const ConsumerEServiceDetailsAlerts: React.FC<ConsumerEServiceDetailsAler
 
   if (!descriptor) return null
 
-  const scheduledDate = descriptor.archivingSchedule?.archivableOn
-  const archivingScope = descriptor.archivingSchedule?.scope
-
   const isAsyncExchange = descriptor.eservice.asyncExchange === true
   const isMissingProducerKeychain =
     isAsyncExchange && descriptor.eservice.hasProducerKeychain === false
@@ -96,10 +97,11 @@ export const ConsumerEServiceDetailsAlerts: React.FC<ConsumerEServiceDetailsAler
     )
   }
 
-  const alerts: Omit<AlertProps, 'children'>[] = []
+  const alerts: AlertItem[] = []
 
   if (descriptor.state === 'PUBLISHED' && !hasAllCertifiedAttributes) {
     alerts.push({
+      id: 'missing-certified-attribute',
       severity: 'error',
       content: t('missingCertifiedAttribute.content'),
       action: {
@@ -109,107 +111,18 @@ export const ConsumerEServiceDetailsAlerts: React.FC<ConsumerEServiceDetailsAler
     })
   }
 
-  const currentDescriptorAgreements = agreements?.filter(
-    (agreement) =>
-      agreement.descriptor.id === descriptor.id && ['ACTIVE', 'SUSPENDED'].includes(agreement.state)
-  )
+  const currentDescriptorAgreements =
+    agreements?.filter(
+      (agreement) =>
+        agreement.descriptor.id === descriptor.id &&
+        ['ACTIVE', 'SUSPENDED'].includes(agreement.state)
+    ) ?? []
 
-  if (descriptor.state === 'DEPRECATED') {
-    if (scheduledDate) {
-      if (archivingScope === 'DESCRIPTOR') {
-        if (currentDescriptorAgreements?.length) {
-          alerts.push({
-            severity: 'warning',
-            content: t('deprecatedArchivingDescriptorWithAgreements', {
-              date: formatDateStringNumeric(scheduledDate),
-            }),
-          })
-        } else {
-          alerts.push({
-            severity: 'error',
-            content: t('deprecatedArchivingDescriptorWithoutAgreements', {
-              date: formatDateStringNumeric(scheduledDate),
-            }),
-          })
-        }
-      }
-      if (archivingScope === 'ESERVICE') {
-        if (currentDescriptorAgreements?.length) {
-          alerts.push({
-            severity: 'error',
-            content: t('deprecatedArchivingEServiceWithAgreements', {
-              date: formatDateStringNumeric(scheduledDate),
-            }),
-          })
-        } else {
-          alerts.push({
-            severity: 'error',
-            content: t('deprecatedArchivingEServiceWithoutAgreements', {
-              date: formatDateStringNumeric(scheduledDate),
-            }),
-          })
-        }
-      }
-    } else {
-      alerts.push({
-        severity: 'warning',
-        content: t('deprecated'),
-      })
-    }
-  }
-
-  if (descriptor.state === 'SUSPENDED') {
-    if (currentDescriptorAgreements?.length) {
-      alerts.push({
-        severity: 'error',
-        content: t('suspendedWithAgreements'),
-      })
-    } else {
-      alerts.push({
-        severity: 'error',
-        content: t('suspended'),
-      })
-    }
-  }
-
-  if (descriptor.state === 'ARCHIVING' && scheduledDate) {
-    if (archivingScope === 'DESCRIPTOR') {
-      if (currentDescriptorAgreements?.length) {
-        alerts.push({
-          severity: 'warning',
-          content: t('deprecatedArchivingDescriptorWithAgreements', {
-            date: formatDateStringNumeric(scheduledDate),
-          }),
-        })
-      } else {
-        alerts.push({
-          severity: 'error',
-          content: t('deprecatedArchivingDescriptorWithoutAgreements', {
-            date: formatDateStringNumeric(scheduledDate),
-          }),
-        })
-      }
-    }
-
-    if (archivingScope === 'ESERVICE') {
-      if (currentDescriptorAgreements?.length) {
-        alerts.push({
-          severity: 'error',
-          content: t('archivingEServiceWithAgreements', {
-            date: formatDateStringNumeric(scheduledDate),
-          }),
-        })
-      } else {
-        alerts.push({
-          severity: 'error',
-          content: t('archivingEService', { date: formatDateStringNumeric(scheduledDate) }),
-        })
-      }
-    }
-  }
+  alerts.push(...getLifecycleAlerts(descriptor, currentDescriptorAgreements?.length > 0, t))
 
   if (isMissingProducerKeychain) {
     alerts.push({
+      id: 'missing-producer-keychain',
       severity: 'warning',
       content: t('missingProducerKeychain'),
     })
@@ -217,6 +130,7 @@ export const ConsumerEServiceDetailsAlerts: React.FC<ConsumerEServiceDetailsAler
 
   if (isMissingProducerKeychainKeys) {
     alerts.push({
+      id: 'missing-producer-keychain-keys',
       severity: 'warning',
       content: t('missingProducerKeychainKeys'),
     })
@@ -226,11 +140,150 @@ export const ConsumerEServiceDetailsAlerts: React.FC<ConsumerEServiceDetailsAler
 
   return (
     <Stack spacing={2} sx={{ mb: 3 }}>
-      {alerts.map((alert, index) => (
-        <Alert key={index} severity={alert.severity} action={alert.action}>
+      {alerts.map((alert) => (
+        <Alert key={alert.id} severity={alert.severity} action={alert.action}>
           {alert.content}
         </Alert>
       ))}
     </Stack>
   )
+}
+
+function getLifecycleAlerts(
+  descriptor: CatalogEServiceDescriptor,
+  hasActiveOrSuspendedAgreement: boolean,
+  t: TFunction<'eservice', 'consumer.detail.alerts'>
+): AlertItem[] {
+  const scheduledDate = descriptor.archivingSchedule?.archivableOn
+  const formattedDate = scheduledDate ? formatDateStringNumeric(scheduledDate) : undefined
+  const scope = descriptor.archivingSchedule?.scope
+
+  return match({
+    state: descriptor.state,
+    formattedDate,
+    scope,
+    hasAgreements: hasActiveOrSuspendedAgreement,
+  })
+    .with(
+      { state: 'DEPRECATED', formattedDate: P.string, scope: 'DESCRIPTOR', hasAgreements: true },
+      ({ formattedDate }) =>
+        [
+          {
+            id: 'deprecated-archiving-descriptor-agreements',
+            severity: 'warning',
+            content: t('deprecatedArchivingDescriptorWithAgreements', { date: formattedDate }),
+          },
+        ] as AlertItem[]
+    )
+    .with(
+      { state: 'DEPRECATED', formattedDate: P.string, scope: 'DESCRIPTOR', hasAgreements: false },
+      ({ formattedDate }) =>
+        [
+          {
+            id: 'deprecated-archiving-descriptor-no-agreements',
+            severity: 'error',
+            content: t('deprecatedArchivingDescriptorWithoutAgreements', { date: formattedDate }),
+          },
+        ] as AlertItem[]
+    )
+    .with(
+      { state: 'DEPRECATED', formattedDate: P.string, scope: 'ESERVICE', hasAgreements: true },
+      ({ formattedDate }) =>
+        [
+          {
+            id: 'deprecated-archiving-eservice-agreements',
+            severity: 'error',
+            content: t('deprecatedArchivingEServiceWithAgreements', { date: formattedDate }),
+          },
+        ] as AlertItem[]
+    )
+    .with(
+      { state: 'DEPRECATED', formattedDate: P.string, scope: 'ESERVICE', hasAgreements: false },
+      ({ formattedDate }) =>
+        [
+          {
+            id: 'deprecated-archiving-eservice-no-agreements',
+            severity: 'error',
+            content: t('deprecatedArchivingEServiceWithoutAgreements', { date: formattedDate }),
+          },
+        ] as AlertItem[]
+    )
+    .with(
+      { state: 'DEPRECATED' },
+      () =>
+        [
+          {
+            id: 'deprecated',
+            severity: 'warning',
+            content: t('deprecated'),
+          },
+        ] as AlertItem[]
+    )
+    .with(
+      { state: 'SUSPENDED', hasAgreements: true },
+      () =>
+        [
+          {
+            id: 'suspended-agreements',
+            severity: 'error',
+            content: t('suspendedWithAgreements'),
+          },
+        ] as AlertItem[]
+    )
+    .with(
+      { state: 'SUSPENDED', hasAgreements: false },
+      () =>
+        [
+          {
+            id: 'suspended',
+            severity: 'error',
+            content: t('suspended'),
+          },
+        ] as AlertItem[]
+    )
+    .with(
+      { state: 'ARCHIVING', formattedDate: P.string, scope: 'DESCRIPTOR', hasAgreements: true },
+      ({ formattedDate }) =>
+        [
+          {
+            id: 'archiving-descriptor-agreements',
+            severity: 'warning',
+            content: t('deprecatedArchivingDescriptorWithAgreements', { date: formattedDate }),
+          },
+        ] as AlertItem[]
+    )
+    .with(
+      { state: 'ARCHIVING', formattedDate: P.string, scope: 'DESCRIPTOR', hasAgreements: false },
+      ({ formattedDate }) =>
+        [
+          {
+            id: 'archiving-descriptor-no-agreements',
+            severity: 'error',
+            content: t('deprecatedArchivingDescriptorWithoutAgreements', { date: formattedDate }),
+          },
+        ] as AlertItem[]
+    )
+    .with(
+      { state: 'ARCHIVING', formattedDate: P.string, scope: 'ESERVICE', hasAgreements: true },
+      ({ formattedDate }) =>
+        [
+          {
+            id: 'archiving-eservice-agreements',
+            severity: 'error',
+            content: t('archivingEServiceWithAgreements', { date: formattedDate }),
+          },
+        ] as AlertItem[]
+    )
+    .with(
+      { state: 'ARCHIVING', formattedDate: P.string, scope: 'ESERVICE', hasAgreements: false },
+      ({ formattedDate }) =>
+        [
+          {
+            id: 'archiving-eservice-no-agreements',
+            severity: 'error',
+            content: t('archivingEService', { date: formattedDate }),
+          },
+        ] as AlertItem[]
+    )
+    .otherwise(() => [])
 }
