@@ -62,7 +62,7 @@ export const EServiceCatalogCard: React.FC<{
       <Box sx={{ minHeight: 6.5 }} />
       <CardActions sx={catalogCardStyles.actions}>
         <EServiceCatalogCardActionButton
-          state={{ [PARENT_QUERY_PARAMS_STATE_KEY]: searchParams.toString() }}
+          queryParamsState={{ [PARENT_QUERY_PARAMS_STATE_KEY]: searchParams.toString() }}
           prefetchFn={prefetchFn}
           disabled={disabled}
           to="SUBSCRIBE_CATALOG_VIEW"

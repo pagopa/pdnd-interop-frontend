@@ -8,7 +8,7 @@ type CatalogCardRouteParams<TRouteKey extends RouteKey> = ReturnType<typeof useP
 
 type ActionButtonProps = {
   to: CatalogRoutesKeys
-  state?: Record<string, unknown>
+  queryParamsState?: Record<string, unknown>
   params: CatalogCardRouteParams<CatalogRoutesKeys>
   prefetchFn: () => void
   disabled?: boolean
@@ -19,7 +19,7 @@ type ActionButtonProps = {
 
 export const EServiceCatalogCardActionButton: React.FC<ActionButtonProps> = ({
   to,
-  state,
+  queryParamsState,
   params,
   prefetchFn,
   disabled,
@@ -36,7 +36,7 @@ export const EServiceCatalogCardActionButton: React.FC<ActionButtonProps> = ({
             size="small"
             variant="naked"
             to={to}
-            options={{ state }}
+            options={{ state: queryParamsState }}
             params={params}
             onFocusVisible={prefetchFn}
             color="primary"
@@ -54,7 +54,7 @@ export const EServiceCatalogCardActionButton: React.FC<ActionButtonProps> = ({
       size="small"
       variant="naked"
       to={to}
-      options={{ state }}
+      options={{ state: queryParamsState }}
       params={params}
       onFocusVisible={prefetchFn}
       color="primary"
