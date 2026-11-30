@@ -18,6 +18,7 @@ const descriptor = createMockEServiceDescriptorCatalog({
 
 vi.mock('@/router', () => ({
   useParams: () => ({ eserviceId: 'eservice-id', descriptorId: 'descriptor-id' }),
+  useNavigate: () => vi.fn(),
 }))
 
 vi.mock('@/api/eservice', () => ({
