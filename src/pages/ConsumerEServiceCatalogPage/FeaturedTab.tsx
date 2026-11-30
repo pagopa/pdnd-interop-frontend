@@ -53,15 +53,15 @@ const FeaturedTab: React.FC<FeaturedTabProps> = ({ onGoToCatalog }) => {
       )}
 
       <Stack gap={3}>
-      {!eservicesEmptyState && <EServiceCatalogWrapper params={paginationParams} />}
+        {!eservicesEmptyState && <EServiceCatalogWrapper params={paginationParams} />}
 
-      {data && data.length !== 0 && (
+        {data && data.length !== 0 && (
           <MIPagination
             page={paginationProps.page}
             count={getTotalPageCount(data?.length)}
             onChange={(_, page) => paginationProps.onPageChange(page)}
           />
-      )}
+        )}
       </Stack>
     </Stack>
   )
