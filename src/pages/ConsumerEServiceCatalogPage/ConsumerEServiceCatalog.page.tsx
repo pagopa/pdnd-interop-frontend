@@ -6,7 +6,7 @@ import { Tab, useTheme } from '@mui/material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import { useActiveTab } from '@/hooks/useActiveTab'
 import FeaturedTab from './FeaturedTab'
-import AllEServicesTab from './AllEServicesTab'
+import CatalogTab from './CatalogTab'
 
 const ConsumerEServiceCatalogPage: React.FC = () => {
   const { t } = useTranslation('pages', { keyPrefix: 'consumerEServiceCatalog' })
@@ -38,7 +38,7 @@ const ConsumerEServiceCatalogPage: React.FC = () => {
         </TabPanel>
 
         <TabPanel value="allEServices" sx={{ paddingTop: 4 }}>
-          <AllEServicesTab />
+          <CatalogTab />
         </TabPanel>
       </TabContext>
     </PageContainer>

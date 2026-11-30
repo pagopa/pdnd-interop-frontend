@@ -4,7 +4,7 @@ import { EServiceCatalogGrid, EServiceCatalogGridSkeleton } from './components'
 import { EServiceQueries } from '@/api/eservice'
 import { FiltersSection } from '@/components/shared/Filters/FiltersSection'
 import { MIPagination } from '@pagopa/mui-italia'
-import { Box } from '@mui/material'
+import { Box, Stack } from '@mui/material'
 import { useAutocompleteTextInput } from '@pagopa/interop-fe-commons'
 import { useFilters } from '@/hooks/useFilters'
 import type {
@@ -50,7 +50,7 @@ const delegationOptions: ('ALL' | 'DELEGATED' | 'NOT_DELEGATED')[] = [
   'NOT_DELEGATED',
 ]
 
-const AllEServicesTab: React.FC = () => {
+const CatalogTab: React.FC = () => {
   const { t: tEservice } = useTranslation('eservice', { keyPrefix: 'list' })
   const [producersAutocompleteInput, setProducersAutocompleteInput] = useAutocompleteTextInput()
 
@@ -268,7 +268,12 @@ const AllEServicesTab: React.FC = () => {
 
   // Only e-service published or suspended can be shown in the catalog
   // const states: Array<EServiceDescriptorState> = ['PUBLISHED', 'SUSPENDED']
-  const query = { ...paginationParams, ...payload, sortBy: sortBy as EServiceSortBy }
+  const query = {
+    ...paginationParams,
+    ...payload,
+    groupByTemplate: true,
+    sortBy: sortBy as EServiceSortBy,
+  }
 
   const { data } = useQuery({
     ...EServiceQueries.queryCatalogList(query),
@@ -297,17 +302,17 @@ const AllEServicesTab: React.FC = () => {
         sorting={sorting}
         results={data?.pagination.totalCount}
       />
-      <EServiceCatalogWrapper params={query} />
-      {data && data.pagination.totalCount !== 0 && (
-        <Box mt={3}>
+      <Stack gap={3}>
+        <EServiceCatalogWrapper params={query} />
+        {data && data.pagination.totalCount !== 0 && (
           <MIPagination
             page={paginationProps.page}
             itemsPerPageOptions={paginationProps.itemsPerPageOptions}
             count={getTotalPageCount(data?.pagination.totalCount)}
             onChange={(_, page) => paginationProps.onPageChange(page)}
           />
-        </Box>
-      )}
+        )}
+      </Stack>
     </>
   )
 }
@@ -316,7 +321,7 @@ const EServiceCatalogWrapper: React.FC<{ params: CatalogFilterPayload }> = ({ pa
   const { data, isFetching } = useQuery(EServiceQueries.queryCatalogList(params))
 
   if (!data && isFetching) return <EServiceCatalogGridSkeleton />
-  return <EServiceCatalogGrid eservices={data?.results} />
+  return <EServiceCatalogGrid catalog={data?.results} />
 }
 
-export default AllEServicesTab
+export default CatalogTab

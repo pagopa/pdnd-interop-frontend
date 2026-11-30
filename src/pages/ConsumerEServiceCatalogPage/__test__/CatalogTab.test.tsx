@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { renderWithApplicationContext } from '@/utils/testing.utils'
 import { EServiceQueries } from '@/api/eservice'
 import { createMockEServiceCatalog } from '../../../../__mocks__/data/eservice.mocks'
-import AllEServicesTab from '../AllEServicesTab'
+import CatalogTab from '../CatalogTab'
 
 vi.mock('@/api/eservice', () => ({
   EServiceQueries: {
@@ -28,13 +28,13 @@ const lastCatalogQuery = () => {
 }
 
 const renderPage = (searchParams = '') =>
-  renderWithApplicationContext(<AllEServicesTab />, {
+  renderWithApplicationContext(<CatalogTab />, {
     withRouterContext: true,
     withReactQueryContext: true,
     nuqsTestingAdapterProps: { searchParams, hasMemory: true },
   })
 
-describe('AllEServicesTab filters and query payload', () => {
+describe('CatalogTab filters and query payload', () => {
   beforeEach(() => {
     vi.mocked(EServiceQueries.getProducers).mockReturnValue({
       queryKey: ['producers'],
