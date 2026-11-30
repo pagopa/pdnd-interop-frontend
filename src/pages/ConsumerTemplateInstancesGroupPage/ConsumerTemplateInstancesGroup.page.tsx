@@ -86,24 +86,13 @@ const ConsumerTemplateInstacesGroupPage: React.FC = () => {
 
   const { sortBy } = sorting
 
-  const payload = useMemo(() => {
-    const mappedFilters: Partial<CatalogFilterPayload> = {}
-    Object.entries(filters).forEach(([key, value]) => {
-      if (
-        value === null ||
-        value === false ||
-        value === '' ||
-        (Array.isArray(value) && value.length === 0)
-      ) {
-        mappedFilters[key as keyof CatalogFilterPayload] = undefined
-        return
-      }
-
-      mappedFilters[key as keyof CatalogFilterPayload] = value as never
-    })
-
-    return mappedFilters
-  }, [filters])
+  const payload: Partial<CatalogFilterPayload> = {
+    keyword: filters.keyword === undefined || filters.keyword === '' ? undefined : filters.keyword,
+    producersIds:
+      Array.isArray(filters.producersIds) && filters.producersIds?.length > 0
+        ? filters.producersIds
+        : undefined,
+  }
 
   const { paginationParams, paginationProps, getTotalPageCount } = usePagination({
     limit: 9,
