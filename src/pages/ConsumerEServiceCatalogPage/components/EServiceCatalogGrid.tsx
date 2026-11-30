@@ -4,6 +4,7 @@ import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { Stack } from '@mui/material'
 import type {
+  CatalogEService,
   CatalogEServiceQueryResult,
   CatalogQueryResult,
   CatalogTemplateInstancesGroupQueryResult,
@@ -18,7 +19,7 @@ import { theme } from '@pagopa/mui-italia'
 import { EServiceStackedCatalogCard } from './EServiceStackedCatalogCard'
 import { EServiceTemplateQueries } from '@/api/eserviceTemplate'
 
-type EServiceCatalogGridProps = { catalog: Array<CatalogQueryResult> | undefined }
+type EServiceCatalogGridProps = { catalog: Array<CatalogQueryResult | CatalogEService> | undefined }
 
 export const EServiceCatalogGrid: React.FC<EServiceCatalogGridProps> = ({ catalog }) => {
   const { t } = useTranslation('shared-components', { keyPrefix: 'table' })
@@ -49,7 +50,7 @@ export const EServiceCatalogGrid: React.FC<EServiceCatalogGridProps> = ({ catalo
       </NoItemResults>
     )
 
-  const handlePrefetchEService = (eservice: CatalogEServiceQueryResult) => {
+  const handlePrefetchEService = (eservice: CatalogEServiceQueryResult | CatalogEService) => {
     if (!eservice.activeDescriptor) return
     queryClient.prefetchQuery({
       ...EServiceQueries.getDescriptorCatalog(eservice.id, eservice.activeDescriptor.id),
@@ -68,10 +69,10 @@ export const EServiceCatalogGrid: React.FC<EServiceCatalogGridProps> = ({ catalo
     <Grid container spacing={3}>
       {catalog?.map((catalogItem) => (
         <Grid item key={catalogItem.id} xs={12} md={4}>
-          {catalogItem.resultType === 'eservice' && (
+          {(!('resultType' in catalogItem) || catalogItem.resultType === 'eservice') && (
             <EServiceCatalogCard
               key={catalogItem.activeDescriptor?.id}
-              eservice={catalogItem as CatalogEServiceQueryResult}
+              eservice={catalogItem}
               disabled={!!SH_ESERVICES_TO_HIDE_TEMP[STAGE]?.includes(catalogItem.id)}
               prefetchFn={() => handlePrefetchEService(catalogItem)}
               avatarUrl={
@@ -81,7 +82,7 @@ export const EServiceCatalogGrid: React.FC<EServiceCatalogGridProps> = ({ catalo
               }
             />
           )}
-          {catalogItem.resultType === 'template' && (
+          {'resultType' in catalogItem && catalogItem.resultType === 'template' && (
             <EServiceStackedCatalogCard
               templateInstancesGroup={catalogItem}
               disabled={false}

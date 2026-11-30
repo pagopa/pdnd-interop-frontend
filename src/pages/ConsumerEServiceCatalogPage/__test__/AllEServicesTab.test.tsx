@@ -56,7 +56,12 @@ describe('AllEServicesTab filters and query payload', () => {
   it('queries with default pagination and sorting when no filter is set', () => {
     renderPage()
 
-    expect(lastCatalogQuery()).toEqual({ limit: 9, offset: 0, sortBy: 'CREATED_AT_DESC' })
+    expect(lastCatalogQuery()).toEqual({
+      limit: 9,
+      offset: 0,
+      groupByTemplate: true,
+      sortBy: 'CREATED_AT_DESC',
+    })
   })
 
   it("does not render pagination when there aren't items", async () => {

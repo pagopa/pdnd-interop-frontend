@@ -16,10 +16,10 @@ vi.mock('@/api/eservice', () => ({
 }))
 
 vi.mock('../components', () => ({
-  EServiceCatalogGrid: ({ eservices }: { eservices?: CatalogEService[] }) => (
+  EServiceCatalogGrid: ({ catalog }: { catalog?: CatalogEService[] }) => (
     <ul aria-label="Featured e-services">
-      {eservices?.map((eservice) => (
-        <li key={eservice.id}>{eservice.name}</li>
+      {catalog?.map((catalogItem) => (
+        <li key={catalogItem.id}>{catalogItem.name}</li>
       ))}
     </ul>
   ),

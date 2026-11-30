@@ -73,7 +73,7 @@ const EServiceCatalogWrapper: React.FC<{
   const { data, isFetching } = useQuery(EServiceQueries.getFeaturedEServicesCatalog())
 
   if (!data && isFetching) return <EServiceCatalogGridSkeleton />
-  return <EServiceCatalogGrid eservices={data?.slice(offset, offset + limit)} />
+  return <EServiceCatalogGrid catalog={data?.slice(offset, offset + limit)} />
 }
 
 export default FeaturedTab

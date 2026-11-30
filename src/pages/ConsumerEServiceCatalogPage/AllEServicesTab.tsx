@@ -268,7 +268,12 @@ const AllEServicesTab: React.FC = () => {
 
   // Only e-service published or suspended can be shown in the catalog
   // const states: Array<EServiceDescriptorState> = ['PUBLISHED', 'SUSPENDED']
-  const query = { ...paginationParams, ...payload, sortBy: sortBy as EServiceSortBy }
+  const query = {
+    ...paginationParams,
+    ...payload,
+    groupByTemplate: true,
+    sortBy: sortBy as EServiceSortBy,
+  }
 
   const { data } = useQuery({
     ...EServiceQueries.queryCatalogList(query),
@@ -316,7 +321,7 @@ const EServiceCatalogWrapper: React.FC<{ params: CatalogFilterPayload }> = ({ pa
   const { data, isFetching } = useQuery(EServiceQueries.queryCatalogList(params))
 
   if (!data && isFetching) return <EServiceCatalogGridSkeleton />
-  return <EServiceCatalogGrid eservices={data?.results} />
+  return <EServiceCatalogGrid catalog={data?.results} />
 }
 
 export default AllEServicesTab
