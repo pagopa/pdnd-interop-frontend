@@ -8,6 +8,7 @@ import { parseAsString, useQueryState } from 'nuqs'
 import { NuqsAdapter } from 'nuqs/adapters/react-router/v6'
 import { PARENT_QUERY_PARAMS_STATE_KEY } from '@/router'
 import { EServiceCatalogCard } from '../components/EServiceCatalogCard'
+import type { CatalogEServiceQueryResult } from '@/api/api.generatedTypes'
 
 mockUseJwt()
 
@@ -21,12 +22,14 @@ function CatalogCardWithFilter() {
       <EServiceCatalogCard eservice={eservice} prefetchFn={() => {}} disabled={false} />
     </>
   )
+const eserviceMock: CatalogEServiceQueryResult = {
+  ...createMockEServiceCatalog(),
+  resultType: 'eservice',
 }
 
 describe('Checks CatalogCard button', () => {
   it('navigate correctly when click on button inspect', async () => {
     const user = userEvent.setup()
-    const eserviceMock = createMockEServiceCatalog()
     const { history, ...screen } = renderWithApplicationContext(
       <EServiceCatalogCard eservice={eserviceMock} prefetchFn={() => {}} disabled={false} />,
       {
@@ -75,7 +78,6 @@ describe('Checks CatalogCard button', () => {
   })
 
   it('renders correctly when disabled is true', () => {
-    const eserviceMock = createMockEServiceCatalog()
     const { getByRole } = renderWithApplicationContext(
       <EServiceCatalogCard eservice={eserviceMock} prefetchFn={() => {}} disabled={true} />,
       {
@@ -90,7 +92,6 @@ describe('Checks CatalogCard button', () => {
   })
 
   it('does not render tooltip wrapper when disabled is false', () => {
-    const eserviceMock = createMockEServiceCatalog()
     const { queryByRole } = renderWithApplicationContext(
       <EServiceCatalogCard eservice={eserviceMock} prefetchFn={() => {}} disabled={false} />,
       {
