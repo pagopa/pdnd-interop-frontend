@@ -57,6 +57,7 @@ import {
   PublishThankYouPage,
   ConsumerPurposePublishThankYouPage,
   ErrorPage,
+  ConsumerEServiceTemplateInstancesGroupPage,
 } from '@/pages'
 import RoutesWrapper from './components/RoutesWrapper'
 import type { LangCode } from '@/types/common.types'
@@ -79,7 +80,6 @@ import RiskAnalysisDetailsPage from '@/pages/RiskAnalysisDetailsPage/RiskAnalysi
 import RiskAnalysisInfoCompilePage from '@/pages/RiskAnalysisInfoCompilePage/RiskAnalysisInfoCompile.page'
 import RiskAnalysisListPage from '@/pages/RiskAnalysisListPage/RiskAnalysisList.page'
 import RiskAnalysisRejectThankYouPage from '@/pages/RiskAnalysisRejectThankYouPage/RiskAnalysisRejectThankYou.page'
-import ConsumerEServiceTemplateInstacesGroupPage from '@/pages/ConsumerTemplateInstancesGroupPage/ConsumerEServiceTemplateInstancesGroup.page'
 
 import { z } from 'zod'
 import { AuthHooks } from '@/api/auth'
@@ -250,7 +250,7 @@ export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new In
   .addRoute({
     key: 'SUBSCRIBE_ESERVICE_TEMPLATE_INSTANCES_GROUP',
     path: '/catalogo-e-service/:templateInstancesGroupId',
-    element: <ConsumerEServiceTemplateInstacesGroupPage />,
+    element: <ConsumerEServiceTemplateInstancesGroupPage />,
     public: false,
     hideSideNav: false,
     authLevels: ['admin', 'support', 'security', 'api', 'reviewer', 'viewer'],

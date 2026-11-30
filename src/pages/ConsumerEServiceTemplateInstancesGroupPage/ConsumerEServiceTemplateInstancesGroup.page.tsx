@@ -34,7 +34,7 @@ const sortByOptions: EServiceSortBy[] = [
   'NAME_DESC',
 ]
 
-const ConsumerEServiceTemplateInstacesGroupPage: React.FC = () => {
+const ConsumerEServiceTemplateInstancesGroupPage: React.FC = () => {
   const { t: tEservice } = useTranslation('eservice', { keyPrefix: 'list' })
   const { templateInstancesGroupId } = useParams<'SUBSCRIBE_ESERVICE_TEMPLATE_INSTANCES_GROUP'>()
 
@@ -170,4 +170,4 @@ const EServiceCatalogWrapper: React.FC<{ params: { limit: number; offset: number
   return <EServiceCatalogGrid catalog={data?.results} />
 }
 
-export default ConsumerEServiceTemplateInstacesGroupPage
+export default ConsumerEServiceTemplateInstancesGroupPage
