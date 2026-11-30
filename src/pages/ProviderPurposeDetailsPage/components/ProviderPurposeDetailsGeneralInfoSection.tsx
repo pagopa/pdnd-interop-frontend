@@ -8,6 +8,7 @@ import LinkIcon from '@mui/icons-material/Link'
 import { PurposeDownloads } from '@/api/purpose'
 import { useTranslation } from 'react-i18next'
 import DownloadIcon from '@mui/icons-material/Download'
+import { formatTenantHierarchy } from '@/utils/tenant.utils'
 
 type ProviderPurposeDetailsGeneralInfoSectionProps = {
   purpose: Purpose
@@ -101,7 +102,10 @@ export const ProviderPurposeDetailsGeneralInfoSection: React.FC<
             }
           />
         )}
-        <InformationContainer label={t('consumerField.label')} content={purpose.consumer.name} />
+        <InformationContainer
+          label={t('consumerField.label')}
+          content={formatTenantHierarchy(purpose.consumer.name, purpose.consumer.parentTenants)}
+        />
         <InformationContainer
           label={t('descriptionField.label')}
           direction="column"
