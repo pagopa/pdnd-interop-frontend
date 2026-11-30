@@ -4,7 +4,9 @@ import { PageContainer } from '@/components/layout/containers'
 import { useTranslation } from 'react-i18next'
 import { ProviderPurposesTable } from './components'
 import { EServiceQueries } from '@/api/eservice'
-import { Filters, useAutocompleteTextInput, useFilters } from '@pagopa/interop-fe-commons'
+import { useAutocompleteTextInput } from '@pagopa/interop-fe-commons'
+import { useFilters } from '@/hooks/useFilters'
+import { FiltersSection } from '@/components/shared/Filters/FiltersSection'
 import { usePagination } from '@/hooks/usePagination'
 import type { GetProducerPurposesParams } from '@/api/api.generatedTypes'
 import { AuthHooks } from '@/api/auth'
@@ -40,7 +42,7 @@ const ProviderPurposesListPage: React.FC = () => {
   })
 
   const { paginationParams, paginationProps, getTotalPageCount } = usePagination()
-  const { filtersParams, ...filtersHandlers } = useFilters<
+  const { filters, ...filtersHandlers } = useFilters<
     Omit<GetProducerPurposesParams, 'limit' | 'offset'>
   >([
     { name: 'q', label: tPurpose('nameField.label'), type: 'freetext' },
@@ -75,6 +77,13 @@ const ProviderPurposesListPage: React.FC = () => {
     },
   ])
 
+  const filtersParams: Omit<GetProducerPurposesParams, 'limit' | 'offset'> = {
+    q: filters.q || undefined,
+    eservicesIds: filters.eservicesIds?.length ? filters.eservicesIds : undefined,
+    consumersIds: filters.consumersIds?.length ? filters.consumersIds : undefined,
+    states: filters.states?.length ? filters.states : undefined,
+  }
+
   const params = {
     ...filtersParams,
     ...paginationParams,
@@ -91,7 +100,7 @@ const ProviderPurposesListPage: React.FC = () => {
 
   return (
     <PageContainer title={t('title')} description={t('description')}>
-      <Filters {...filtersHandlers} />
+      <FiltersSection filters={filters} results={totalCount} {...filtersHandlers} />
       <ProviderPurposesTable
         purposes={data?.results ?? []}
         isLoading={isLoading}
