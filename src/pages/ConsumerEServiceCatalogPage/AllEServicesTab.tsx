@@ -4,7 +4,7 @@ import { EServiceCatalogGrid, EServiceCatalogGridSkeleton } from './components'
 import { EServiceQueries } from '@/api/eservice'
 import { FiltersSection } from '@/components/shared/Filters/FiltersSection'
 import { MIPagination } from '@pagopa/mui-italia'
-import { Box } from '@mui/material'
+import { Stack } from '@mui/material'
 import { useAutocompleteTextInput } from '@pagopa/interop-fe-commons'
 import { useFilters } from '@/hooks/useFilters'
 import type {
@@ -297,17 +297,17 @@ const AllEServicesTab: React.FC = () => {
         sorting={sorting}
         results={data?.pagination.totalCount}
       />
-      <EServiceCatalogWrapper params={query} />
-      {data && data.pagination.totalCount !== 0 && (
-        <Box mt={3}>
+      <Stack gap={3}>
+        <EServiceCatalogWrapper params={query} />
+        {data && data.pagination.totalCount !== 0 && (
           <MIPagination
             page={paginationProps.page}
             itemsPerPageOptions={paginationProps.itemsPerPageOptions}
             count={getTotalPageCount(data?.pagination.totalCount)}
             onChange={(_, page) => paginationProps.onPageChange(page)}
           />
-        </Box>
-      )}
+        )}
+      </Stack>
     </>
   )
 }
