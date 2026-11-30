@@ -18,7 +18,7 @@ const TemplateBanner: React.FC<TemplateBannerProps> = ({
   templateVersionId,
 }) => {
   const { t } = useTranslation('eservice', {
-    keyPrefix: 'templateInstancesGroup.banner',
+    keyPrefix: 'eserviceTemplateInstancesGroup.banner',
   })
   const id = React.useId()
 
