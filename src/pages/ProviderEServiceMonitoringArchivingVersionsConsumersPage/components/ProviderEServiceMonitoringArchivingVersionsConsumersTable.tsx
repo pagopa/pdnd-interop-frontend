@@ -65,7 +65,7 @@ export function ProviderEServiceMonitoringArchivingVersionsConsumersTable({
       renderCell: (row) => {
         return (
           <MIIconButton
-            aria-label={'todo'}
+            aria-label={t('archivingVersionConsumersPage.table.actionsRowAriaLabel')}
             disabled={!row.agreement.id}
             onClick={
               row.agreement.id

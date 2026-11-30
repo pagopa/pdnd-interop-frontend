@@ -1279,7 +1279,8 @@
           "table": {
             "consumer": "Nome fruitore",
             "agreementState": "Stato richiesta",
-            "submittedAt": "Data ricezione richiesta"
+            "submittedAt": "Data ricezione richiesta",
+            "actionsRowAriaLabel": "Visualizza richiesta di fruizione"
           }
         }
       }

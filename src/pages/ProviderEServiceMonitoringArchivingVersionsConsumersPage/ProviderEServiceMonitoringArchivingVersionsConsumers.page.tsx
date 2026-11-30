@@ -77,7 +77,7 @@ const ProviderEServiceMonitoringArchivingVersionsConsumersPage: React.FC = () =>
       sortBy: sorting.sortBy as DateNameSortBy,
     }),
     placeholderData: keepPreviousData,
-    throwOnError: false,
+    throwOnError: true,
   })
 
   const tablePagination: MIPaginationProps | undefined =
@@ -150,7 +150,7 @@ const ProviderEServiceMonitoringArchivingVersionsConsumersPage: React.FC = () =>
             paginationProps.onPageChange(1)
           },
         }}
-        showResults={true}
+        results={data?.pagination.totalCount}
         submitButtonVariant="outlined"
       />
       <ProviderEServiceMonitoringArchivingVersionsConsumersTable
