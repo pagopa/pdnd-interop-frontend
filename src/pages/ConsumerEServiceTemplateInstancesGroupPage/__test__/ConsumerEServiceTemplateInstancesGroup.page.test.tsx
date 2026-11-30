@@ -5,7 +5,7 @@ import type { EServiceTemplateDetails } from '@/api/api.generatedTypes'
 import { queryClient } from '@/config/query-client'
 import { mockUseParams, renderWithApplicationContext } from '@/utils/testing.utils'
 import { createMockEServiceTemplateDetails } from '@/../__mocks__/data/eserviceTemplate.mocks'
-import ConsumerTemplateInstancesGroupPage from '../ConsumerTemplateInstancesGroup.page'
+import ConsumerEServiceTemplateInstancesGroupPage from '../ConsumerEServiceTemplateInstancesGroup.page'
 
 const { getProducersMock, queryCatalogListMock, getTemplateMock } = vi.hoisted(() => ({
   getProducersMock: vi.fn(),
@@ -55,7 +55,7 @@ const templateId = 'template-id'
 const pagination = { offset: 0, limit: 9, totalCount: 0 }
 
 const renderPage = () =>
-  renderWithApplicationContext(<ConsumerTemplateInstancesGroupPage />, {
+  renderWithApplicationContext(<ConsumerEServiceTemplateInstancesGroupPage />, {
     withRouterContext: true,
     withReactQueryContext: true,
   })
@@ -72,7 +72,7 @@ const lastCatalogQuery = () => {
   return calls[calls.length - 1][0]
 }
 
-describe('ConsumerTemplateInstancesGroupPage', () => {
+describe('ConsumerEServiceTemplateInstancesGroupPage', () => {
   beforeEach(() => {
     mockUseParams({ templateInstancesGroupId: templateId })
     vi.mocked(EServiceQueries.getProducers).mockReturnValue({

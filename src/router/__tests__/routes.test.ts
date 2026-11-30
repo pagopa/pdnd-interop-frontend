@@ -150,8 +150,8 @@ describe('routes authLevels', () => {
     ])
   })
 
-  it('SUBSCRIBE_TEMPLATE_INSTANCES_GROUP page should be accessible from [admin, api, reviewer, security, support, viewer]', () => {
-    expect([...routes.SUBSCRIBE_TEMPLATE_INSTANCES_GROUP.authLevels].sort()).toEqual([
+  it('SUBSCRIBE_ESERVICE_TEMPLATE_INSTANCES_GROUP page should be accessible from [admin, api, reviewer, security, support, viewer]', () => {
+    expect([...routes.SUBSCRIBE_ESERVICE_TEMPLATE_INSTANCES_GROUP.authLevels].sort()).toEqual([
       'admin',
       'api',
       'reviewer',

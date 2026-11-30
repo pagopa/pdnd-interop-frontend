@@ -79,7 +79,7 @@ import RiskAnalysisDetailsPage from '@/pages/RiskAnalysisDetailsPage/RiskAnalysi
 import RiskAnalysisInfoCompilePage from '@/pages/RiskAnalysisInfoCompilePage/RiskAnalysisInfoCompile.page'
 import RiskAnalysisListPage from '@/pages/RiskAnalysisListPage/RiskAnalysisList.page'
 import RiskAnalysisRejectThankYouPage from '@/pages/RiskAnalysisRejectThankYouPage/RiskAnalysisRejectThankYou.page'
-import ConsumerTemplateInstacesGroupPage from '@/pages/ConsumerTemplateInstancesGroupPage/ConsumerTemplateInstancesGroup.page'
+import ConsumerEServiceTemplateInstacesGroupPage from '@/pages/ConsumerTemplateInstancesGroupPage/ConsumerEServiceTemplateInstancesGroup.page'
 
 import { z } from 'zod'
 import { AuthHooks } from '@/api/auth'
@@ -248,9 +248,9 @@ export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new In
     authLevels: ['admin', 'support', 'security', 'api', 'reviewer', 'viewer'],
   })
   .addRoute({
-    key: 'SUBSCRIBE_TEMPLATE_INSTANCES_GROUP',
+    key: 'SUBSCRIBE_ESERVICE_TEMPLATE_INSTANCES_GROUP',
     path: '/catalogo-e-service/:templateInstancesGroupId',
-    element: <ConsumerTemplateInstacesGroupPage />,
+    element: <ConsumerEServiceTemplateInstacesGroupPage />,
     public: false,
     hideSideNav: false,
     authLevels: ['admin', 'support', 'security', 'api', 'reviewer', 'viewer'],

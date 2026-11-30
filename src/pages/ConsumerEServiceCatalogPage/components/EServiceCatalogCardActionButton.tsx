@@ -5,7 +5,7 @@ import { Link } from '@/router'
 
 type CatalogRoutesKeys = Extract<
   RouteKey,
-  'SUBSCRIBE_CATALOG_VIEW' | 'SUBSCRIBE_TEMPLATE_INSTANCES_GROUP'
+  'SUBSCRIBE_CATALOG_VIEW' | 'SUBSCRIBE_ESERVICE_TEMPLATE_INSTANCES_GROUP'
 >
 type CatalogCardRouteParams<TRouteKey extends RouteKey> = ReturnType<typeof useParams<TRouteKey>>
 

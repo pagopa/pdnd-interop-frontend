@@ -57,7 +57,7 @@ export const EServiceStackedCatalogCard: React.FC<EServiceStackedCatalogCardProp
           <EServiceCatalogCardActionButton
             prefetchFn={prefetchFn}
             disabled={disabled}
-            to="SUBSCRIBE_TEMPLATE_INSTANCES_GROUP"
+            to="SUBSCRIBE_ESERVICE_TEMPLATE_INSTANCES_GROUP"
             params={{
               templateInstancesGroupId: templateInstancesGroup.id,
             }}

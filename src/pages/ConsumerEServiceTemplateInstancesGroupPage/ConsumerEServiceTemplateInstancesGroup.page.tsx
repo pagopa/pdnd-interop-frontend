@@ -1,6 +1,6 @@
 import { NewPageContainer } from '@/components/layout/containers/NewPageContainer'
 import { useParams } from '@/router'
-import React, { useMemo } from 'react'
+import React from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   EServiceCatalogGrid,
@@ -34,9 +34,9 @@ const sortByOptions: EServiceSortBy[] = [
   'NAME_DESC',
 ]
 
-const ConsumerTemplateInstacesGroupPage: React.FC = () => {
+const ConsumerEServiceTemplateInstacesGroupPage: React.FC = () => {
   const { t: tEservice } = useTranslation('eservice', { keyPrefix: 'list' })
-  const { templateInstancesGroupId } = useParams<'SUBSCRIBE_TEMPLATE_INSTANCES_GROUP'>()
+  const { templateInstancesGroupId } = useParams<'SUBSCRIBE_ESERVICE_TEMPLATE_INSTANCES_GROUP'>()
 
   const { data: template, isLoading: isTemplateLoading } = useQuery(
     EServiceTemplateQueries.getSingleByEServiceTemplateId(templateInstancesGroupId)
@@ -170,4 +170,4 @@ const EServiceCatalogWrapper: React.FC<{ params: { limit: number; offset: number
   return <EServiceCatalogGrid catalog={data?.results} />
 }
 
-export default ConsumerTemplateInstacesGroupPage
+export default ConsumerEServiceTemplateInstacesGroupPage
