@@ -23,7 +23,7 @@ describe('UseCaseCard', () => {
     renderWithApplicationContext(<UseCaseCard useCase={useCase} onClick={onClick} />, {})
 
     expect(screen.getAllByText(useCase.name)).toHaveLength(2)
-    expect(screen.getByText('field.CITIZEN_SERVICES')).toBeInTheDocument()
+    expect(screen.getByText('FIELD.CITIZEN_SERVICES')).toBeInTheDocument()
     expect(screen.getByText('ESERVICESCHIPLABEL')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'buttonLabel' }))
