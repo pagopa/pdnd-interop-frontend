@@ -123,9 +123,14 @@ export const useActions = (): {
     select: ({ results }) => results ?? [],
   })
 
+  /*
+   * ACTIONS HANDLERS: Handlers for the actions that can be performed on the agreements (INSPECT, EDIT, UPDATE, SUBSCRIBE)
+   * */
+
   const upgrade = useCallback(
     (agreements: EServiceAgreement[], consumers: EServiceConsumer[]) => {
       if (!descriptor) return
+
       if (
         consumers.length === 1 &&
         agreements.length === 1 &&
@@ -145,16 +150,12 @@ export const useActions = (): {
         return
       }
 
-      const subscribers: Record<string, true> = {}
-
-      agreements.forEach((agreement) => {
-        subscribers[agreement.consumerId] = true
-      })
+      const subscribersIds = new Set(agreements.map((agreement) => agreement.consumerId))
 
       openDialog({
         type: 'updateAgreement',
         agreements,
-        consumers: consumers.filter((consumer) => subscribers[consumer.id]),
+        consumers: consumers.filter((consumer) => subscribersIds.has(consumer.id)),
       })
     },
     [tenantId, descriptor, openDialog]
@@ -178,16 +179,12 @@ export const useActions = (): {
         return
       }
 
-      const subscribers: Record<string, true> = {}
-
-      agreements.forEach((agreement) => {
-        subscribers[agreement.consumerId] = true
-      })
+      const subscribersIds = new Set(agreements.map((agreement) => agreement.consumerId))
 
       openDialog({
         type: 'inspectAgreement',
         agreements,
-        consumers: consumers.filter((consumer) => subscribers[consumer.id]),
+        consumers: consumers.filter((consumer) => subscribersIds.has(consumer.id)),
       })
     },
     [tenantId, navigate, openDialog]
@@ -212,16 +209,12 @@ export const useActions = (): {
         return
       }
 
-      const subscribers: Record<string, true> = {}
-
-      agreements.forEach((agreement) => {
-        subscribers[agreement.consumerId] = true
-      })
+      const subscribersIds = new Set(agreements.map((agreement) => agreement.consumerId))
 
       openDialog({
         type: 'editAgreement',
         agreements,
-        consumers: consumers.filter((consumer) => subscribers[consumer.id]),
+        consumers: consumers.filter((consumer) => subscribersIds.has(consumer.id)),
       })
     },
     [tenantId, navigate, openDialog]
@@ -245,15 +238,11 @@ export const useActions = (): {
         return
       }
 
-      const subscribers: Record<string, true> = {}
-
-      agreements.forEach((agreement) => {
-        subscribers[agreement.consumerId] = true
-      })
+      const subscribersIds = new Set(agreements.map((agreement) => agreement.consumerId))
 
       openDialog({
         type: 'createAgreement',
-        consumers: consumers.filter((consumer) => !subscribers[consumer.id]),
+        consumers: consumers.filter((consumer) => !subscribersIds.has(consumer.id)),
       })
     },
     [descriptor, tenantId, openDialog]
