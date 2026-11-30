@@ -838,7 +838,8 @@
           "table": {
             "consumer": "Consumer name",
             "agreementState": "Agreement status",
-            "submittedAt": "Request submission date"
+            "submittedAt": "Request submission date",
+            "actionsRowAriaLabel": "View agreement"
           }
         }
       }
