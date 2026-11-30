@@ -43,6 +43,7 @@ import type {
   EServiceDelegationFlagsUpdateSeed,
   CatalogFilterPayload,
   CatalogQueryResults,
+  CatalogEService,
 } from '../api.generatedTypes'
 import type { AttributeKey } from '@/types/attribute.types'
 import { getAllFromPaginated, waitFor } from '@/utils/common.utils'
@@ -73,6 +74,13 @@ async function getCompactCatalogList(params: GetCompactCatalogEServicesParams) {
   const response = await axiosInstance.get<CompactCatalogEServices>(
     `${BACKEND_FOR_FRONTEND_URL}/catalog/eservices`,
     { params }
+  )
+  return response.data
+}
+
+async function getFeaturedEServicesCatalog() {
+  const response = await axiosInstance.get<Array<CatalogEService>>(
+    `${BACKEND_FOR_FRONTEND_URL}/catalog/featured`
   )
   return response.data
 }
@@ -870,4 +878,5 @@ export const EServiceServices = {
   updateEServicePersonalDataFlagAfterPublication,
   updateEServiceDelegationFlagsAfterPublication,
   queryCatalogList,
+  getFeaturedEServicesCatalog,
 }

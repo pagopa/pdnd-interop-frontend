@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type {
+  CatalogEService,
   CatalogEServiceQueryResult,
   CatalogQueryResult,
   CatalogTemplateInstancesGroupQueryResult,
@@ -25,10 +26,15 @@ import { renderWithApplicationContext } from '@/utils/testing.utils'
 import { createMockEServiceCatalog } from '@/../__mocks__/data/eservice.mocks'
 import { EServiceCatalogGrid } from '../components/EServiceCatalogGrid'
 
-const eservice: CatalogEServiceQueryResult = {
+const catalogEServiceQueryResult: CatalogEServiceQueryResult = {
   ...createMockEServiceCatalog(),
   resultType: 'eservice',
 }
+
+const catalogEService: CatalogEService = createMockEServiceCatalog({
+  id: 'catalog-eservice',
+  name: 'catalog e-service',
+})
 
 const templateGroup: CatalogTemplateInstancesGroupQueryResult = {
   resultType: 'template',
@@ -38,7 +44,7 @@ const templateGroup: CatalogTemplateInstancesGroupQueryResult = {
   numInstances: 2,
 }
 
-const renderGrid = (catalog: Array<CatalogQueryResult>) =>
+const renderGrid = (catalog: Array<CatalogQueryResult | CatalogEService>) =>
   renderWithApplicationContext(<EServiceCatalogGrid catalog={catalog} />, {
     withRouterContext: true,
     withReactQueryContext: true,
@@ -61,12 +67,21 @@ describe('EServiceCatalogGrid', () => {
   })
 
   it('renders the e-service and template group cards', () => {
-    renderGrid([eservice, templateGroup])
+    renderGrid([catalogEServiceQueryResult, templateGroup])
 
-    expect(screen.getByRole('heading', { name: eservice.name })).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: catalogEServiceQueryResult.name })
+    ).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: templateGroup.name })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'actions.inspectEService' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'list.inspectCollection' })).toBeInTheDocument()
+  })
+
+  it('renders an e-service without a result type as a regular card', () => {
+    renderGrid([catalogEService])
+
+    expect(screen.getByRole('heading', { name: catalogEService.name })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'actions.inspectEService' })).toBeInTheDocument()
   })
 
   it('prefetches the matching resource when its action receives keyboard focus', async () => {
@@ -75,7 +90,11 @@ describe('EServiceCatalogGrid', () => {
     const templateQueryFn = vi.fn().mockResolvedValue(undefined)
 
     vi.mocked(EServiceQueries.getDescriptorCatalog).mockReturnValue({
-      queryKey: ['descriptor', eservice.id, eservice.activeDescriptor?.id],
+      queryKey: [
+        'descriptor',
+        catalogEServiceQueryResult.id,
+        catalogEServiceQueryResult.activeDescriptor?.id,
+      ],
       queryFn: eserviceQueryFn,
     } as never)
     vi.mocked(EServiceTemplateQueries.getSingleByEServiceTemplateId).mockReturnValue({
@@ -83,7 +102,7 @@ describe('EServiceCatalogGrid', () => {
       queryFn: templateQueryFn,
     } as never)
 
-    renderGrid([eservice, templateGroup])
+    renderGrid([catalogEServiceQueryResult, templateGroup])
 
     await user.tab()
     await waitFor(() => expect(eserviceQueryFn).toHaveBeenCalledOnce())
@@ -95,7 +114,7 @@ describe('EServiceCatalogGrid', () => {
   it('does not prefetch an e-service without an active descriptor', async () => {
     const user = userEvent.setup()
     const eserviceWithoutActiveDescriptor: CatalogEServiceQueryResult = {
-      ...eservice,
+      ...catalogEServiceQueryResult,
       activeDescriptor: undefined,
     }
 
