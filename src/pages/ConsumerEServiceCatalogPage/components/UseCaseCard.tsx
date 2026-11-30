@@ -31,10 +31,10 @@ const UseCaseCard: React.FC<UseCaseCardProps> = ({ useCase, onClick }) => {
     <Card>
       <CardContent>
         <Grid container spacing={3} alignItems="center">
-          <Grid item xs="auto" sm={'auto'}>
+          <Grid item xs="auto" sm="auto">
             <Box
-              height={'96px'}
-              width={'96px'}
+              height={'6rem'}
+              width={'6rem'}
               display="flex"
               justifyContent="center"
               alignItems="center"
@@ -49,7 +49,12 @@ const UseCaseCard: React.FC<UseCaseCardProps> = ({ useCase, onClick }) => {
           </Grid>
 
           <Grid item xs sm>
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={3} mb={{ sm: 3 }}>
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              spacing={3}
+              mb={{ sm: 3 }}
+              alignItems="center"
+            >
               <MIChip
                 color="info"
                 label={t('eservicesChipLabel', {
@@ -57,7 +62,9 @@ const UseCaseCard: React.FC<UseCaseCardProps> = ({ useCase, onClick }) => {
                 }).toLocaleUpperCase()}
                 sx={{ alignSelf: 'flex-start' }}
               />
-              <Typography>{t(`field.${fieldId}`)}</Typography>
+              <Typography variant="caption-semibold" color="text.secondary">
+                {t(`field.${fieldId}`).toLocaleUpperCase()}
+              </Typography>
             </Stack>
 
             <Box sx={{ display: { xs: 'none', sm: 'block' }, mt: 1 }}>

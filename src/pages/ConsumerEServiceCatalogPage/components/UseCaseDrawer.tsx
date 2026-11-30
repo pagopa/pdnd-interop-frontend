@@ -41,15 +41,15 @@ const UseCaseDrawer: React.FC<UseCaseDrawerProps> = ({ isOpen, onClose, useCase 
       subtitle={description}
       sxPaper={{ bgcolor: theme.colors.neutral.grey[50] }}
     >
-      <Stack spacing={3}>
+      <Stack spacing={3} mb={3}>
         <MIButton
-          variant="text" // TODO change when mui italia updates
+          variant="contained"
           endIcon={<LaunchOutlinedIcon />}
           key="action1"
           href={slug}
           rel="noreferrer"
           aria-label={t('readButtonAriaLabel')}
-          sx={{ alignSelf: 'flex-start' }}
+          sx={{ alignSelf: 'flex-start', flexShrink: 0 }}
         >
           {t('readButtonLabel')}
         </MIButton>

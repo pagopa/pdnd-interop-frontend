@@ -4,7 +4,7 @@ import { EServiceCatalogGrid, EServiceCatalogGridSkeleton } from './components'
 import { EServiceQueries } from '@/api/eservice'
 import { FiltersSection } from '@/components/shared/Filters/FiltersSection'
 import { MIPagination } from '@pagopa/mui-italia'
-import { Box, Stack } from '@mui/material'
+import { Stack } from '@mui/material'
 import { useAutocompleteTextInput } from '@pagopa/interop-fe-commons'
 import { useFilters } from '@/hooks/useFilters'
 import type {

@@ -31,11 +31,11 @@ const UseCasesSection: React.FC<UseCasesSectionProps> = ({ useCases }) => {
 
   return (
     <>
-      <Stack spacing={3} mt={4}>
+      <Stack spacing={3}>
         <Typography variant="h6" fontWeight={700}>
           {t('title')}
         </Typography>
-        <Typography variant="subtitle1">{t('subtitle')}</Typography>
+        <Typography variant="body1">{t('subtitle')}</Typography>
         {paginatedUseCases.map((useCase) => (
           <UseCaseCard
             key={useCase.name}

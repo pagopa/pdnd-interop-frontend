@@ -17,7 +17,7 @@ const createUseCases = (count: number): CatalogUseCase[] =>
   }))
 
 describe('UseCasesSection', () => {
-  it('shows four use cases per page and changes pages', async () => {
+  it('show change page button if elements are more than 4', async () => {
     const user = userEvent.setup()
     const useCases = createUseCases(6)
 
