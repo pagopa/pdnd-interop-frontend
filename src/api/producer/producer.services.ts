@@ -15,8 +15,8 @@ import type {
   ProducerDashboardSaturation,
   ProducerEServiceMonitoring,
   ProducerEServiceMonitoringSaturation,
-  ProducerEServiceMonitoringConsumerPurposes,
 } from '../api.generatedTypes'
+import type { MonitoringConsumerPurposes } from './producer.types'
 
 async function getDashboard(): Promise<ProducerDashboard> {
   // Dev-only offline mock. `import.meta.env.DEV` is statically false in production builds,
@@ -157,7 +157,7 @@ async function getEServiceMonitoringConsumerPurposes({
   descriptorId,
   consumerId,
   ...params
-}: GetProducerEServiceMonitoringConsumerPurposesParams): Promise<ProducerEServiceMonitoringConsumerPurposes> {
+}: GetProducerEServiceMonitoringConsumerPurposesParams): Promise<MonitoringConsumerPurposes> {
   if (import.meta.env.DEV && APP_MODE === 'development' && MOCK_PRODUCER_DASHBOARD) {
     const { loadMockProducerEServiceMonitoringConsumerPurposes } =
       await import('../../../__mocks__/data/producer-monitoring.mocks')
@@ -169,7 +169,7 @@ async function getEServiceMonitoringConsumerPurposes({
     })
   }
 
-  const response = await axiosInstance.get<ProducerEServiceMonitoringConsumerPurposes>(
+  const response = await axiosInstance.get<MonitoringConsumerPurposes>(
     `${BACKEND_FOR_FRONTEND_URL}/producers/eservices/${eserviceId}/descriptors/${descriptorId}/monitoring/consumers/${consumerId}/purposes`,
     { params }
   )

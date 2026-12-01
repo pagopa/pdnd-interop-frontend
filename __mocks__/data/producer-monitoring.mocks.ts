@@ -6,11 +6,14 @@ import type {
   DateNameSortBy,
   MonitoringArchiving,
   ProducerEServiceMonitoring,
-  ProducerEServiceMonitoringConsumerPurposes,
   ProducerEServiceMonitoringSaturation,
   ProducerEServiceDescriptor,
   PurposeVersionState,
 } from '@/api/api.generatedTypes'
+import type {
+  MonitoringConsumerPurposeItem,
+  MonitoringConsumerPurposes,
+} from '@/api/producer/producer.types'
 import { NotFoundError } from '@/utils/errors.utils'
 import {
   mockProducerDashboardConsumerEServices,
@@ -24,6 +27,12 @@ const eservice = selected.eservice
 const descriptorId = selected.descriptorId
 const otherDescriptorId = '20000000-0000-4000-8000-000000000001'
 const oldestDescriptorId = '20000000-0000-4000-8000-000000000099'
+// These are the consumer fixtures used by the dashboard and monitoring detail entry points.
+// The remaining consumers intentionally have no pending quota-change indicator.
+const consumersWithPendingQuotaChange = new Set([
+  mockProducerDashboardConsumers[0].consumer.id,
+  mockProducerDashboardConsumers[1].consumer.id,
+])
 
 const monitoring: ProducerEServiceMonitoring = {
   approvedDailyCalls: 38500,
@@ -271,9 +280,10 @@ export function getMockProducerEServiceMonitoringSaturation(
 function buildMockConsumerPurposes(
   consumerName: string,
   activePurposesCount: number,
-  waitingForApprovalDailyCalls = 0
-): ProducerEServiceMonitoringConsumerPurposes['results'] {
-  const purposes: ProducerEServiceMonitoringConsumerPurposes['results'] = Array.from(
+  waitingForApprovalDailyCalls = 0,
+  hasPendingQuotaChange = false
+): MonitoringConsumerPurposeItem[] {
+  const purposes: MonitoringConsumerPurposeItem[] = Array.from(
     { length: activePurposesCount },
     (_, index) => ({
       purposeId: `40000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`,
@@ -281,6 +291,7 @@ function buildMockConsumerPurposes(
       dailyCalls: 1000 * (index + 1),
       state: 'ACTIVE',
       updatedAt: new Date(Date.UTC(2026, 10, 15 - index)).toISOString(),
+      ...(hasPendingQuotaChange && index === 0 ? { hasPendingQuotaChange: true } : {}),
     })
   )
 
@@ -356,7 +367,7 @@ export function getMockProducerEServiceMonitoringConsumerPurposes(
     includeArchived = false,
   }: GetProducerEServiceMonitoringConsumerPurposesParams,
   descriptor?: ProducerEServiceDescriptor
-): ProducerEServiceMonitoringConsumerPurposes {
+): MonitoringConsumerPurposes {
   const identity = { eserviceId, descriptorId: requestedDescriptorId }
   // Preserve the shared monitoring fixtures (including their other consumers and versions).
   const dashboardSaturation =
@@ -371,7 +382,8 @@ export function getMockProducerEServiceMonitoringConsumerPurposes(
     ? buildMockConsumerPurposes(
         consumerPurposeRow.consumer.name,
         consumerPurposeRow.activePurposesCount,
-        consumerPurposeRow.waitingForApprovalDailyCalls
+        consumerPurposeRow.waitingForApprovalDailyCalls,
+        consumersWithPendingQuotaChange.has(consumerPurposeRow.consumer.id)
       )
     : []
   const waitingForApprovalPurposes = purposes.filter(
@@ -421,7 +433,7 @@ export function getMockProducerEServiceMonitoringConsumerPurposes(
 
 export async function loadMockProducerEServiceMonitoringConsumerPurposes(
   params: GetProducerEServiceMonitoringConsumerPurposesParams
-): Promise<ProducerEServiceMonitoringConsumerPurposes> {
+): Promise<MonitoringConsumerPurposes> {
   const descriptor = getDashboardConsumerSaturation(params)
     ? undefined
     : await getMockMonitoringDescriptor(params)

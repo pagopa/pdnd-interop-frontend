@@ -203,6 +203,7 @@
       "actions": "Azioni"
     },
     "tableAriaLabel": "Finalità di {{name}}",
+    "pendingQuotaChange": "Hai una richiesta di cambio stima in attesa",
     "goToPurpose": "Vedi la finalità {{title}}",
     "empty": "Nessuna finalità trovata",
     "noRelationship": "Questo ente non ha finalità per questa versione dell’e-service.",

@@ -2,7 +2,17 @@ import React from 'react'
 import ArrowForward from '@mui/icons-material/ArrowForward'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
-import { Alert, AlertTitle, Box, Button, IconButton, Skeleton, Typography } from '@mui/material'
+import PriorityHighRounded from '@mui/icons-material/PriorityHighRounded'
+import {
+  Alert,
+  AlertTitle,
+  Box,
+  Button,
+  IconButton,
+  Skeleton,
+  Tooltip,
+  Typography,
+} from '@mui/material'
 import { MIButton, MITable, type MITableColumn } from '@pagopa/mui-italia'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -12,9 +22,9 @@ import { ProducerQueries } from '@/api/producer'
 import type {
   DateNameSortBy,
   GetProducerEServiceMonitoringConsumerPurposesParams,
-  ProducerEServiceMonitoringConsumerPurposesItem,
   PurposeVersionState,
 } from '@/api/api.generatedTypes'
+import type { MonitoringConsumerPurposeItem } from '@/api/producer/producer.types'
 import { PageContainer } from '@/components/layout/containers'
 import { FiltersSection } from '@/components/shared/Filters/FiltersSection'
 import { EmptyTableState } from '@/components/shared/EmptyTableState/EmptyTableState'
@@ -101,9 +111,9 @@ export default function ProviderDashboardConsumerEServiceDetail({
     PURPOSES_DEFAULT_SORT
   )
 
+  const allowedStates: readonly string[] = PURPOSE_STATE_FILTER_OPTIONS
   const states = (filtersHandlers.filters.states ?? []).filter(
-    (state): state is PurposeVersionState =>
-      (PURPOSE_STATE_FILTER_OPTIONS as string[]).includes(state)
+    (state): state is PurposeVersionState => allowedStates.includes(state)
   )
 
   const { data, isPending, isFetching, isError, refetch } = useQuery({
@@ -146,7 +156,7 @@ export default function ProviderDashboardConsumerEServiceDetail({
   const getVersionPath = (otherDescriptorId: string) =>
     generatePath(routeKey, { ...identity, descriptorId: otherDescriptorId })
 
-  const columns: MITableColumn<ProducerEServiceMonitoringConsumerPurposesItem>[] = [
+  const columns: MITableColumn<MonitoringConsumerPurposeItem>[] = [
     {
       id: 'title',
       header: t('columns.title'),
@@ -165,12 +175,38 @@ export default function ProviderDashboardConsumerEServiceDetail({
       id: 'state',
       header: t('columns.state'),
       renderCell: (row) => (
-        <StatusChip
-          for="purposeState"
-          state={row.state}
-          suspendedByConsumer={row.suspendedByConsumer}
-          suspendedByProducer={row.suspendedByProducer}
-        />
+        <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 1 }}>
+          <StatusChip
+            for="purposeState"
+            state={row.state}
+            suspendedByConsumer={row.suspendedByConsumer}
+            suspendedByProducer={row.suspendedByProducer}
+          />
+          {row.hasPendingQuotaChange === true && (
+            <Tooltip title={t('pendingQuotaChange')} arrow describeChild>
+              <Box
+                component="span"
+                role="img"
+                aria-label={t('pendingQuotaChange')}
+                tabIndex={0}
+                sx={(theme) => ({
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                  width: 24,
+                  height: 24,
+                  borderRadius: '50%',
+                  color: theme.colors.blue[500],
+                  backgroundColor: theme.colors.blue[100],
+                  '&:focus-visible': { outline: `2px solid ${theme.palette.primary.main}` },
+                })}
+              >
+                <PriorityHighRounded sx={{ fontSize: 16 }} aria-hidden="true" />
+              </Box>
+            </Tooltip>
+          )}
+        </Box>
       ),
     },
     {

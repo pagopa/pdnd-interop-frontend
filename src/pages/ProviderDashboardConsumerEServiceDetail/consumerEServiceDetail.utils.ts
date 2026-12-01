@@ -24,12 +24,12 @@ export const PURPOSES_SORT_OPTIONS: DateNameSortBy[] = [
 export const PURPOSES_DEFAULT_SORT: DateNameSortBy = 'DATE_DESC'
 
 /** Archived purposes are included through a separate toggle, not a state option. */
-export const PURPOSE_STATE_FILTER_OPTIONS: PurposeVersionState[] = [
+export const PURPOSE_STATE_FILTER_OPTIONS = [
   'ACTIVE',
   'SUSPENDED',
   'WAITING_FOR_APPROVAL',
   'REJECTED',
-]
+] as const satisfies readonly PurposeVersionState[]
 
 /** Keep the same thresholds as the monitoring SaturationDonut. */
 export function getPercentageChipColor(percentage: number): MUIColor {

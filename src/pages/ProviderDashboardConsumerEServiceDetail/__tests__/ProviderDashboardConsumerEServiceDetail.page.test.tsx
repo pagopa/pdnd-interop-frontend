@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createInstance } from 'i18next'
 import { I18nextProvider } from 'react-i18next'
@@ -14,6 +14,7 @@ import type {
   ProducerEServiceMonitoringConsumerPurposes,
 } from '@/api/api.generatedTypes'
 import { ProducerServices } from '@/api/producer'
+import type { MonitoringConsumerPurposes } from '@/api/producer/producer.types'
 import { mockUseJwt } from '@/utils/testing.utils'
 import { getParentRoutes, routes } from '@/router'
 import ProviderDashboardConsumerEServiceDetail from '../ProviderDashboardConsumerEServiceDetail.page'
@@ -73,8 +74,8 @@ type Params = GetProducerEServiceMonitoringConsumerPurposesParams
 
 const buildResponse = (
   params: Params,
-  overrides: Partial<ProducerEServiceMonitoringConsumerPurposes> = {}
-): ProducerEServiceMonitoringConsumerPurposes => {
+  overrides: Partial<MonitoringConsumerPurposes> = {}
+): MonitoringConsumerPurposes => {
   const isOther = params.consumerId === OTHER_CONSUMER_ID
   return {
     eservice: { id: ESERVICE_ID, name: 'Anagrafe nazionale' },
@@ -362,6 +363,182 @@ describe('ProviderDashboardConsumerEServiceDetail', () => {
       })
     ).toHaveAttribute('href', '/it/erogazione/finalita/purpose-2')
   })
+
+  it.each([
+    { origin: 'dashboard', language: 'it', message: 'Hai una richiesta di cambio stima in attesa' },
+    { origin: 'monitoring', language: 'en', message: 'You have a pending estimate change request' },
+    { origin: 'dashboard', language: 'en', message: 'You have a pending estimate change request' },
+    {
+      origin: 'monitoring',
+      language: 'it',
+      message: 'Hai una richiesta di cambio stima in attesa',
+    },
+  ] as const)(
+    'shows only true flags alongside all suspension chips from $origin in $language',
+    async ({ origin, language, message }) => {
+      getPurposes.mockImplementation(async (params) => {
+        const response = buildResponse(params)
+        const active = response.results[0]
+        const suspended = response.results[1]
+        return {
+          ...response,
+          results: [
+            { ...active, hasPendingQuotaChange: true },
+            { ...suspended, suspendedByProducer: true, hasPendingQuotaChange: true },
+            { ...active, purposeId: 'false', title: 'False flag', hasPendingQuotaChange: false },
+            { ...active, purposeId: 'absent', title: 'Absent flag' },
+          ],
+          pagination: { ...response.pagination, totalCount: 4 },
+        }
+      })
+      const user = userEvent.setup()
+      await renderPage({ origin, language })
+      const table = await screen.findByRole('table')
+      const rows = within(table).getAllByRole('row')
+      expect(within(rows[1]).getByRole('img', { name: message })).toBeInTheDocument()
+      const indicator = within(rows[2]).getByRole('img', { name: message })
+      const common = language === 'it' ? itCommon : enCommon
+      expect(
+        within(rows[2]).getByText(common.status.agreement.frontendStatus.suspendedByConsumer)
+      ).toBeInTheDocument()
+      expect(
+        within(rows[2]).getByText(common.status.agreement.frontendStatus.suspendedByProducer)
+      ).toBeInTheDocument()
+      expect(within(rows[3]).queryByRole('img', { name: message })).not.toBeInTheDocument()
+      expect(within(rows[4]).queryByRole('img', { name: message })).not.toBeInTheDocument()
+      expect(indicator.tagName).not.toBe('BUTTON')
+
+      await user.hover(indicator)
+      expect(await screen.findByRole('tooltip')).toHaveTextContent(message)
+      await user.unhover(indicator)
+      await waitFor(() => expect(screen.queryByRole('tooltip')).not.toBeInTheDocument())
+      for (let i = 0; i < 50 && document.activeElement !== indicator; i++) await user.tab()
+      expect(indicator).toHaveFocus()
+      expect(await screen.findByRole('tooltip')).toHaveTextContent(message)
+    }
+  )
+
+  it.each([
+    {
+      origin: 'dashboard',
+      language: 'it',
+      message: 'Hai una richiesta di cambio stima in attesa',
+    },
+    {
+      origin: 'monitoring',
+      language: 'en',
+      message: 'You have a pending estimate change request',
+    },
+    {
+      origin: 'dashboard',
+      language: 'en',
+      message: 'You have a pending estimate change request',
+    },
+    {
+      origin: 'monitoring',
+      language: 'it',
+      message: 'Hai una richiesta di cambio stima in attesa',
+    },
+  ] as const)(
+    'shows the localized touch tooltip in the mobile table from $origin in $language',
+    async ({ origin, language, message }) => {
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: true,
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      }))
+      try {
+        getPurposes.mockImplementation(async (params) => {
+          const response = buildResponse(params)
+          return {
+            ...response,
+            results: [
+              { ...response.results[0], hasPendingQuotaChange: true },
+              {
+                ...response.results[1],
+                suspendedByProducer: true,
+                hasPendingQuotaChange: true,
+              },
+              {
+                ...response.results[0],
+                purposeId: 'false',
+                title: 'False flag',
+                hasPendingQuotaChange: false,
+              },
+              { ...response.results[0], purposeId: 'absent', title: 'Absent flag' },
+            ],
+            pagination: { ...response.pagination, totalCount: 4 },
+          }
+        })
+        await renderPage({ origin, language })
+        const list = await screen.findByRole('group', {
+          name: (language === 'it'
+            ? itPages
+            : enPages
+          ).providerDashboardConsumerEServiceDetail.tableAriaLabel.replace(
+            '{{name}}',
+            'Regione Lombardia'
+          ),
+        })
+        expect(within(list).getByText('Controllo ISEE')).toBeInTheDocument()
+        expect(
+          within(list).getByText(
+            (language === 'it' ? itCommon : enCommon).status.agreement.frontendStatus
+              .suspendedByConsumer
+          )
+        ).toBeInTheDocument()
+        expect(
+          within(list).getByText(
+            (language === 'it' ? itCommon : enCommon).status.agreement.frontendStatus
+              .suspendedByProducer
+          )
+        ).toBeInTheDocument()
+        expect(within(list).getAllByRole('img', { name: message })).toHaveLength(2)
+        expect(within(list).getByText('False flag')).toBeInTheDocument()
+        expect(within(list).getByText('Absent flag')).toBeInTheDocument()
+        const indicator = within(list).getAllByRole('img', { name: message })[1]
+        fireEvent.touchStart(indicator)
+        expect(await screen.findByRole('tooltip')).toHaveTextContent(message)
+        fireEvent.touchEnd(indicator)
+      } finally {
+        vi.unstubAllGlobals()
+      }
+    }
+  )
+
+  it.each(['dashboard', 'monitoring'] as const)(
+    'refreshes the pending indicator when switching versions from %s',
+    async (origin) => {
+      getPurposes.mockImplementation(async (params) => {
+        const response = buildResponse(params)
+        return {
+          ...response,
+          results: response.results.map((row, index) => ({
+            ...row,
+            hasPendingQuotaChange: index === 0 && params.descriptorId === DESCRIPTOR_ID,
+          })),
+        }
+      })
+      const user = userEvent.setup()
+      await renderPage({ origin })
+      const message = 'Hai una richiesta di cambio stima in attesa'
+      expect(await screen.findByRole('img', { name: message })).toBeInTheDocument()
+      await user.click(screen.getByRole('link', { name: 'Vedi la versione 1' }))
+      await waitFor(() =>
+        expect(getPurposes).toHaveBeenLastCalledWith(
+          expect.objectContaining({ descriptorId: 'descriptor-1' })
+        )
+      )
+      await waitFor(() =>
+        expect(screen.queryByRole('img', { name: message })).not.toBeInTheDocument()
+      )
+    }
+  )
 
   it('hides the purpose chevron for roles without access', async () => {
     mockUseJwt({ currentRoles: ['security'] })

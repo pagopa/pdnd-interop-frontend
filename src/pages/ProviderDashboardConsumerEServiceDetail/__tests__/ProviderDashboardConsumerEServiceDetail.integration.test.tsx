@@ -309,6 +309,7 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
       expect(
         await screen.findByRole('heading', { level: 1, name: ESERVICE.name })
       ).toBeInTheDocument()
+      expect(await screen.findByRole('img', { name: copy.pendingQuotaChange })).toBeVisible()
       await waitFor(() =>
         expect(getBreadcrumbs()).toEqual([
           ...dashboardParents(FIRST_CONSUMER.id, FIRST_CONSUMER.name),
@@ -348,6 +349,7 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
 
       expect(location()).toBe(monitoringPath(LAZIO.id))
       expect(await screen.findByRole('heading', { level: 1, name: LAZIO.name })).toBeInTheDocument()
+      expect(await screen.findByRole('img', { name: copy.pendingQuotaChange })).toBeVisible()
       await waitFor(() =>
         expect(getBreadcrumbs()).toEqual([
           { label: routeLabels.PROVIDE, href: '/it/erogazione' },

@@ -4,6 +4,7 @@ import type {
   GetProducerEServiceMonitoringConsumerPurposesParams,
   ProducerEServiceMonitoringConsumerPurposes,
 } from '@/api/api.generatedTypes'
+import type { MonitoringConsumerPurposes } from '@/api/producer/producer.types'
 import axiosInstance from '@/config/axios'
 import { BACKEND_FOR_FRONTEND_URL } from '@/config/env'
 import { createMockEServiceDescriptorProvider } from '../../../../__mocks__/data/eservice.mocks'
@@ -74,7 +75,7 @@ function respondWith(data: ProducerEServiceMonitoringConsumerPurposes) {
 describe('e-service monitoring consumer purposes service and query', () => {
   it('uses the exact endpoint path and sends only request query parameters', async () => {
     const { ProducerServices, axios } = await load(false, 'production', 'false')
-    const response: ProducerEServiceMonitoringConsumerPurposes = {
+    const response: MonitoringConsumerPurposes = {
       eservice: { id: ids.eserviceId, name: resource.eservice.name },
       version: resource.version,
       otherVersions: [],
@@ -82,8 +83,17 @@ describe('e-service monitoring consumer purposes service and query', () => {
       approvedDailyCalls: 4000,
       percentage: 40,
       waitingForApprovalPurposes: 1,
-      results: [],
-      pagination: { offset: 0, limit: 5, totalCount: 0 },
+      results: [
+        {
+          purposeId: 'purpose-1',
+          title: 'Purpose',
+          state: 'ACTIVE',
+          dailyCalls: 1,
+          updatedAt: '2025-01-01T00:00:00Z',
+          hasPendingQuotaChange: true,
+        },
+      ],
+      pagination: { offset: 0, limit: 5, totalCount: 1 },
     }
     respondWith(response)
 
@@ -260,6 +270,54 @@ describe('e-service monitoring consumer purposes service and query', () => {
 })
 
 describe('consumer purposes monitoring mock', () => {
+  it.each([0, 1])(
+    'keeps the pending quota-change flag on selected dashboard/monitoring fixture rows through filtering and pagination',
+    (consumerIndex) => {
+      const consumer = mockProducerDashboardConsumers[consumerIndex].consumer
+      const filters: GetProducerEServiceMonitoringConsumerPurposesParams = {
+        ...request,
+        consumerId: consumer.id,
+        q: undefined,
+        states: undefined,
+        offset: 0,
+        limit: 50,
+      }
+      const all = getMockProducerEServiceMonitoringConsumerPurposes(filters)
+      const flaggedIndex = all.results.findIndex(
+        ({ hasPendingQuotaChange }) => hasPendingQuotaChange
+      )
+      const filtered = getMockProducerEServiceMonitoringConsumerPurposes({
+        ...filters,
+        q: `Consultazione ${consumer.name} 1`,
+        states: ['ACTIVE'],
+        limit: 1,
+      })
+      const flaggedPage = getMockProducerEServiceMonitoringConsumerPurposes({
+        ...filters,
+        offset: flaggedIndex,
+        limit: 1,
+      })
+      const nextPage = getMockProducerEServiceMonitoringConsumerPurposes({
+        ...filters,
+        offset: flaggedIndex + 1,
+        limit: 1,
+      })
+
+      expect(flaggedIndex).toBeGreaterThanOrEqual(0)
+      expect(all.results.filter(({ hasPendingQuotaChange }) => hasPendingQuotaChange)).toHaveLength(
+        1
+      )
+      expect(filtered.results).toHaveLength(1)
+      expect(filtered.results[0]).toEqual(expect.objectContaining({ hasPendingQuotaChange: true }))
+      expect(flaggedPage.results[0]).toEqual(
+        expect.objectContaining({ hasPendingQuotaChange: true })
+      )
+      expect(nextPage.results).toHaveLength(1)
+      expect(nextPage.results[0]?.hasPendingQuotaChange).toBeUndefined()
+      expect(flaggedPage.pagination.totalCount).toBe(all.pagination.totalCount)
+    }
+  )
+
   it.each(['DATE_DESC', 'DATE_ASC', 'NAME_ASC', 'NAME_DESC'] as const)(
     'filters, sorts and paginates by %s without mutating its fixture',
     (sortBy) => {

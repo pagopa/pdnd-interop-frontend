@@ -203,6 +203,7 @@
       "actions": "Actions"
     },
     "tableAriaLabel": "Purposes of {{name}}",
+    "pendingQuotaChange": "You have a pending estimate change request",
     "goToPurpose": "View purpose {{title}}",
     "empty": "No purposes found",
     "noRelationship": "This organization has no purposes for this e-service version.",
