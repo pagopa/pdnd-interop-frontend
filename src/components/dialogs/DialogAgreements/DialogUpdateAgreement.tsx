@@ -27,8 +27,6 @@ export const DialogUpdateAgreement: React.FC<DialogUpdateAgreementProps> = ({
 
   const tenantId = AuthHooks.useJwt().jwt?.organizationId ?? ''
 
-  const tenantId = AuthHooks.useJwt().jwt?.organizationId ?? ''
-
   const { eserviceId, descriptorId } = useParams<'SUBSCRIBE_CATALOG_VIEW'>()
 
   const { data: descriptor, isFetching: isFetchingDescriptor } = useQuery(
