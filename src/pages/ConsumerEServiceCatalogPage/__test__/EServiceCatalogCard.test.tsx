@@ -22,6 +22,8 @@ function CatalogCardWithFilter() {
       <EServiceCatalogCard eservice={eservice} prefetchFn={() => {}} disabled={false} />
     </>
   )
+}
+
 const eserviceMock: CatalogEServiceQueryResult = {
   ...createMockEServiceCatalog(),
   resultType: 'eservice',
