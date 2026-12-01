@@ -22,7 +22,7 @@ vi.mock('../FeaturedTab', () => ({
   ),
 }))
 
-vi.mock('../AllEServicesTab', () => ({
+vi.mock('../CatalogTab', () => ({
   default: () => <div>All e-services</div>,
 }))
 

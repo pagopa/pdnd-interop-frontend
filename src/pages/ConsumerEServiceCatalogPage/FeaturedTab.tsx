@@ -9,6 +9,7 @@ import type { CatalogFilterPayload } from '@/api/api.generatedTypes'
 import EmptyStateBanner from './components/EmptyStateBanner'
 import { useTranslation } from 'react-i18next'
 import { match, P } from 'ts-pattern'
+import UseCasesSection from './components/UseCasesSection'
 
 type FeaturedTabProps = {
   onGoToCatalog: () => void
@@ -26,12 +27,19 @@ const FeaturedTab: React.FC<FeaturedTabProps> = ({ onGoToCatalog }) => {
   const { data, isError } = useQuery({
     ...EServiceQueries.getFeaturedEServicesCatalog(),
     placeholderData: keepPreviousData,
+    throwOnError: false,
+  })
+
+  const { data: useCases, isError: isUseCasesError } = useQuery({
+    ...EServiceQueries.getCatalogUseCases(),
+    placeholderData: keepPreviousData,
+    throwOnError: false,
   })
 
   const eservicesEmptyState =
     isError && !data ? 'error' : data && data.length === 0 ? 'noResults' : undefined
 
-  const useCasesEmptyState = isError // TODO
+  const useCasesEmptyState = !useCases || useCases.length === 0 || isUseCasesError
 
   const emptyState = match([eservicesEmptyState, useCasesEmptyState] as const)
     .returnType<EmptyStateKey | undefined>()
@@ -63,6 +71,8 @@ const FeaturedTab: React.FC<FeaturedTabProps> = ({ onGoToCatalog }) => {
           />
         )}
       </Stack>
+
+      {!useCasesEmptyState && <UseCasesSection useCases={useCases} />}
     </Stack>
   )
 }
@@ -70,7 +80,10 @@ const FeaturedTab: React.FC<FeaturedTabProps> = ({ onGoToCatalog }) => {
 const EServiceCatalogWrapper: React.FC<{
   params: Pick<CatalogFilterPayload, 'offset' | 'limit'>
 }> = ({ params: { offset, limit } }) => {
-  const { data, isFetching } = useQuery(EServiceQueries.getFeaturedEServicesCatalog())
+  const { data, isFetching } = useQuery({
+    ...EServiceQueries.getFeaturedEServicesCatalog(),
+    throwOnError: false,
+  })
 
   if (!data && isFetching) return <EServiceCatalogGridSkeleton />
   return <EServiceCatalogGrid catalog={data?.slice(offset, offset + limit)} />
