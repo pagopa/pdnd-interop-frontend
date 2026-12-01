@@ -64,7 +64,11 @@ export const FiltersSection: React.FC<FiltersSectionProps> = ({
               </Button>
             )}
           </Stack>
-          <Stack direction={'row'} gap={3} alignItems={'center'}>
+          <Stack
+            direction={{ xs: 'column', md: 'row' }}
+            alignItems={{ xs: 'flex-start', md: 'center' }}
+            gap={{ xs: 2, sm: 0 }}
+          >
             {additionals && additionals.length > 0 && (
               <AdditionalFilters
                 fields={additionals}
