@@ -50,7 +50,7 @@ const delegationOptions: ('ALL' | 'DELEGATED' | 'NOT_DELEGATED')[] = [
   'NOT_DELEGATED',
 ]
 
-const AllEServicesTab: React.FC = () => {
+const CatalogTab: React.FC = () => {
   const { t: tEservice } = useTranslation('eservice', { keyPrefix: 'list' })
   const [producersAutocompleteInput, setProducersAutocompleteInput] = useAutocompleteTextInput()
 
@@ -324,4 +324,4 @@ const EServiceCatalogWrapper: React.FC<{ params: CatalogFilterPayload }> = ({ pa
   return <EServiceCatalogGrid catalog={data?.results} />
 }
 
-export default AllEServicesTab
+export default CatalogTab
