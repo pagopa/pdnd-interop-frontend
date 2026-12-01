@@ -126,14 +126,6 @@ export type CatalogUseCaseField =
   | 'EDUCATION'
   | 'HEALTHCARE'
 
-/** Category of the use case */
-export type CatalogUseCaseField =
-  | "CITIZEN_SERVICES"
-  | "WELFARE"
-  | "MOBILITY"
-  | "EDUCATION"
-  | "HEALTHCARE";
-
 /**
  * EService Descriptor policy for new Agreements approval.
  * AUTOMATIC - the agreement will be automatically approved if Consumer attributes are met
@@ -192,14 +184,6 @@ export type CatalogQueryResult =
   | ({
       resultType: 'template'
     } & CatalogTemplateInstancesGroupQueryResult)
-
-export type CatalogQueryResult =
-  | ({
-      resultType: "eservice";
-    } & CatalogEServiceQueryResult)
-  | ({
-      resultType: "template";
-    } & CatalogTemplateInstancesGroupQueryResult);
 
 /** models the reject payload for this purpose version. */
 export interface RejectPurposeVersionPayload {
@@ -929,19 +913,6 @@ export interface CatalogUseCase {
   subscribedEservices: CatalogEService[]
   /** EServices without a valid agreement of the requester */
   unsubscribedEservices: CatalogEService[]
-}
-
-export interface CatalogUseCase {
-  name: string;
-  description?: string;
-  /** Identifier of the use case page on api.gov.it */
-  slug: string;
-  /** Category of the use case */
-  fieldId: CatalogUseCaseField;
-  /** EServices with a valid agreement of the requester */
-  subscribedEservices: CatalogEService[];
-  /** EServices without a valid agreement of the requester */
-  unsubscribedEservices: CatalogEService[];
 }
 
 export interface CatalogEService {
@@ -7811,38 +7782,6 @@ export namespace Catalog {
     export type RequestBody = never
     export type RequestHeaders = {}
     export type ResponseBody = CatalogUseCase[]
-  }
-
-  /**
-   * @description Retrieves at most 12 EServices of the catalog. The most recent EService is first. The requester has the certified attributes that each EService requires. The requester has no active or suspended agreement for these EServices.
-   * @tags eservices
-   * @name GetFeaturedEServicesCatalog
-   * @summary Retrieves the featured EServices of the catalog
-   * @request GET:/catalog/featured
-   * @secure
-   */
-  export namespace GetFeaturedEServicesCatalog {
-    export type RequestParams = {};
-    export type RequestQuery = {};
-    export type RequestBody = never;
-    export type RequestHeaders = {};
-    export type ResponseBody = CatalogEService[];
-  }
-
-  /**
-   * @description Retrieves the use cases of the catalog in the language of the Accept-Language header, with italian as fallback. The EServices of each use case are split between the EServices with a valid agreement of the requester and the others. The EServices that are not found are ignored.
-   * @tags eservices
-   * @name GetCatalogUseCases
-   * @summary Retrieves the use cases of the catalog
-   * @request GET:/catalog/use-cases
-   * @secure
-   */
-  export namespace GetCatalogUseCases {
-    export type RequestParams = {};
-    export type RequestQuery = {};
-    export type RequestBody = never;
-    export type RequestHeaders = {};
-    export type ResponseBody = CatalogUseCase[];
   }
 
   /**
