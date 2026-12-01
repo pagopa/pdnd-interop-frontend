@@ -112,19 +112,19 @@ export type EServiceProducerCategory =
 
 /** Sort criteria for the catalog query; defaults to CREATED_AT_DESC, including RELEVANCE without a non-empty keyword */
 export type EServiceSortBy =
-  | "NAME_ASC"
-  | "NAME_DESC"
-  | "CREATED_AT_ASC"
-  | "CREATED_AT_DESC"
-  | "RELEVANCE";
+  | 'NAME_ASC'
+  | 'NAME_DESC'
+  | 'CREATED_AT_ASC'
+  | 'CREATED_AT_DESC'
+  | 'RELEVANCE'
 
 /** Category of the use case */
 export type CatalogUseCaseField =
-  | "CITIZEN_SERVICES"
-  | "WELFARE"
-  | "MOBILITY"
-  | "EDUCATION"
-  | "HEALTHCARE";
+  | 'CITIZEN_SERVICES'
+  | 'WELFARE'
+  | 'MOBILITY'
+  | 'EDUCATION'
+  | 'HEALTHCARE'
 
 /**
  * EService Descriptor policy for new Agreements approval.
@@ -179,11 +179,11 @@ export type LinkableResourceRequest =
 
 export type CatalogQueryResult =
   | ({
-      resultType: "eservice";
+      resultType: 'eservice'
     } & CatalogEServiceQueryResult)
   | ({
-      resultType: "template";
-    } & CatalogTemplateInstancesGroupQueryResult);
+      resultType: 'template'
+    } & CatalogTemplateInstancesGroupQueryResult)
 
 /** models the reject payload for this purpose version. */
 export interface RejectPurposeVersionPayload {
@@ -903,16 +903,16 @@ export interface CatalogEServices {
 }
 
 export interface CatalogUseCase {
-  name: string;
-  description?: string;
+  name: string
+  description?: string
   /** Identifier of the use case page on api.gov.it */
-  slug: string;
+  slug: string
   /** Category of the use case */
-  fieldId: CatalogUseCaseField;
+  fieldId: CatalogUseCaseField
   /** EServices with a valid agreement of the requester */
-  subscribedEservices: CatalogEService[];
+  subscribedEservices: CatalogEService[]
   /** EServices without a valid agreement of the requester */
-  unsubscribedEservices: CatalogEService[];
+  unsubscribedEservices: CatalogEService[]
 }
 
 export interface CatalogEService {
@@ -943,9 +943,9 @@ export interface CatalogFilterPayload {
    */
   limit: number
   /** Case-insensitive text search on e-service name, description and producer name */
-  keyword?: string;
+  keyword?: string
   /** Sort criteria for the catalog query; defaults to CREATED_AT_DESC, including RELEVANCE without a non-empty keyword */
-  sortBy?: EServiceSortBy;
+  sortBy?: EServiceSortBy
   /** If true, excludes e-services whose relevant descriptor is SUSPENDED */
   onlyActiveEservices?: boolean
   /** Filter by whether the requester satisfies the required certified attributes */
@@ -963,55 +963,55 @@ export interface CatalogFilterPayload {
   /** Risk Analysis Mode */
   mode?: EServiceMode
   /** If true, returns only e-services with Signal Hub enabled */
-  onlySignalHubEnabled?: boolean;
+  onlySignalHubEnabled?: boolean
   /** If true, returns only consumer delegable e-services; if false, only non consumer delegable ones */
-  isConsumerDelegable?: boolean;
+  isConsumerDelegable?: boolean
   /**
    * Returns only e-services belonging to the given template collection
    * @format uuid
    */
   templateId?: string
   /** Filter by producer tenant ids */
-  producersIds?: string[];
+  producersIds?: string[]
   /** If true, groups the instances of the same template into a single result, when the other filters allow it */
-  groupByTemplate?: boolean;
+  groupByTemplate?: boolean
 }
 
 export interface CatalogQueryResults {
-  results: CatalogQueryResult[];
-  pagination: Pagination;
+  results: CatalogQueryResult[]
+  pagination: Pagination
 }
 
 export interface CatalogEServiceQueryResult {
-  resultType: "eservice";
+  resultType: 'eservice'
   /** @format uuid */
-  id: string;
-  name: string;
-  description: string;
-  producer: CatalogTenant;
-  isMine: boolean;
-  activeDescriptor?: CompactDescriptor;
+  id: string
+  name: string
+  description: string
+  producer: CatalogTenant
+  isMine: boolean
+  activeDescriptor?: CompactDescriptor
   /** Indicates if there are unread notifications for this e-service */
-  hasUnreadNotifications?: boolean;
-  personalData?: boolean;
-  asyncExchange?: boolean;
+  hasUnreadNotifications?: boolean
+  personalData?: boolean
+  asyncExchange?: boolean
 }
 
 /** The catalog instances of an e-service template, shown as a single result */
 export interface CatalogTemplateInstancesGroupQueryResult {
-  resultType: "template";
+  resultType: 'template'
   /**
    * The e-service template id
    * @format uuid
    */
-  id: string;
-  name: string;
-  description: string;
+  id: string
+  name: string
+  description: string
   /**
    * Number of template instances available in the catalog that match the filters
    * @format int32
    */
-  numInstances: number;
+  numInstances: number
 }
 
 export interface CompactClients {
@@ -2329,9 +2329,9 @@ export interface VerifiedTenantAttributeSeed {
   /** @format uuid */
   id: string
   /** @format uuid */
-  agreementId: string;
+  agreementId: string
   /** @format uuid */
-  delegationId?: string;
+  delegationId?: string
   /** @format date-time */
   expirationDate?: string
 }
@@ -5063,7 +5063,7 @@ export interface RevokeVerifiedAttributeParams {
    * The ID of the producer Delegation
    * @format uuid
    */
-  delegationId?: string;
+  delegationId?: string
   /**
    * Tenant id which attribute needs to be verified
    * @format uuid
@@ -7532,16 +7532,16 @@ export namespace Tenants {
        * Agreement id related to the Verified attribute revocation
        * @format uuid
        */
-      agreementId: string;
+      agreementId: string
       /**
        * The ID of the producer Delegation
        * @format uuid
        */
-      delegationId?: string;
-    };
-    export type RequestBody = never;
-    export type RequestHeaders = {};
-    export type ResponseBody = void;
+      delegationId?: string
+    }
+    export type RequestBody = never
+    export type RequestHeaders = {}
+    export type ResponseBody = void
   }
 
   /**
@@ -7745,11 +7745,11 @@ export namespace Catalog {
    * @secure
    */
   export namespace QueryEServicesCatalog {
-    export type RequestParams = {};
-    export type RequestQuery = {};
-    export type RequestBody = CatalogFilterPayload;
-    export type RequestHeaders = {};
-    export type ResponseBody = CatalogQueryResults;
+    export type RequestParams = {}
+    export type RequestQuery = {}
+    export type RequestBody = CatalogFilterPayload
+    export type RequestHeaders = {}
+    export type ResponseBody = CatalogQueryResults
   }
 
   /**
@@ -7761,11 +7761,11 @@ export namespace Catalog {
    * @secure
    */
   export namespace GetFeaturedEServicesCatalog {
-    export type RequestParams = {};
-    export type RequestQuery = {};
-    export type RequestBody = never;
-    export type RequestHeaders = {};
-    export type ResponseBody = CatalogEService[];
+    export type RequestParams = {}
+    export type RequestQuery = {}
+    export type RequestBody = never
+    export type RequestHeaders = {}
+    export type ResponseBody = CatalogEService[]
   }
 
   /**
@@ -7777,11 +7777,11 @@ export namespace Catalog {
    * @secure
    */
   export namespace GetCatalogUseCases {
-    export type RequestParams = {};
-    export type RequestQuery = {};
-    export type RequestBody = never;
-    export type RequestHeaders = {};
-    export type ResponseBody = CatalogUseCase[];
+    export type RequestParams = {}
+    export type RequestQuery = {}
+    export type RequestBody = never
+    export type RequestHeaders = {}
+    export type ResponseBody = CatalogUseCase[]
   }
 
   /**

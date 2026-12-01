@@ -22,6 +22,7 @@ type ActionButtonProps = ActionButtonRouteProps & {
   buttonLabel: string
   tooltipTitle?: string
   ariaLabel?: string
+  queryParamsState?: Record<string, string | undefined>
 }
 
 export const EServiceCatalogCardActionButton: React.FC<ActionButtonProps> = ({

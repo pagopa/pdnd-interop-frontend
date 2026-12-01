@@ -42,6 +42,7 @@ const sortByOptions: EServiceSortBy[] = [
   'CREATED_AT_DESC',
   'NAME_ASC',
   'NAME_DESC',
+  'RELEVANCE',
 ]
 
 const delegationOptions: ('ALL' | 'DELEGATED' | 'NOT_DELEGATED')[] = [
