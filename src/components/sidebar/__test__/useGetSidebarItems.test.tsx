@@ -1,6 +1,7 @@
 import { renderHook } from '@testing-library/react'
 import { useGetSidebarItems } from '../useGetSidebarItems'
 import { mockUseGetActiveUserParty, mockUseJwt } from '@/utils/testing.utils'
+import * as Env from '@/config/env'
 import { vi } from 'vitest'
 import { useIsOrganizationAllowedToDelegations } from '@/api/hooks'
 import type { SidebarRoutes, SidebarChildRoutes } from '../sidebar.types'
@@ -52,6 +53,23 @@ describe('useGetSidebarItems', () => {
   })
 
   describe('Provider dashboard', () => {
+    it('uses the e-service list as the provider entry when the dashboard is disabled', ({
+      onTestFinished,
+    }) => {
+      const flag = vi.spyOn(Env, 'FEATURE_FLAG_PRODUCER_DASHBOARD', 'get').mockReturnValue(false)
+      onTestFinished(() => {
+        flag.mockRestore()
+      })
+      mockUseJwt({ currentRoles: ['admin'], isOrganizationAllowedToProduce: true })
+      mockUseGetActiveUserParty()
+
+      const { result } = renderHook(() => useGetSidebarItems())
+      const provider = result.current.find((item) => item.rootRouteKey === 'PROVIDE_ESERVICE_LIST')
+
+      expect(provider?.children?.[0]?.to).toBe('PROVIDE_ESERVICE_LIST')
+      expect(provider?.children?.map((child) => child.to)).not.toContain('PROVIDE_DASHBOARD')
+    })
+
     it.each([
       { language: 'it', label: 'Panoramica' },
       { language: 'en', label: 'Dashboard' },

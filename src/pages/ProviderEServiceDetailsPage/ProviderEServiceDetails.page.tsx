@@ -1,4 +1,5 @@
 import React from 'react'
+import { FEATURE_FLAG_PRODUCER_DASHBOARD } from '@/config/env'
 import { EServiceQueries } from '@/api/eservice'
 import { useParams } from '@/router'
 import { useMarkNotificationsAsRead } from '@/hooks/useMarkNotificationsAsRead'
@@ -39,7 +40,7 @@ const ProviderEServiceDetailsPage: React.FC = () => {
   const availableTabs = React.useMemo(
     () => [
       'eserviceDetails',
-      PROVIDER_ESERVICE_MONITORING_TAB,
+      ...(FEATURE_FLAG_PRODUCER_DASHBOARD ? [PROVIDER_ESERVICE_MONITORING_TAB] : []),
       ...(canViewKeychains ? ['keychains'] : []),
     ],
     [canViewKeychains]
@@ -170,7 +171,9 @@ const ProviderEServiceDetailsPage: React.FC = () => {
         <TabList onChange={updateActiveTab} aria-label={t('tabs.ariaLabel')} variant="fullWidth">
           <Tab label={t('tabs.eserviceDetails')} value="eserviceDetails" />
           {canViewKeychains && <Tab label={t('tabs.keychain')} value="keychains" />}
-          <Tab label={t('tabs.monitoring')} value={PROVIDER_ESERVICE_MONITORING_TAB} />
+          {FEATURE_FLAG_PRODUCER_DASHBOARD && (
+            <Tab label={t('tabs.monitoring')} value={PROVIDER_ESERVICE_MONITORING_TAB} />
+          )}
         </TabList>
 
         <TabPanel value="eserviceDetails">
@@ -183,12 +186,14 @@ const ProviderEServiceDetailsPage: React.FC = () => {
           </TabPanel>
         )}
 
-        <TabPanel value={PROVIDER_ESERVICE_MONITORING_TAB}>
-          <ProviderEServiceMonitoringTab
-            eserviceName={descriptor?.eservice.name}
-            dailyCallsPerConsumer={descriptor?.dailyCallsPerConsumer}
-          />
-        </TabPanel>
+        {FEATURE_FLAG_PRODUCER_DASHBOARD && (
+          <TabPanel value={PROVIDER_ESERVICE_MONITORING_TAB}>
+            <ProviderEServiceMonitoringTab
+              eserviceName={descriptor?.eservice.name}
+              dailyCallsPerConsumer={descriptor?.dailyCallsPerConsumer}
+            />
+          </TabPanel>
+        )}
       </TabContext>
       {descriptor && (
         <EServiceVersionSelectorDrawer
