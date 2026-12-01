@@ -10,10 +10,14 @@ import { DelegationQueries } from '@/api/delegation'
 import { TenantQueries } from '@/api/tenant'
 import { useQuery } from '@tanstack/react-query'
 import { EServiceQueries } from '@/api/eservice'
-import { useNavigate, useParams } from '@/router'
+import { useNavigate } from '@/router'
 import { AgreementMutations } from '@/api/agreement'
 
-export const DialogCreateAgreement: React.FC<DialogCreateAgreementProps> = ({ consumers }) => {
+export const DialogCreateAgreement: React.FC<DialogCreateAgreementProps> = ({
+  eserviceId,
+  descriptorId,
+  consumers,
+}) => {
   const [consumerId, setConsumerId] = useState<string>('')
   const { t: tCommon } = useTranslation('common')
   const { t } = useTranslation('eservice', {
@@ -22,7 +26,6 @@ export const DialogCreateAgreement: React.FC<DialogCreateAgreementProps> = ({ co
   const { closeDialog } = useDialog()
   const ariaLabelId = React.useId()
 
-  const { eserviceId, descriptorId } = useParams<'SUBSCRIBE_CATALOG_VIEW'>()
   const navigate = useNavigate()
   const tenantId = AuthHooks.useJwt().jwt?.organizationId ?? ''
 

@@ -1,4 +1,3 @@
-import { useParams } from '@/router'
 import { useDialog } from '@/stores'
 import type { DialogUpdateAgreementProps } from '@/types/dialog.types'
 import { Stack } from '@mui/system'
@@ -14,6 +13,8 @@ import UpdateIcon from '@mui/icons-material/Update'
 import { AuthHooks } from '@/api/auth'
 
 export const DialogUpdateAgreement: React.FC<DialogUpdateAgreementProps> = ({
+  eserviceId,
+  descriptorId,
   agreements,
   consumers,
 }) => {
@@ -26,8 +27,6 @@ export const DialogUpdateAgreement: React.FC<DialogUpdateAgreementProps> = ({
   const { closeDialog, openDialog } = useDialog()
 
   const tenantId = AuthHooks.useJwt().jwt?.organizationId ?? ''
-
-  const { eserviceId, descriptorId } = useParams<'SUBSCRIBE_CATALOG_VIEW'>()
 
   const { data: descriptor, isFetching: isFetchingDescriptor } = useQuery(
     EServiceQueries.getDescriptorCatalog(eserviceId, descriptorId)

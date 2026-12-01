@@ -144,7 +144,14 @@ afterAll(() => server.close())
 
 describe('DialogCreateAgreement', () => {
   it('creates a draft and navigates to its edit page for the selected consumer', async () => {
-    renderDialog(<DialogCreateAgreement type="createAgreement" consumers={consumers} />)
+    renderDialog(
+      <DialogCreateAgreement
+        type="createAgreement"
+        consumers={consumers}
+        eserviceId="eservice-id"
+        descriptorId="descriptor-id"
+      />
+    )
 
     const confirmButton = screen.getByRole('button', { name: 'actions.confirm' })
     expect(confirmButton).toBeDisabled()
@@ -171,7 +178,14 @@ describe('DialogCreateAgreement', () => {
 
   it('submits directly when the consumer is the producer', async () => {
     mockUseJwt({ jwt: { organizationId: 'producer-id' } })
-    renderDialog(<DialogCreateAgreement type="createAgreement" consumers={consumers} />)
+    renderDialog(
+      <DialogCreateAgreement
+        type="createAgreement"
+        consumers={consumers}
+        eserviceId="eservice-id"
+        descriptorId="descriptor-id"
+      />
+    )
 
     const user = await selectConsumer('Producer')
     await user.click(screen.getByRole('button', { name: 'actions.confirm' }))
@@ -338,7 +352,13 @@ describe('DialogConfirmUpdateAgreement', () => {
 describe('DialogUpdateAgreement', () => {
   it('opens the confirmation dialog for the selected consumer', async () => {
     renderDialog(
-      <DialogUpdateAgreement type="updateAgreement" consumers={consumers} agreements={agreements} />
+      <DialogUpdateAgreement
+        type="updateAgreement"
+        consumers={consumers}
+        agreements={agreements}
+        eserviceId="eservice-id"
+        descriptorId="descriptor-id"
+      />
     )
 
     const user = await selectConsumer()
@@ -363,7 +383,13 @@ describe('DialogUpdateAgreement', () => {
       )
     )
     renderDialog(
-      <DialogUpdateAgreement type="updateAgreement" consumers={consumers} agreements={agreements} />
+      <DialogUpdateAgreement
+        type="updateAgreement"
+        consumers={consumers}
+        agreements={agreements}
+        eserviceId="eservice-id"
+        descriptorId="descriptor-id"
+      />
     )
 
     await selectConsumer()

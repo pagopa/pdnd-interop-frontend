@@ -331,6 +331,8 @@ export type DialogDelegatorRejectArchivingProps = {
 
 export type DialogCreateAgreementProps = {
   type: 'createAgreement'
+  eserviceId: string
+  descriptorId: string
   consumers: EServiceConsumer[]
 }
 
@@ -348,6 +350,8 @@ export type DialogInspectAgreementProps = {
 
 export type DialogUpdateAgreementProps = {
   type: 'updateAgreement'
+  eserviceId: string
+  descriptorId: string
   consumers: EServiceConsumer[]
   agreements: EServiceAgreement[]
 }

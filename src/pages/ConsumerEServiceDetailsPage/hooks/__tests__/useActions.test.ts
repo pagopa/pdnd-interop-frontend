@@ -256,6 +256,8 @@ describe('useActions', () => {
 
     expect(useDialogStore.getState().dialog).toMatchObject({
       type: 'createAgreement',
+      eserviceId: ESERVICE_ID,
+      descriptorId: DESCRIPTOR_ID,
       consumers: [{ id: TENANT_ID, name: TENANT_NAME }],
     })
   })
@@ -288,6 +290,8 @@ describe('useActions', () => {
 
     expect(useDialogStore.getState().dialog).toMatchObject({
       type: 'updateAgreement',
+      eserviceId: ESERVICE_ID,
+      descriptorId: DESCRIPTOR_ID,
       agreements: [{ id: AGREEMENT_ID, consumerId: TENANT_ID, descriptorId: DESCRIPTOR_ID }],
       consumers: [{ id: TENANT_ID, name: TENANT_NAME }],
     })

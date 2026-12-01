@@ -154,6 +154,8 @@ export const useActions = (): {
 
       openDialog({
         type: 'updateAgreement',
+        eserviceId: descriptor.eservice.id,
+        descriptorId: descriptor.id,
         agreements,
         consumers: consumers.filter((consumer) => subscribersIds.has(consumer.id)),
       })
@@ -242,6 +244,8 @@ export const useActions = (): {
 
       openDialog({
         type: 'createAgreement',
+        eserviceId: descriptor.eservice.id,
+        descriptorId: descriptor.id,
         consumers: consumers.filter((consumer) => !subscribersIds.has(consumer.id)),
       })
     },
