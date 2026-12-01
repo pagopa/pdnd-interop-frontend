@@ -542,7 +542,7 @@ describe('RiskAnalysisListPage', () => {
     expect(await screen.findAllByText('2')).not.toHaveLength(0)
   })
 
-  it.each(['todo', 'done'])('should render the purpose header after the e-service in %s', (tab) => {
+  it.each(['todo', 'done'])('should display purpose headers on  %s state', (tab) => {
     cleanup()
     mockUseActiveTab.mockReturnValue({
       activeTab: tab,
