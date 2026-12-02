@@ -16,10 +16,11 @@ import { NoItemResults } from '@/components/shared/NoItemResults/NoItemResults'
 import { StatusChip } from '@/components/shared/StatusChip'
 import { useFilters } from '@/hooks/useFilters'
 import { FiltersSection } from '@/components/shared/Filters/FiltersSection'
+import { TruncatedText } from '@/components/shared/TruncatedText'
 import { usePagination } from '@/hooks/usePagination'
 import { Link } from '@/router'
 import { formatHierarchyWithoutParentRoot, getRootTenantFromHierarchy } from '@/utils/tenant.utils'
-import { Stack, Typography } from '@mui/material'
+import { Stack } from '@mui/material'
 
 type ProviderEServiceTemplateUsingTenantsTableProps = {
   eserviceTemplateId: string
@@ -82,21 +83,22 @@ export const ProviderEServiceTemplateUsingTenantsTable: React.FC<
     {
       id: 'tenant',
       header: tCommon('eserviceTemplateUsingTenant'),
+      maxWidth: '26.25rem',
       renderCell: (instance) => {
         const rootTenantName = getRootTenantFromHierarchy(instance.producerParentTenants)
 
         return (
-          <Stack>
-            <span>
+          <Stack spacing={0.5}>
+            <TruncatedText variant="body2">
               {formatHierarchyWithoutParentRoot(
                 { name: instance.producerName, subUnitType: instance.producerSubUnitType },
                 instance.producerParentTenants
               )}
-            </span>
+            </TruncatedText>
             {rootTenantName && (
-              <Typography variant="caption" color="text.secondary">
+              <TruncatedText variant="caption" color="text.secondary">
                 {rootTenantName}
-              </Typography>
+              </TruncatedText>
             )}
           </Stack>
         )
