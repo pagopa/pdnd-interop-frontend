@@ -208,7 +208,7 @@ describe('ConsumerAgreementsListPage filters and pagination', () => {
     const pagination = await screen.findByRole('navigation', { name: 'pagination navigation' })
 
     expect(screen.getAllByRole('navigation', { name: 'pagination navigation' })).toHaveLength(1)
-    const table = within(await screen.findByRole('table', { name: 'title' }))
+    const table = within(await screen.findByRole('table'))
     expect(table.getByRole('cell', { name: 'Provider 0/10' })).toBeInTheDocument()
     await user.click(within(pagination).getByRole('button', { name: /2/ }))
 
