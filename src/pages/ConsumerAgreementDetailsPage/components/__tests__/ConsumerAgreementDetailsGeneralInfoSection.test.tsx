@@ -178,7 +178,6 @@ describe('ConsumerPurposeDetailsGeneralInfoSection', () => {
     mockUseConsumerAgreementDetailsContext({
       ...agreementMock,
       state: 'PENDING',
-      isContractPresent: false,
       isDocumentReady: false,
     })
     const screen = renderWithApplicationContext(<ConsumerAgreementDetailsGeneralInfoSection />, {
@@ -196,7 +195,6 @@ describe('ConsumerPurposeDetailsGeneralInfoSection', () => {
   it('should not be available download of signed agreement if document is not ready yet', () => {
     mockUseConsumerAgreementDetailsContext({
       ...agreementMock,
-      isContractPresent: false,
       isDocumentReady: false,
     })
     const screen = renderWithApplicationContext(<ConsumerAgreementDetailsGeneralInfoSection />, {
@@ -213,7 +211,6 @@ describe('ConsumerPurposeDetailsGeneralInfoSection', () => {
   it('should be available download of signed agreement if document is ready', () => {
     const agreementWithDocumentReady = {
       ...agreementMock,
-      isContractPresent: false,
       isDocumentReady: true,
     }
     vi.spyOn(ConsumerAgreementContext, 'useConsumerAgreementDetailsContext').mockReturnValue({
@@ -238,7 +235,6 @@ describe('ConsumerPurposeDetailsGeneralInfoSection', () => {
   it('should download signed document when clicking download button', async () => {
     const agreementWithDocumentReady = {
       ...agreementMock,
-      isContractPresent: false,
       isDocumentReady: true,
     }
     vi.spyOn(ConsumerAgreementContext, 'useConsumerAgreementDetailsContext').mockReturnValue({
