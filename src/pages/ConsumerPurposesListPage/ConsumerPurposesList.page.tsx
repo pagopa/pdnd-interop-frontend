@@ -140,7 +140,12 @@ const ConsumerPurposesListPage: React.FC = () => {
       description={t('description')}
       topSideActions={isAdmin ? topSideActions : undefined}
     >
-      <FiltersSection filters={filters} results={totalCount} {...filtersHandlers} />
+      <FiltersSection
+        filters={filters}
+        results={totalCount}
+        {...filtersHandlers}
+        submitButtonVariant="outlined"
+      />
       <ConsumerPurposesTable
         purposes={data?.results ?? []}
         isLoading={isLoading}
