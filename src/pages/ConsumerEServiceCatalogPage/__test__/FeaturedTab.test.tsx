@@ -96,6 +96,16 @@ describe('FeaturedTab', () => {
     ).not.toBeInTheDocument()
   })
 
+  it('does not render any empty state banner while the use cases are loading', async () => {
+    queryFn.mockResolvedValue(createEServices(1))
+    useCasesQueryFn.mockReturnValue(new Promise(() => {}))
+
+    renderTab()
+
+    expect(await screen.findByRole('list', { name: 'Featured e-services' })).toBeInTheDocument()
+    expect(screen.queryByText(/emptyStateBanner/)).not.toBeInTheDocument()
+  })
+
   it('renders the no-results banner and navigates to the catalog when clicked', async () => {
     const user = userEvent.setup()
     const onGoToCatalog = vi.fn()
