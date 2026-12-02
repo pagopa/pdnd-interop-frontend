@@ -27,7 +27,7 @@ const TemplateBanner: React.FC<TemplateBannerProps> = ({
       aria-labelledby={id}
       severity="info"
       variant="outlined"
-      sx={{ bgcolor: 'background.paper', border: 0 }}
+      sx={{ bgcolor: 'background.paper', border: 0, boxShadow: 'none', borderRadius: 2 }}
       icon={false}
     >
       <AlertTitle id={id} sx={{ fontWeight: 700 }}>
