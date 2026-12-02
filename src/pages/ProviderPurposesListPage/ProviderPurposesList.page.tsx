@@ -100,7 +100,12 @@ const ProviderPurposesListPage: React.FC = () => {
 
   return (
     <PageContainer title={t('title')} description={t('description')}>
-      <FiltersSection filters={filters} results={totalCount} {...filtersHandlers} />
+      <FiltersSection
+        filters={filters}
+        results={totalCount}
+        {...filtersHandlers}
+        submitButtonVariant="outlined"
+      />
       <ProviderPurposesTable
         purposes={data?.results ?? []}
         isLoading={isLoading}
