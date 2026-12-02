@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { match } from 'ts-pattern'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
-import { Stack, Tooltip, Typography } from '@mui/material'
+import { Stack, Tooltip } from '@mui/material'
 import { MITable, type MITableColumn, type MIPaginationProps } from '@pagopa/mui-italia'
 import type { Purpose } from '@/api/api.generatedTypes'
 import { AuthHooks } from '@/api/auth'
@@ -13,6 +13,7 @@ import { InfoTooltip } from '@/components/shared/InfoTooltip'
 import { NoItemResults } from '@/components/shared/NoItemResults/NoItemResults'
 import { NotificationBadgeDot } from '@/components/shared/NotificationBadgeDot/NotificationBadgeDot'
 import { StatusChip } from '@/components/shared/StatusChip'
+import { TruncatedText } from '@/components/shared/TruncatedText'
 import { PREFETCH_STALE_TIME } from '@/config/constants'
 import { Link } from '@/router'
 import { formatHierarchyWithoutParentRoot, getRootTenantFromHierarchy } from '@/utils/tenant.utils'
@@ -79,21 +80,22 @@ export const ConsumerPurposesTable: React.FC<ConsumerPurposesTableProps> = ({
     {
       id: 'producer',
       header: tHead('providerName'),
+      maxWidth: '13.625rem',
       renderCell: ({ eservice: { producer } }) => {
         const rootTenantName = getRootTenantFromHierarchy(producer.parentTenants)
 
         return (
           <Stack spacing={0.5}>
-            <span>
+            <TruncatedText variant="body2">
               {formatHierarchyWithoutParentRoot(
                 { name: producer.name, subUnitType: producer.subUnitType },
                 producer.parentTenants
               )}
-            </span>
+            </TruncatedText>
             {rootTenantName && (
-              <Typography variant="caption" color="text.secondary">
+              <TruncatedText variant="caption" color="text.secondary">
                 {rootTenantName}
-              </Typography>
+              </TruncatedText>
             )}
           </Stack>
         )
