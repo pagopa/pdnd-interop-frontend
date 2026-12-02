@@ -37,6 +37,20 @@ function getCompactCatalogList(params: GetCompactCatalogEServicesParams) {
   })
 }
 
+function getFeaturedEServicesCatalog() {
+  return queryOptions({
+    queryKey: ['EServiceGetFeaturedEServicesCatalog'],
+    queryFn: () => EServiceServices.getFeaturedEServicesCatalog(),
+  })
+}
+
+function getCatalogUseCases() {
+  return queryOptions({
+    queryKey: ['EServiceGetCatalogUseCases'],
+    queryFn: () => EServiceServices.getCatalogUseCases(),
+  })
+}
+
 function getProviderList(params: GetProducerEServicesParams) {
   return queryOptions({
     queryKey: ['EServiceGetProviderList', params],
@@ -110,4 +124,6 @@ export const EServiceQueries = {
   getEServiceRiskAnalysis,
   getIsEServiceNameAvailable,
   queryCatalogList,
+  getFeaturedEServicesCatalog,
+  getCatalogUseCases,
 }
