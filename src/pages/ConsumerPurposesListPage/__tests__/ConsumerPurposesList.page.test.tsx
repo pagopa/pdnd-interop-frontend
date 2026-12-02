@@ -263,6 +263,56 @@ describe('ConsumerPurposesListPage table', () => {
     expect(within(rootRow).queryByText('Comune di Milano')).not.toBeInTheDocument()
   })
 
+  it.each([false, true])(
+    'shows the producer tooltips only for clipped text (clipped: %s)',
+    async (clipped) => {
+      const rootName = 'Root organization'
+      const producerName = `Registry producer - ${rootName}`
+      mockQueries({
+        results: [
+          createMockPurpose({
+            title: 'Clipped purpose',
+            eservice: {
+              producer: {
+                name: 'Registry producer',
+                subUnitType: 'UO',
+                parentTenants: [{ id: 'root-id', name: rootName }],
+              },
+            },
+          }),
+        ],
+        pagination: { offset: 0, limit: 10, totalCount: 1 },
+      })
+      const user = userEvent.setup()
+      renderPage()
+
+      const producer = await screen.findByText(producerName)
+      const root = screen.getByText(rootName)
+      for (const element of [producer, root]) {
+        Object.defineProperty(element, 'clientWidth', { configurable: true, value: 100 })
+        Object.defineProperty(element, 'scrollWidth', {
+          configurable: true,
+          value: clipped ? 101 : 100,
+        })
+      }
+
+      await user.hover(producer)
+      if (clipped) {
+        expect(await screen.findByRole('tooltip')).toHaveTextContent(producerName)
+      } else {
+        expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+      }
+      await user.unhover(producer)
+
+      await user.hover(root)
+      if (clipped) {
+        expect(await screen.findByRole('tooltip')).toHaveTextContent(rootName)
+      } else {
+        expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+      }
+    }
+  )
+
   it('names the table and does not render row actions besides the details link', async () => {
     mockQueries({
       results: [createMockPurpose({ title: 'Named', currentVersion: { state: 'ACTIVE' } })],
