@@ -1388,7 +1388,10 @@ packages:
       }
 
   '@pagopa/interop-fe-commons@1.5.6-RC1':
-    resolution: {integrity: sha512-1S9ohFcppTVp5n8Am6g1hK3iQxwCtPAQSnM1nw/l3LJZ5cBBFoX6GRANteV0x384akUQ0Rox3HKBTSoTy/z8Jw==}
+    resolution:
+      {
+        integrity: sha512-1S9ohFcppTVp5n8Am6g1hK3iQxwCtPAQSnM1nw/l3LJZ5cBBFoX6GRANteV0x384akUQ0Rox3HKBTSoTy/z8Jw==,
+      }
     peerDependencies:
       '@emotion/react': ^11.14.0
       '@emotion/styled': ^11.14.0
@@ -1445,8 +1448,11 @@ packages:
       }
 
   '@remix-run/router@1.23.4':
-    resolution: {integrity: sha512-q7j5geK7xs3UJSdm9/iytUNclBnLmYx1EnSeCFXHPeutdqgIMeFeHtUZgS3EhlKxdBEAu8OwtJCwmLrEzpSs7Q==}
-    engines: {node: '>=14.0.0'}
+    resolution:
+      {
+        integrity: sha512-q7j5geK7xs3UJSdm9/iytUNclBnLmYx1EnSeCFXHPeutdqgIMeFeHtUZgS3EhlKxdBEAu8OwtJCwmLrEzpSs7Q==,
+      }
+    engines: { node: '>=14.0.0' }
 
   '@rolldown/pluginutils@1.0.0-beta.27':
     resolution:
@@ -5049,15 +5055,21 @@ packages:
     engines: { node: '>=0.10.0' }
 
   react-router-dom@6.30.6:
-    resolution: {integrity: sha512-0RHKZz7wwffvkU+2MFVT2NnjK44ssLEV+m0CAJaS2Ksmorrwj7WxH00jO0SOCW26/tINUnJHToXblDs33I38YQ==}
-    engines: {node: '>=14.0.0'}
+    resolution:
+      {
+        integrity: sha512-0RHKZz7wwffvkU+2MFVT2NnjK44ssLEV+m0CAJaS2Ksmorrwj7WxH00jO0SOCW26/tINUnJHToXblDs33I38YQ==,
+      }
+    engines: { node: '>=14.0.0' }
     peerDependencies:
       react: '>=16.8'
       react-dom: '>=16.8'
 
   react-router@6.30.6:
-    resolution: {integrity: sha512-5HfK7k5im7LTOB0EqCQmfvy4C13G92Ssj1VTmouTK3AJvyjKTnFuCV0vcMAD/JS+JC4DvDIBRrlAeJIFjh5VWg==}
-    engines: {node: '>=14.0.0'}
+    resolution:
+      {
+        integrity: sha512-5HfK7k5im7LTOB0EqCQmfvy4C13G92Ssj1VTmouTK3AJvyjKTnFuCV0vcMAD/JS+JC4DvDIBRrlAeJIFjh5VWg==,
+      }
+    engines: { node: '>=14.0.0' }
     peerDependencies:
       react: '>=16.8'
 
