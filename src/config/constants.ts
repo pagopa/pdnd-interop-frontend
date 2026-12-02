@@ -49,7 +49,8 @@ export const updateEserviceInstanceLink = `${DOCUMENTATION_URL}/riferimenti-tecn
 export const purposeTemplateGuideLink = `${DOCUMENTATION_URL}/riferimenti-tecnici/template-finalita/relazione-tra-template-e-finalita`
 export const archiveEserviceGuideLink = `${DOCUMENTATION_URL}/riferimenti-tecnici/e-service/operazioni-e-ciclo-di-vita`
 export const archivingGuideLink = `${DOCUMENTATION_URL}/riferimenti-tecnici/e-service/archiviazione`
-export const eserviceIntegrationGuideLink = `${DOCUMENTATION_URL}`
+export const eserviceIntegrationGuideLink =
+  'https://docs.pagopa.it/interoperabilita-1/manuale-operativo/e-service'
 
 export const GRACE_PERIOD_DAYS_OPTIONS = [
   30, 60, 90, 120,
