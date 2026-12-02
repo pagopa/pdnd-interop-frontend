@@ -171,7 +171,12 @@ export const ProviderEServiceTemplateUsingTenantsTable: React.FC<
 
   return (
     <>
-      <FiltersSection filters={filters} results={totalCount} {...filtersHandlers} />
+      <FiltersSection
+        filters={filters}
+        results={totalCount}
+        {...filtersHandlers}
+        submitButtonVariant="outlined"
+      />
       <MITable
         columns={columns}
         rows={instances}
