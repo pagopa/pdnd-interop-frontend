@@ -1,5 +1,4 @@
 import React from 'react'
-import ArrowForward from '@mui/icons-material/ArrowForward'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
 import PriorityHighRounded from '@mui/icons-material/PriorityHighRounded'
@@ -129,7 +128,12 @@ export default function ProviderDashboardConsumerEServiceDetail({
   const isNoRelationship = !isError && Boolean(data) && !data?.consumer
 
   const eserviceName = isError ? undefined : data?.eservice.name
-  const title = (origin === 'dashboard' ? eserviceName : consumer?.name) ?? t('fallbackTitle')
+  const title =
+    (origin === 'dashboard'
+      ? eserviceName && data
+        ? `${eserviceName}, ${t('summary.versionShort', { version: data.version })}`
+        : eserviceName
+      : consumer?.name) ?? t('fallbackTitle')
 
   const breadcrumbRouteLabelOverrides: Partial<Record<RouteKey, string | false>> = {
     ...(origin === 'dashboard'
@@ -319,12 +323,10 @@ export default function ProviderDashboardConsumerEServiceDetail({
                   sx={{
                     flexShrink: 0,
                     whiteSpace: 'nowrap',
-                    gap: 0.5,
                     '&.MuiButton-text:hover': { color: 'inherit' },
                   }}
                 >
                   {t('waitingApproval.action')}
-                  <ArrowForward aria-hidden="true" fontSize="small" />
                 </Button>
               )}
             </Box>

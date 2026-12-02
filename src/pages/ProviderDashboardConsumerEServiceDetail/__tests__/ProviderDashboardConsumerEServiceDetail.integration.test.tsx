@@ -284,7 +284,10 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
         `/it/erogazione/panoramica/fruitori/${consumer.id}/e-service/${row.eservice.id}/${row.descriptorId}`
       )
       expect(
-        await screen.findByRole('heading', { level: 1, name: row.eservice.name })
+        await screen.findByRole('heading', {
+          level: 1,
+          name: `${row.eservice.name}, V${row.version}`,
+        })
       ).toBeVisible()
       await waitFor(() =>
         expect(getBreadcrumbs()).toEqual([
@@ -307,7 +310,10 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
 
       expect(location()).toBe(dashboardPath(FIRST_CONSUMER.id))
       expect(
-        await screen.findByRole('heading', { level: 1, name: ESERVICE.name })
+        await screen.findByRole('heading', {
+          level: 1,
+          name: `${ESERVICE.name}, V${resource.version}`,
+        })
       ).toBeInTheDocument()
       expect(await screen.findByRole('img', { name: copy.pendingQuotaChange })).toBeVisible()
       await waitFor(() =>
@@ -330,7 +336,10 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
             .replace('{{version}}', resource.version),
         })
       )
-      await screen.findByRole('heading', { level: 1, name: ESERVICE.name })
+      await screen.findByRole('heading', {
+        level: 1,
+        name: `${ESERVICE.name}, V${resource.version}`,
+      })
       await user.click(screen.getByRole('link', { name: routeLabels.PROVIDE_DASHBOARD_CONSUMERS }))
       expect(location()).toBe('/it/erogazione/panoramica/fruitori')
       expect(screen.getByText('Destination other')).toBeInTheDocument()
@@ -375,7 +384,8 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
         const path = route(LAZIO.id).replace('/it/', `/${language}/`)
         const { user, unmount } = await renderApp(path)
         const title = origin === 'dashboard' ? ESERVICE.name : LAZIO.name
-        expect(await screen.findByRole('heading', { level: 1, name: title })).toBeVisible()
+        const heading = origin === 'dashboard' ? `${title}, V${resource.version}` : title
+        expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeVisible()
         // Parents once the consumer is known; with no relationship the consumer parent stays generic.
         const parents = (consumerLabel: string) =>
           origin === 'dashboard'
@@ -396,11 +406,9 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
           expect(entries.slice(0, 3).map((entry) => entry.textContent)).toEqual([
             labels.summary.consumer,
             LAZIO.name,
-            labels.summary.version,
+            labels.summary.otherVersionsLabel,
           ])
-          expect(entries[3]).toHaveTextContent(
-            labels.summary.versionShort.replace('{{version}}', resource.version)
-          )
+          expect(entries[3].querySelectorAll('a')).toHaveLength(2)
         } else {
           expect(entries[1]).toHaveTextContent(
             labels.summary.eserviceValue
@@ -422,7 +430,7 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
         expect(
           screen.getByRole('heading', {
             level: 1,
-            name: origin === 'dashboard' ? ESERVICE.name : labels.fallbackTitle,
+            name: origin === 'dashboard' ? `${ESERVICE.name}, V0` : labels.fallbackTitle,
           })
         ).toBeVisible()
         unmount()
@@ -446,20 +454,22 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
         origin: 'dashboard',
         path: dashboardPath(FIRST_CONSUMER.id),
         parent: FIRST_CONSUMER.name,
-        title: ESERVICE.name,
+        title: `${ESERVICE.name}, V${resource.version}`,
+        breadcrumbTitle: ESERVICE.name,
       },
       {
         origin: 'monitoring',
         path: monitoringPath(FIRST_CONSUMER.id),
         parent: routeLabels.PROVIDE_ESERVICE_LIST,
         title: FIRST_CONSUMER.name,
+        breadcrumbTitle: FIRST_CONSUMER.name,
       },
     ])(
       'restores breadcrumbs and URL state on a $origin direct link/reload',
-      async ({ path, parent, title }) => {
+      async ({ path, parent, title, breadcrumbTitle }) => {
         await renderApp(`${path}?states=SUSPENDED&q=Sospesa`)
         expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument()
-        await waitFor(() => expect(getBreadcrumbs().at(-1)).toEqual({ label: title }))
+        await waitFor(() => expect(getBreadcrumbs().at(-1)).toEqual({ label: breadcrumbTitle }))
         expect(getBreadcrumbs().at(-2)?.label).toBe(parent)
         expect(mainCalls()[0]).toEqual(
           expect.objectContaining({
@@ -558,7 +568,8 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
 
         releaseRetry()
         const title = origin === 'dashboard' ? ESERVICE.name : LAZIO.name
-        expect(await screen.findByRole('heading', { level: 1, name: title })).toBeVisible()
+        const heading = origin === 'dashboard' ? `${title}, V${resource.version}` : title
+        expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeVisible()
         expect(getBreadcrumbs()).toEqual([...parents(LAZIO.name), { label: title }])
         assertHeader()
         expect(screen.queryByText(labels.loadError)).not.toBeInTheDocument()
@@ -592,7 +603,12 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
   it('shows the no-relationship state for an unknown consumer without a synthetic relationship', async () => {
     await renderApp(dashboardPath(UNKNOWN_CONSUMER_ID))
     expect(await screen.findByText(copy.noRelationship)).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 1, name: ESERVICE.name })).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: `${ESERVICE.name}, V${resource.version}`,
+      })
+    ).toBeInTheDocument()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     expect(screen.queryByText(copy.summary.threshold)).not.toBeInTheDocument()
     expect(getPurposes).toHaveBeenCalledTimes(1)
@@ -962,7 +978,7 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
       release()
       const heading = await screen.findByRole('heading', {
         level: 1,
-        name: origin === 'dashboard' ? ESERVICE.name : LAZIO.name,
+        name: origin === 'dashboard' ? `${ESERVICE.name}, V${resource.version}` : LAZIO.name,
       })
       // The title is the flexible item: it wraps instead of overflowing or squeezing the action.
       const headingStyle = getComputedStyle(heading)
@@ -1002,7 +1018,7 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
       expect(
         screen.queryByRole('heading', {
           level: 1,
-          name: origin === 'dashboard' ? ESERVICE.name : LAZIO.name,
+          name: origin === 'dashboard' ? `${ESERVICE.name}, V${resource.version}` : LAZIO.name,
         })
       ).not.toBeInTheDocument()
       expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true')

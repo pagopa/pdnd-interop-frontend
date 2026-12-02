@@ -14,7 +14,7 @@
       "eservices": "Your e-service status",
       "pendingAgreements": "Fruition requests awaiting approval",
       "purposesAwaitingApproval": "Purposes awaiting approval",
-      "activeAgreements": "Active fruition requests",
+      "activeAgreements": "Consumers of your e-services",
       "agreementsAndPurposes": "Consumer breakdown by fruition status and purpose",
       "average": "Average purposes per e-service"
     },
@@ -27,7 +27,7 @@
     "metrics": {
       "activeAgreementAndPurpose": "organizations with an active fruition request and at least one active purpose",
       "activeAgreementWithoutActivePurpose": "organizations with an active fruition request but no active purpose or a suspended purpose",
-      "activePurposeWithSuspendedAgreement": "organizations with at least one active purpose but a suspended request"
+      "activePurposeWithSuspendedAgreement": "organizations with at least one active purpose\nbut a suspended fruition request"
     },
     "units": {
       "eservices": "total e-services",
@@ -87,12 +87,12 @@
       "agreements": "View requests for approval",
       "purposesAwaitingApproval": "View purposes for approval",
       "purposesReceived": "View received purposes",
-      "activeAgreements": "View consumer details"
+      "activeAgreements": "View consumer list"
     }
   },
   "providerDashboardConsumerList": {
     "title": "Consumers of your e-services",
-    "description": "View all consumers of your e-services, the number of e-services used and purposes.",
+    "description": "See all consumers of your e-services, how many e-services they use, and how many purposes they have created.",
     "summary": "Total consumers of your e-services",
     "searchPlaceholder": "Search consumer name",
     "export": "Export",
@@ -117,7 +117,7 @@
   },
   "providerDashboardConsumerDetail": {
     "fallbackTitle": "Consumer detail",
-    "description": "View all your e-services used by this entity",
+    "description": "See which of your e-services this entity uses.",
     "summary": "Total e-services used",
     "searchPlaceholder": "Search e-service name",
     "export": "Export",
@@ -157,7 +157,7 @@
       "otherVersionAriaLabel": "View version {{version}}",
       "versionShort": "V{{version}}",
       "threshold": "Threshold per consumer",
-      "approvedCalls": "Estimated total approved calls",
+      "approvedCalls": "Estimated total requested calls",
       "dailyCalls": "{{value}} calls/day",
       "customizedThreshold": "customized threshold",
       "attributeTooltip": "{{kind}}: {{name}}",

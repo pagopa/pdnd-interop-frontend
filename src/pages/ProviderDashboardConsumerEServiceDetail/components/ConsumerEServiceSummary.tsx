@@ -17,7 +17,7 @@ type ConsumerEServiceSummaryProps = {
   getVersionPath: (descriptorId: string) => string
 }
 
-/** Presentational summary: e-service version, effective threshold and approved consumption. */
+/** Presentational summary: e-service, effective threshold and approved consumption. */
 export function ConsumerEServiceSummary({
   data,
   consumerName,
@@ -53,27 +53,50 @@ export function ConsumerEServiceSummary({
           </Typography>
         </>
       )}
-      <Typography component="dt" variant="body2">
-        {origin === 'dashboard' ? t('version') : t('eservice')}
-      </Typography>
-      <Stack component="dd" spacing={0.5}>
-        <Typography component="span" variant="body2" fontWeight={600}>
-          {origin === 'dashboard'
-            ? t('versionShort', { version: data.version })
-            : t('eserviceValue', { name: data.eservice.name, version: data.version })}
-        </Typography>
-        {data.otherVersions.length > 0 && (
-          <Stack
-            component="span"
-            direction="row"
-            spacing={1}
-            alignItems="center"
-            flexWrap="wrap"
-            useFlexGap
-          >
-            <Typography component="span" variant="caption" color="text.secondary">
-              {t('otherVersionsLabel')}
+      {origin === 'monitoring' && (
+        <>
+          <Typography component="dt" variant="body2">
+            {t('eservice')}
+          </Typography>
+          <Stack component="dd" spacing={0.5}>
+            <Typography component="span" variant="body2" fontWeight={600}>
+              {t('eserviceValue', { name: data.eservice.name, version: data.version })}
             </Typography>
+            {data.otherVersions.length > 0 && (
+              <Stack
+                component="span"
+                direction="row"
+                spacing={1}
+                alignItems="center"
+                flexWrap="wrap"
+                useFlexGap
+              >
+                <Typography component="span" variant="caption" color="text.secondary">
+                  {t('otherVersionsLabel')}
+                </Typography>
+                {data.otherVersions.map(({ descriptorId, version }) => (
+                  <Link
+                    key={descriptorId}
+                    component={RouterLink}
+                    to={getVersionPath(descriptorId)}
+                    variant="caption"
+                    fontWeight={600}
+                    aria-label={t('otherVersionAriaLabel', { version })}
+                  >
+                    {t('versionShort', { version })}
+                  </Link>
+                ))}
+              </Stack>
+            )}
+          </Stack>
+        </>
+      )}
+      {origin === 'dashboard' && data.otherVersions.length > 0 && (
+        <>
+          <Typography component="dt" variant="body2">
+            {t('otherVersionsLabel')}
+          </Typography>
+          <Stack component="dd" direction="row" spacing={1} alignItems="center" flexWrap="wrap">
             {data.otherVersions.map(({ descriptorId, version }) => (
               <Link
                 key={descriptorId}
@@ -87,8 +110,8 @@ export function ConsumerEServiceSummary({
               </Link>
             ))}
           </Stack>
-        )}
-      </Stack>
+        </>
+      )}
 
       <Typography component="dt" variant="body2">
         {t('threshold')}

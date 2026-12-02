@@ -14,7 +14,7 @@
       "eservices": "Stato dei tuoi e-service",
       "pendingAgreements": "Richieste di fruizione in attesa di approvazione",
       "purposesAwaitingApproval": "Finalit\u00e0 in attesa di approvazione",
-      "activeAgreements": "Richieste di fruizione attive",
+      "activeAgreements": "Fruitori dei tuoi e-service",
       "agreementsAndPurposes": "Dettaglio fruitori per stato fruizione e finalit\u00e0",
       "average": "Media di finalit\u00e0 per e-service"
     },
@@ -27,7 +27,7 @@
     "metrics": {
       "activeAgreementAndPurpose": "enti con richiesta di fruizione attiva e almeno una finalit\u00e0 attiva",
       "activeAgreementWithoutActivePurpose": "enti con richiesta di fruizione attiva ma nessuna finalit\u00e0 o finalit\u00e0 sospesa",
-      "activePurposeWithSuspendedAgreement": "enti con almeno una finalit\u00e0 attiva ma richiesta sospesa"
+      "activePurposeWithSuspendedAgreement": "enti con almeno una finalit\u00e0 attiva\nma richiesta di fruizione sospesa"
     },
     "units": {
       "eservices": "e-service totali",
@@ -87,12 +87,12 @@
       "agreements": "Vai alle richieste da approvare",
       "purposesAwaitingApproval": "Vai alle finalit\u00e0 da approvare",
       "purposesReceived": "Vai alle finalità ricevute",
-      "activeAgreements": "Vai al dettaglio fruitori"
+      "activeAgreements": "Vai alla lista fruitori"
     }
   },
   "providerDashboardConsumerList": {
     "title": "Fruitori dei tuoi e-service",
-    "description": "Vedi tutti i fruitori dei tuoi e-service, il numero di e-service fruiti e finalità.",
+    "description": "Vedi tutti i fruitori dei tuoi e-service, di quanti e-service fruiscono e quante finalità hanno creato.",
     "summary": "Totale fruitori dei tuoi e-service",
     "searchPlaceholder": "Cerca per nome fruitore",
     "export": "Esporta",
@@ -117,7 +117,7 @@
   },
   "providerDashboardConsumerDetail": {
     "fallbackTitle": "Dettaglio fruitore",
-    "description": "Vedi tutti i tuoi e-service fruiti da questo ente",
+    "description": "Vedi quali dei tuoi e-service fruisce questo ente.",
     "summary": "Totale e-service fruiti",
     "searchPlaceholder": "Cerca per nome e-service",
     "export": "Esporta",
@@ -157,7 +157,7 @@
       "otherVersionAriaLabel": "Vedi la versione {{version}}",
       "versionShort": "V{{version}}",
       "threshold": "Soglia per fruitore",
-      "approvedCalls": "Stima totale chiamate approvate",
+      "approvedCalls": "Stima totale chiamate richieste",
       "dailyCalls": "{{value}} chiamate/giorno",
       "customizedThreshold": "soglia personalizzata",
       "attributeTooltip": "{{kind}}: {{name}}",

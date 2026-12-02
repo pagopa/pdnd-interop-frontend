@@ -368,7 +368,7 @@ describe('ProviderDashboardPage', () => {
                 'Stato dei tuoi e-service',
                 'Richieste di fruizione in attesa di approvazione',
                 'Finalità in attesa di approvazione',
-                'Richieste di fruizione attive',
+                'Fruitori dei tuoi e-service',
                 'Dettaglio fruitori per stato fruizione e finalità',
                 'Media di finalità per e-service',
               ],
@@ -376,7 +376,7 @@ describe('ProviderDashboardPage', () => {
               metrics: [
                 'enti con richiesta di fruizione attiva e almeno una finalità attiva',
                 'enti con richiesta di fruizione attiva ma nessuna finalità o finalità sospesa',
-                'enti con almeno una finalità attiva ma richiesta sospesa',
+                'enti con almeno una finalità attiva\nma richiesta di fruizione sospesa',
               ],
               units: [
                 'e-service totali',
@@ -395,7 +395,7 @@ describe('ProviderDashboardPage', () => {
                 'Your e-service status',
                 'Fruition requests awaiting approval',
                 'Purposes awaiting approval',
-                'Active fruition requests',
+                'Consumers of your e-services',
                 'Consumer breakdown by fruition status and purpose',
                 'Average purposes per e-service',
               ],
@@ -403,7 +403,7 @@ describe('ProviderDashboardPage', () => {
               metrics: [
                 'organizations with an active fruition request and at least one active purpose',
                 'organizations with an active fruition request but no active purpose or a suspended purpose',
-                'organizations with at least one active purpose but a suspended request',
+                'organizations with at least one active purpose but a suspended fruition request',
               ],
               units: [
                 'total e-services',
@@ -631,7 +631,13 @@ describe('ProviderDashboardPage loaded-empty presentation', () => {
       }
       expect(within(regions[4]).getAllByText('0')).toHaveLength(3)
       for (const label of Object.values(dictionary.metrics)) {
-        expect(within(regions[4]).getByText(label)).toBeVisible()
+        expect(
+          within(regions[4]).getByText(
+            (_, element) =>
+              element?.textContent?.replace(/\s+/g, ' ').trim() ===
+              label.replace(/\s+/g, ' ').trim()
+          )
+        ).toBeVisible()
       }
       expect(within(regions[5]).getByText('0')).toBeVisible()
       expect(within(regions[5]).getByText(dictionary.units.purposesPerEservice)).toBeVisible()

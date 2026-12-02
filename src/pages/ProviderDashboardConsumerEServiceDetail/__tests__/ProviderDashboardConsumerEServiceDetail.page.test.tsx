@@ -230,7 +230,7 @@ describe('ProviderDashboardConsumerEServiceDetail', () => {
     const user = userEvent.setup()
     await renderPage({ language })
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Anagrafe nazionale' })
+      await screen.findByRole('heading', { level: 1, name: 'Anagrafe nazionale, V2' })
     ).toBeVisible()
     expect(screen.getByText(labels.description)).toBeInTheDocument()
     const summary = screen.getByText(labels.summary.consumer).closest('dl')!
@@ -238,10 +238,10 @@ describe('ProviderDashboardConsumerEServiceDetail', () => {
     expect(entries.slice(0, 4).map((entry) => entry.textContent)).toEqual([
       labels.summary.consumer,
       'Regione Lombardia',
-      labels.summary.version,
-      expect.stringContaining(labels.summary.versionShort.replace('{{version}}', '2')),
+      labels.summary.otherVersionsLabel,
+      'V1',
     ])
-    expect(within(summary).queryByText('Anagrafe nazionale, V2')).not.toBeInTheDocument()
+    expect(within(summary).queryByText(labels.summary.version)).not.toBeInTheDocument()
     expect(
       screen.getByRole('link', {
         name: labels.summary.otherVersionAriaLabel.replace('{{version}}', '1'),
@@ -711,7 +711,7 @@ describe('ProviderDashboardConsumerEServiceDetail', () => {
   )
 
   it.each([
-    { origin: 'dashboard', title: 'Anagrafe nazionale' },
+    { origin: 'dashboard', title: 'Anagrafe nazionale, V2' },
     { origin: 'monitoring', title: copy.fallbackTitle },
   ] as const)('shows the $origin fallback when consumer is missing', async ({ origin, title }) => {
     getPurposes.mockImplementation(async (params) =>

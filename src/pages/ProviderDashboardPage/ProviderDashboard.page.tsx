@@ -126,6 +126,7 @@ export default function ProviderDashboardPage() {
       id: 'activePurposeWithSuspendedAgreement',
       value: dashboard.alignment.purposesWithoutAgreement,
       label: t('metrics.activePurposeWithSuspendedAgreement'),
+      preserveLineBreaks: true,
     },
   ]
   const cards: (CardDashboardProps & { id: string })[] = [
