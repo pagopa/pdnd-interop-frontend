@@ -753,13 +753,13 @@
           "thresholdHeading": "Soglia definita per fruitore",
           "thresholdUnit": "chiamate API/giorno",
           "unit": "finalità",
-          "action": "Vedi finalità"
+          "action": "Vai alle finalità da approvare"
         },
         "quotaChangesCard": {
           "heading": "Richieste di cambio stima in attesa di approvazione",
           "empty": "Non hai richieste di cambio stima da approvare",
           "unit": "richieste",
-          "action": "Vedi richieste"
+          "action": "Vai alle richieste da approvare"
         }
       },
       "consumers": {

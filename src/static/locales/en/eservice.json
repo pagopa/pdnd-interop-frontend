@@ -753,13 +753,13 @@
           "thresholdHeading": "Threshold defined per consumer",
           "thresholdUnit": "API calls/day",
           "unit": "purposes",
-          "action": "View purposes"
+          "action": "Go to purposes to approve"
         },
         "quotaChangesCard": {
           "heading": "Estimate change requests awaiting approval",
           "empty": "You have no estimate change requests to approve",
           "unit": "requests",
-          "action": "View requests"
+          "action": "Go to requests to approve"
         }
       },
       "consumers": {
