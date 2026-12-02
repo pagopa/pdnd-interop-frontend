@@ -230,11 +230,21 @@ const UsefulLinksSection = () => {
   return (
     <SectionContainer title={t('title')}>
       <Stack spacing={2} alignItems="start">
-        <Button startIcon={<Launch />} variant="text" href={eserviceIntegrationGuideLink}>
+        <Button
+          startIcon={<Launch />}
+          variant="text"
+          href={eserviceIntegrationGuideLink}
+          target="_blank"
+        >
           {t('integration')}
         </Button>
 
-        <Button startIcon={<Launch />} variant="text" href={interfaceVerificationGuideLink}>
+        <Button
+          startIcon={<Launch />}
+          variant="text"
+          href={interfaceVerificationGuideLink}
+          target="_blank"
+        >
           {t('checksum')}
         </Button>
       </Stack>
