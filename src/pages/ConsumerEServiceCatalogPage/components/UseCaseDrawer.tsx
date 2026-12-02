@@ -2,7 +2,7 @@ import type { CatalogEService, CatalogUseCase } from '@/api/api.generatedTypes'
 import LaunchOutlinedIcon from '@mui/icons-material/LaunchOutlined'
 import React from 'react'
 import { EServiceCatalogCard } from './EServiceCatalogCard'
-import { PREFETCH_STALE_TIME, SH_ESERVICES_TO_HIDE_TEMP } from '@/config/constants'
+import { PREFETCH_STALE_TIME, getUseCaseLink, SH_ESERVICES_TO_HIDE_TEMP } from '@/config/constants'
 import { AVATAR_BASEPATH, STAGE } from '@/config/env'
 import { useQueryClient } from '@tanstack/react-query'
 import { EServiceQueries } from '@/api/eservice'
@@ -18,7 +18,7 @@ type UseCaseDrawerProps = {
 }
 
 const UseCaseDrawer: React.FC<UseCaseDrawerProps> = ({ isOpen, onClose, useCase }) => {
-  const { t } = useTranslation('eservice', { keyPrefix: 'featuredList.useCases.drawer' })
+  const { t, i18n } = useTranslation('eservice', { keyPrefix: 'featuredList.useCases.drawer' })
   const { name, description, slug, unsubscribedEservices, subscribedEservices } = useCase
 
   const theme = useTheme()
@@ -46,8 +46,9 @@ const UseCaseDrawer: React.FC<UseCaseDrawerProps> = ({ isOpen, onClose, useCase 
           variant="contained"
           endIcon={<LaunchOutlinedIcon />}
           key="action1"
-          href={slug}
-          rel="noreferrer"
+          href={getUseCaseLink(i18n.language === 'en' ? 'en' : 'it', slug)}
+          target="_blank"
+          rel="noopener noreferrer"
           aria-label={t('readButtonAriaLabel')}
           sx={{ alignSelf: 'flex-start', flexShrink: 0 }}
         >

@@ -22,6 +22,8 @@ export const assistanceLink = `https://selfcare.pagopa.it/assistenza?productId=$
 export const attributesHelpLink = `${DOCUMENTATION_URL}/riferimenti-tecnici/attributi`
 export const certifiedAttributesHelpLink = `${DOCUMENTATION_URL}/riferimenti-tecnici/attributi/gli-attributi-piu-utilizzati`
 export const verifyVoucherGuideLink = `${DOCUMENTATION_URL}/riferimenti-tecnici/utilizzare-i-voucher`
+export const getUseCaseLink = (lang: 'it' | 'en', slug: string) =>
+  `https://api.gov.it/${lang}/${lang === 'it' ? 'esempi-pratici' : 'use-cases'}/${slug}`
 export const manageEServiceGuideLink = `${DOCUMENTATION_URL}/tutorial/tutorial-per-lerogatore/come-integrare-unapi`
 export const importExportEServiceGuideLink = `${DOCUMENTATION_URL}/riferimenti-tecnici/e-service/e-service`
 export const implementAndManageEServiceGuideLink = `${DOCUMENTATION_URL}/riferimenti-tecnici/e-service/operazioni-e-ciclo-di-vita`
