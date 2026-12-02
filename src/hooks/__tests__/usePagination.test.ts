@@ -5,7 +5,7 @@ import { renderHookWithApplicationContext } from '@/utils/testing.utils'
 
 function renderPagination(
   searchParams?: Record<string, string>,
-  options?: { limit: number; limitOptions?: number[] }
+  options?: { limit: number; limitOptions?: number[]; scrollOnPageChange?: boolean }
 ) {
   const query = new URLSearchParams(searchParams).toString()
   const history = createMemoryHistory({ initialEntries: [`/${query ? `?${query}` : ''}`] })
@@ -98,6 +98,17 @@ describe('usePagination', () => {
     )
     expect(result.current.paginationParams.offset).toBe(20)
     expect(result.current.paginationProps.page).toBe(3)
+  })
+
+  it('disables scrolling on page change only when scrollOnPageChange is false', async () => {
+    const { result, onUrlUpdate } = renderPagination(undefined, {
+      limit: 6,
+      scrollOnPageChange: false,
+    })
+
+    act(() => result.current.paginationProps.onPageChange(2))
+
+    await waitFor(() => expect(onUrlUpdate.mock.lastCall?.[0].options.scroll).toBe(false))
   })
 
   it('removes the offset when returning to the first page', async () => {

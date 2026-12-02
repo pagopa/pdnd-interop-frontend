@@ -22,6 +22,7 @@ const FeaturedTab: React.FC<FeaturedTabProps> = ({ onGoToCatalog }) => {
   const { paginationParams, paginationProps, getTotalPageCount } = usePagination({
     limit: 6,
     limitOptions: [6],
+    scrollOnPageChange: false,
   })
 
   const { data, isError } = useQuery({
