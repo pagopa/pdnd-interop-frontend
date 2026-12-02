@@ -1,4 +1,388 @@
 {
+  "consumer": {
+    "detail": {
+      "alerts": {
+        "deprecated": "This version of the e-service is obsolete, but it is still active. A new version is available.",
+        "deprecatedArchivingDescriptorWithAgreements": "This version of the e-service will be archived on {{date}}. After this date, you will only be able to use the new version to exchange data with the e-service.",
+        "deprecatedArchivingDescriptorWithoutAgreements": "This version is being archived. It will be archived on {{date}} and cannot accept new access requests.",
+        "deprecatedArchivingEServiceWithAgreements": "This e-service is being archived and will be archived on {{date}}.",
+        "deprecatedArchivingEServiceWithoutAgreements": "This e-service is being archived. It will be archived on {{date}} and cannot accept new access requests.",
+        "suspended": "This version is currently suspended. Until it is reactivated, it cannot accept new access requests.",
+        "suspendedWithAgreements": "This version is currently suspended. You will not be able to exchange data until it is reactivated.",
+        "archivingEService": "This e-service is being archived. It will be archived on {{date}} and cannot accept new access requests.",
+        "archivingEServiceWithAgreements": "This e-service is being archived and will be archived on {{date}}.",
+        "missingProducerKeychain": "The service provider has not yet linked the key fob to this asynchronous e-service. Data exchange is currently unavailable.",
+        "missingProducerKeychainKeys": "The provider has not yet linked the keys to the keyring for this asynchronous e-service. Data exchange is currently unavailable.",
+        "viewProducerKeychains": "Connect keychain",
+        "missingCertifiedAttribute": {
+          "content": "Your organization does not possess the necessary attributes to request access.",
+          "action": "Check the entry requirements"
+        }
+      },
+      "actions": {
+        "version": {
+          "change": "View last version"
+        },
+        "agreements": {
+          "update": "Update to a new version",
+          "subscribe": "Request access",
+          "inspect": "View request",
+          "edit": "Complete request"
+        }
+      },
+      "dialogs": {
+        "agreements": {
+          "common": {
+            "fields": {
+              "consumer": {
+                "label": "Select entity",
+                "placeholder": "Consumer entity",
+                "error": "Select another entity"
+              }
+            }
+          },
+          "subscribe": {
+            "title": "Request access to the e-service",
+            "description": {
+              "base": "Select your organization or an organization from which you have received authorization. The organization must possess the certified attributes required by the e-service.",
+              "owned": "Select the organization for which you wish to submit a request for access or use."
+            },
+            "alerts": {
+              "missingAttributes": "Your organization does not possess the certified attributes required by the e-service. You may submit a request on behalf of an organization that has delegated authority to you, provided that it possesses the required attributes.",
+              "missingAttributesDelegated": "The selected entity does not possess the certified attributes required by the e-service; please select another entity.",
+              "delegated": "The selected entity possesses the certified attributes required by the e-service. Other access requirements will also be verified for the purpose of approval.",
+              "owned": "Your organization has created this e-service: the request for access will be approved automatically, even if you do not possess the necessary attributes.",
+              "ownedDelegated": "You are requesting access to your e-service on behalf of an entity that has delegated you; its attributes will be taken into account for the approval process."
+            }
+          },
+          "update": {
+            "title": "Update access request",
+            "description": "Select the organization for which you wish to update the usage request.",
+            "actions": {
+              "confirm": "Update request"
+            },
+            "alerts": {
+              "missingAttributes": "Your organization does not possess the certified attributes required by the new version of the e-service. You may submit a request on behalf of an organization that has delegated authority to you, provided that it possesses the required attributes.",
+              "missingAttributesDelegated": "The selected entity does not possess the certified attributes required by the new version of the e-service; please select another entity.",
+              "delegated": "The selected entity possesses the certified attributes required by the new version of the e-service. Other access requirements will also be verified for the purpose of approval."
+            }
+          },
+          "inspect": {
+            "title": "View access request",
+            "description": "Select the organization for which you want to view the usage request.",
+            "actions": {
+              "confirm": "View access request"
+            }
+          },
+          "edit": {
+            "title": "Complete the access request",
+            "description": "Select the organization for which you wish to complete a request for access or use."
+          },
+          "updateConfirm": {
+            "title": "Update to usage request",
+            "description": "A more recent version of the e-service <1>{{eservice}}, version {{version}}</1>, provided by {{producer}}, has been published.",
+            "paragraph": {
+              "title": "What does it mean?",
+              "content": "When a provider releases a new version of an e-service, there are changes compared to the previous one. These modifications may be administrative, technical, or both. Have questions? <1>Consult the guide</1>."
+            },
+            "checkboxes": {
+              "title": "What is recommended to do before updating?",
+              "items": {
+                "check1": "The administrative staff verified compliance with the requirements (attributes) specified by the provider.",
+                "check2": "The technicians have verified that your integration aligns with the updated API of the e-service.",
+                "check3": "The technicians tested the integration with the updated e-service in a testing environment (if available)."
+              }
+            }
+          },
+          "subscribeConfirm": {
+            "title": "Request access to the e-service",
+            "description": {
+              "base": "Confirm to proceed with the request for access.",
+              "owned": "Your organization has created this e-service: the request for access will be approved automatically, even if you do not possess the necessary attributes."
+            }
+          }
+        }
+      },
+      "version": "Version",
+      "tabs": {
+        "ariaLabel": "Four different tabs to view the e-service details",
+        "generalInfo": "General information",
+        "purposeTemplates": "Purpose templates",
+        "entryRequirements": "Entry requirements",
+        "technicalSpecs": "Technical specifications"
+      },
+      "generalInfo": {
+        "eserviceInfo": {
+          "title": "Informazioni e-service",
+          "sections": {
+            "details": {
+              "title": "Details",
+              "fields": {
+                "name": "E-service name",
+                "description": "E-service description",
+                "template": "Template reference",
+                "producer": "Producer"
+              }
+            },
+            "config": {
+              "title": "Configuration",
+              "fields": {
+                "exchange": {
+                  "label": "Data exchange type",
+                  "SYNC": "Synchronous",
+                  "ASYNC": "Asynchronous / bulk"
+                },
+                "mode": {
+                  "label": "E-service type",
+                  "DELIVER": "Deliver",
+                  "RECEIVE": "Receive"
+                },
+                "personalData": {
+                  "RECEIVE": {
+                    "label": "Receives personal data"
+                  },
+                  "DELIVER": {
+                    "label": "Delivers personal data"
+                  },
+                  "value": {
+                    "true": "Yes",
+                    "false": "No"
+                  }
+                }
+              }
+            },
+            "termsOfUse": {
+              "title": "Terms of use",
+              "fields": {
+                "delegable": {
+                  "label": "Management of practices for another PA",
+                  "description": "Allow users to entrust the management of practices to another PA",
+                  "value": {
+                    "true": "Yes",
+                    "false": "No"
+                  }
+                },
+                "dataAccessDelegable": {
+                  "label": "Data access for delegated entities",
+                  "description": "Allow entities designated by the users to access the data",
+                  "value": {
+                    "true": "Yes",
+                    "false": "No"
+                  }
+                }
+              }
+            },
+            "contacts": {
+              "title": "Producer contacts",
+              "fields": {
+                "email": "Contact email",
+                "notes": "Notes"
+              }
+            }
+          }
+        },
+        "versionInfo": {
+          "title": "Version informations",
+          "sections": {
+            "details": {
+              "title": "Details",
+              "fields": {
+                "description": "Version description"
+              }
+            },
+            "fruition": {
+              "title": "Fruition requests",
+              "fields": {
+                "approval": {
+                  "label": "Requests approval",
+                  "value": {
+                    "MANUAL": "Manual",
+                    "AUTOMATIC": "Automatic"
+                  }
+                }
+              }
+            },
+            "lifecycle": {
+              "title": "Lifecycle",
+              "fields": {
+                "publishedAt": "Publication date",
+                "suspendedAt": "Suspension date",
+                "archivedAt": "Archiving date",
+                "deprecatedAt": "Deprecation date",
+                "lastVersionPublishedAt": "Date of latest version"
+              }
+            }
+          }
+        },
+        "usefulLinks": {
+          "title": "Useful links",
+          "integration": "How do I integrate an e-service?",
+          "checksum": "How do I calculate the interface file checksum myself?"
+        }
+      },
+      "entryRequirements": {
+        "title": "THRESHOLDS AND ATTRIBUTES",
+        "description": "Here you will find the thresholds and attributes required to use this e-service.",
+        "sections": {
+          "thresholds": {
+            "title": "API call thresholds",
+            "fields": {
+              "dailyCallsPerConsumer": "Daily threshold per user",
+              "dailyCallsTotal": "Total daily threshold"
+            }
+          }
+        }
+      },
+      "technicalSpecs": {
+        "specs": {
+          "title": "Technical specifications",
+          "sections": {
+            "identifiers": {
+              "title": "Identifiers",
+              "fields": {
+                "id": "E-service ID",
+                "keychain": "Keychain"
+              }
+            },
+            "interface": {
+              "title": "Interface",
+              "fields": {
+                "interface": "File",
+                "checksum": "Interface file checksum"
+              }
+            },
+            "voucher": {
+              "title": "Voucher",
+              "fields": {
+                "lifespan": {
+                  "label": "Voucher lifespan",
+                  "value_one": "{{count}} minute",
+                  "value_other": "{{count}} minutes"
+                },
+                "audience": "Audience"
+              }
+            },
+            "others": {
+              "title": "Other specifications",
+              "fields": {
+                "approval": {
+                  "label": "Requests approval",
+                  "value": {
+                    "AUTOMATIC": "Automatic",
+                    "MANUAL": "Manual"
+                  }
+                },
+                "exchange": {
+                  "label": "Data exchange type",
+                  "value": {
+                    "SYNC": "Synchronous",
+                    "ASYNC": "Asynchronous / bulk"
+                  }
+                },
+                "mode": {
+                  "label": "E-service type",
+                  "value": {
+                    "DELIVER": "Deliver",
+                    "RECEIVE": "Receive"
+                  }
+                },
+                "technology": "Technology"
+              }
+            },
+            "asyncExchange": {
+              "title": "Asynchronous exchanges",
+              "fields": {
+                "interface": "File",
+                "responseTime": {
+                  "label": "Maximum response time",
+                  "value_one": "{{count}} second",
+                  "value_other": "{{count}} seconds"
+                },
+                "maxResultSet": "Maximum entities per response",
+                "resourceAvailableTime": {
+                  "label": "Data availability duration",
+                  "value_one": "{{count}} second",
+                  "value_other": "{{count}} seconds"
+                },
+                "confirmation": {
+                  "label": "Require receipt confirmation",
+                  "value": {
+                    "true": "Yes",
+                    "false": "No"
+                  }
+                },
+                "bulk": {
+                  "label": "Block download",
+                  "value": {
+                    "true": "Yes",
+                    "false": "No"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "signalHub": {
+          "title": "Signal Hub",
+          "description": "Signal Hub is <1>an integrated service</1> that notifies users when e-service data changes.",
+          "fields": {
+            "enabled": {
+              "label": "Service availability",
+              "value": {
+                "true": "Yes, it is available",
+                "false": "No, it is not available"
+              }
+            }
+          }
+        },
+        "documentation": {
+          "title": "Technical documentation",
+          "fields": {
+            "document": "Documents list"
+          }
+        }
+      },
+      "purposeTemplates": {
+        "title": "Template for simplified entry of objectives",
+        "description": "This feature guides you through the risk analysis process by providing annotations, supporting documents, and some pre-filled responses. The streamlined template is made available for reuse by other organizations and can be used without restrictions.",
+        "filters": {
+          "name": {
+            "label": "Template name"
+          },
+          "creator": {
+            "label": "Creator name"
+          },
+          "recipient": {
+            "label": "Recipient",
+            "options": {
+              "PA": "Public administrations",
+              "PRIVATE": "Public service providers, publicly controlled companies, private individuals"
+            }
+          }
+        },
+        "table": {
+          "columns": {
+            "name": "Purpose template name",
+            "creator": "Creator name",
+            "recipient": {
+              "label": "Recipient",
+              "value": {
+                "PA": "Public administrations",
+                "PRIVATE": "Public service providers, publicly controlled companies, private individuals"
+              }
+            },
+            "actions": {
+              "navigate": "Go to template {{templateName}}"
+            }
+          }
+        },
+        "empty": {
+          "title": "There are no items to display",
+          "description": "No purpose template is currently available"
+        }
+      }
+    }
+  },
   "backToListBtn": "Back to the e-services",
   "backToEServiceBtn": "Back to the e-service",
   "create": {
@@ -583,8 +967,9 @@
     "sorting": {
       "CREATED_AT_ASC": "From the oldest",
       "CREATED_AT_DESC": "From the most recent",
-      "NAME_ASC": "E-service name A-Z",
-      "NAME_DESC": "E-service name Z-A"
+      "NAME_ASC": "E-service name (A-Z)",
+      "NAME_DESC": "E-service name (Z-A)",
+      "RELEVANCE": "By relevance"
     },
     "filters": {
       "nameField": {
@@ -661,7 +1046,15 @@
           }
         },
         "delegationAndSignalHub": {
-          "title": "Data change notifications",
+          "title": "Delegations and data change notifications",
+          "delegationsField": {
+            "label": "Consumer delegations",
+            "options": {
+              "ALL": "All",
+              "DELEGATED": "E-services available with delegation",
+              "NOT_DELEGATED": "E-services not available with delegation"
+            }
+          },
           "onlySignalHubEnabledField": {
             "label": "Signal Hub",
             "description": "Includes a notification service for data changes"
@@ -701,6 +1094,59 @@
     "inspectCollection": "View collection",
     "collectionBadge": "{{ count }} e-service"
   },
+  "eserviceTemplateInstancesGroup": {
+    "banner": {
+      "title": "This is a collection of e-services",
+      "description": "All e-services on this page have been created using the {{templateName}} template by {{templateProducerName}}.",
+      "buttonLabel": "View template"
+    }
+  },
+  "featuredList": {
+    "emptyStateBanner": {
+      "eservices": {
+        "error": {
+          "title": "The suggested e-services are not available",
+          "description": "We are currently unable to load the suggested e-services. This is a temporary issue, and we are working to resolve it. In the meantime, you can draw inspiration from practical examples or explore all available e-services."
+        },
+        "noResults": {
+          "title": "Here you will find the suggested e-services",
+          "description": "For now, there are no suggestions to show you. When they are ready, you will find them here. In the meantime, you can draw inspiration from practical examples or explore all the e-services."
+        },
+        "goToCatalogButtonLabel": "Vai a catalogo"
+      },
+      "useCases": {
+        "title": "E-service use cases are not available",
+        "description": "At the moment, we are unable to load use cases to show you. This is a temporary issue, and we are working to resolve it. In the meantime, you can explore the suggested e-services or browse through all available e-services."
+      },
+      "eservicesAndUseCases": {
+        "title": "Here you will find some suggested e-services and practical examples",
+        "description": "When they become available, you will see them here. In the meantime, you can explore all the e-services."
+      }
+    },
+    "useCases": {
+      "list": {
+        "title": "Use cases",
+        "subtitle": "Explore a collection of use cases and discover how e-services help organizations streamline processes and address real-world needs."
+      },
+      "card": {
+        "eservicesChipLabel": "{{count}} e-services",
+        "buttonLabel": "Learn more",
+        "field": {
+          "CITIZEN_SERVICES": "Citizen Services",
+          "WELFARE": "Welfare",
+          "MOBILITY": "Mobility and Transport",
+          "EDUCATION": "Education",
+          "HEALTHCARE": "Healthcare"
+        }
+      },
+      "drawer": {
+        "readButtonLabel": "Read all",
+        "readButtonAriaLabel": "Read all",
+        "useCaseEServicesTitle": "E-services linked to this use case",
+        "useCaseSubscribedEServicesTitle": "E-service already subscribed"
+      }
+    }
+  },
   "read": {
     "dialogs": {
       "removeAttributeThreshold": {
@@ -722,9 +1168,7 @@
       "ariaLabel": "Two different tabs for e-service details and associated keychains",
       "eserviceDetails": "E-service details",
       "keychain": "Keychains associated",
-      "ariaLabelEserviceDetail": "Two different tabs for e-service details and associated purpose templates",
-      "eserviceDetail": "E-service detail",
-      "purposeTemplate": "Linked purpose template"
+      "ariaLabelEserviceDetail": "Two different tabs for e-service details and associated purpose templates"
     },
     "alert": {
       "suspended": "This e-service version is discontinued. Until its reactivation, no consumer will be able to access the data provided through the API.",
@@ -828,7 +1272,6 @@
     },
     "actions": {
       "goBack": "Go back",
-      "backToListLabel": "Back to the e-services",
       "backToCatalogLabel": "Back to the catalog",
       "suspendVersion": "Suspend version",
       "reactivateVersion": "Reactivate version",
