@@ -55,7 +55,7 @@ export const PurposeTemplateCatalogCard: React.FC<{
   return (
     <CatalogCardForPurposeTemplate
       key={purposeTemplate.id}
-      creatorName={purposeTemplate.creator.name}
+      creator={purposeTemplate.creator}
       description={purposeTemplate.purposeDescription}
       title={purposeTemplate.purposeTitle}
       targetTenantKind={purposeTemplate.targetTenantKind}

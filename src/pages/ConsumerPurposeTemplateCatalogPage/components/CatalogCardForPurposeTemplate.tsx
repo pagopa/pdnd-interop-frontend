@@ -13,7 +13,8 @@ import {
 } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import AccountBalanceIcon from '@mui/icons-material/AccountBalance'
-import type { TenantKind } from '@/api/api.generatedTypes'
+import type { CatalogTenant, TenantKind } from '@/api/api.generatedTypes'
+import { formatHierarchyWithoutParentRoot, getRootTenantFromHierarchy } from '@/utils/tenant.utils'
 
 type CatalogRoutesKeys = Extract<RouteKey, 'SUBSCRIBE_PURPOSE_TEMPLATE_CATALOG_DETAILS'>
 type CatalogCardForPurposeTemplateRouteParams<TRouteKey extends RouteKey> = ReturnType<
@@ -23,7 +24,7 @@ type CatalogCardForPurposeTemplateRouteParams<TRouteKey extends RouteKey> = Retu
 interface CatalogCardForPurposeTemplateProps<TRouteKey extends CatalogRoutesKeys> {
   title: string
   description: string
-  creatorName: string
+  creator: CatalogTenant
   targetTenantKind: TenantKind
   avatarURL?: string
   prefetchFn: () => void
@@ -34,7 +35,7 @@ interface CatalogCardForPurposeTemplateProps<TRouteKey extends CatalogRoutesKeys
 export function CatalogCardForPurposeTemplate<TRouteKey extends CatalogRoutesKeys>({
   title,
   description,
-  creatorName,
+  creator,
   targetTenantKind,
   avatarURL,
   prefetchFn,
@@ -90,13 +91,29 @@ export function CatalogCardForPurposeTemplate<TRouteKey extends CatalogRoutesKey
           gap: { xs: 2, sm: 0 },
         }}
       >
-        <Stack direction="row" spacing={1} alignItems="center" sx={{ flexGrow: 1 }}>
-          <Avatar src={avatarURL} alt={creatorName} sx={{ bgcolor: 'background.default' }}>
+        <Stack
+          direction="row"
+          spacing={1}
+          alignItems="center"
+          sx={{ flex: 1, minWidth: 0, maxWidth: '100%' }}
+        >
+          <Avatar src={avatarURL} alt={creator.name} sx={{ bgcolor: 'background.default' }}>
             <AccountBalanceIcon sx={{ color: '#bdbdbd' }} fontSize="small" />
           </Avatar>
-          <Stack direction="column">
-            <Typography variant="caption">{t('creatorLabel')}</Typography>
-            <Typography variant="caption-semibold">{creatorName}</Typography>
+          <Stack
+            direction="column"
+            sx={{
+              minWidth: 0,
+              maxWidth: '21.8rem',
+              /* we cannot use 'ch' as char width unit because this font is not monospace (fixed-width) but proportional so the chars hasn't got the same width */
+            }}
+          >
+            <Typography variant={creator.subUnitType ? 'caption' : 'caption-semibold'} noWrap>
+              {formatHierarchyWithoutParentRoot(creator, creator.parentTenants)}
+            </Typography>
+            <Typography variant="caption-semibold" noWrap>
+              {getRootTenantFromHierarchy(creator.parentTenants)}
+            </Typography>
           </Stack>
         </Stack>
         <Link
@@ -107,7 +124,7 @@ export function CatalogCardForPurposeTemplate<TRouteKey extends CatalogRoutesKey
           params={params}
           onFocusVisible={prefetchFn}
           color="primary"
-          sx={{ minWidth: 113, minHeight: 48 }}
+          sx={{ minWidth: 113, minHeight: 48, flexShrink: 0 }}
         >
           {tCommon('actions.inspect')}
         </Link>

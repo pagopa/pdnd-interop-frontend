@@ -296,7 +296,6 @@
     }
   },
   "catalogCard": {
-    "creatorLabel": "Created by",
     "targetTenantKind": {
       "labelPA": "For Public Administrations",
       "labelNotPA": "For Public service managers, Publicly controlled companies, Private entities"
