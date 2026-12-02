@@ -170,25 +170,26 @@ export function ProviderEServiceMonitoringTab({
         content: {
           kind: 'metrics',
           metrics: [
-            { id: 'pa', value: consumersByKind.pa, label: t('versions.byKindCard.pa') },
+            {
+              id: 'pa',
+              value: consumersByKind.pa,
+              label: t('versions.byKindCard.pa'),
+              labelStyle: 'category',
+            },
             {
               id: 'gspScp',
               value: consumersByKind.gspScp,
               label: t('versions.byKindCard.gspScp'),
+              labelStyle: 'category',
             },
             {
               id: 'private',
               value: consumersByKind.private,
               label: t('versions.byKindCard.private'),
+              labelStyle: 'category',
             },
           ],
         },
-        footer:
-          consumersByKind.total === 0
-            ? undefined
-            : t('versions.byKindCard.total', {
-                total: new Intl.NumberFormat(locale).format(consumersByKind.total),
-              }),
       },
       {
         id: 'pendingAgreements',

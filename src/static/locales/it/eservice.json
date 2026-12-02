@@ -764,7 +764,7 @@
       },
       "consumers": {
         "title": "Consumi previsti della soglia per fruitore",
-        "description": "Vedi i fruitori di questa versione ordinati per consumo previsto della soglia di chiamate API.",
+        "description": "Vedi i fruitori dell’e-service ordinati per i consumi previsti della loro soglia di chiamate API.",
         "columns": {
           "consumer": "Nome fruitore",
           "purposes": "Finalità create",
@@ -776,7 +776,7 @@
         "percentage": "{{value}}%",
         "dailyCalls": "{{approved}} / {{total}}",
         "viewConsumerAriaLabel": "Vedi consumi previsti e finalità del fruitore {{name}}",
-        "viewAll": "Vedi tutti i consumi per fruitore",
+        "viewAll": "Vai a tutti i consumi previsti",
         "loading": "Caricamento dei consumi previsti per fruitore",
         "loadError": "Non è stato possibile caricare i consumi previsti per fruitore.",
         "retry": "Riprova",
@@ -784,7 +784,7 @@
       },
       "versions": {
         "title": "Versioni dell’e-service e richieste di fruizione",
-        "description": "Vedi come sono distribuiti i fruitori tra le versioni e quante richieste di fruizione sono in attesa.",
+        "description": "Segui l’andamento dell’e-service e di tutte le versioni.",
         "byVersionCard": {
           "heading": "Fruitori dell’e-service",
           "totalLabel": "fruitori",
@@ -796,8 +796,8 @@
         "byKindCard": {
           "heading": "Dettaglio fruitori per tipologia",
           "pa": "Pubbliche amministrazioni",
-          "gspScp": "Gestori di pubblico servizio e società a controllo pubblico",
-          "private": "Privati",
+          "gspScp": "GPS/SCP",
+          "private": "Aziende private",
           "total": "Totale fruitori: {{total}}"
         },
         "pendingAgreementsCard": {
@@ -809,7 +809,7 @@
       },
       "archiving": {
         "title": "Versioni in fase di archiviazione",
-        "description": "Vedi le versioni di questo e-service che stanno per essere archiviate e quanti fruitori ci sono.",
+        "description": "Vedi quanti fruitori ci sono nelle versioni che stanno per essere archiviate.",
         "columns": {
           "version": "Versione",
           "consumers": "Fruitori",

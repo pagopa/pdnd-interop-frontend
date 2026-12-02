@@ -107,6 +107,7 @@
     }
   },
   "status": {
+    "dashboardWaitingForApproval": "Pending approval",
     "eservice": {
       "PUBLISHED": "active",
       "DRAFT": "draft",

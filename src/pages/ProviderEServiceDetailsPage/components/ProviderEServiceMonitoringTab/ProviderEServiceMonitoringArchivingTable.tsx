@@ -1,6 +1,6 @@
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
-import { Alert, Box, Button, Typography } from '@mui/material'
-import { MIIconButton, MITable, type MITableColumn } from '@pagopa/mui-italia'
+import { Box, Typography } from '@mui/material'
+import { MIAlert, MIIconButton, MITable, type MITableColumn } from '@pagopa/mui-italia'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ProducerQueries } from '@/api/producer'
@@ -67,17 +67,14 @@ export function ProviderEServiceMonitoringArchivingTable({
 
   if (isError) {
     return (
-      <Alert
+      <MIAlert
+        variant="default"
         severity="error"
         sx={{ mt: 3 }}
-        action={
-          <Button color="inherit" size="small" onClick={() => refetch()} disabled={isFetching}>
-            {t('retry')}
-          </Button>
-        }
+        action={{ label: t('retry'), onClick: () => refetch(), disabled: isFetching }}
       >
         {t('loadError')}
-      </Alert>
+      </MIAlert>
     )
   }
 

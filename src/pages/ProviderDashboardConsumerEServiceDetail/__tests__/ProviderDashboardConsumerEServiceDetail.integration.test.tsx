@@ -1037,7 +1037,9 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
       purpose.title
     )
     expect(within(card).getByRole('definition', { name: copy.columns.state })).toHaveTextContent(
-      itCommon.status.purpose[purpose.state]
+      purpose.state === 'WAITING_FOR_APPROVAL'
+        ? itCommon.status.dashboardWaitingForApproval
+        : itCommon.status.purpose[purpose.state]
     )
     expect(
       within(card).getByRole('definition', { name: copy.columns.dailyCalls })

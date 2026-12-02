@@ -30,6 +30,7 @@ const sortByOptions: ConsumerEServicesSortBy[] = [
 
 export default function ProviderDashboardConsumerDetail() {
   const { t } = useTranslation('pages', { keyPrefix: 'providerDashboardConsumerDetail' })
+  const { t: tCommon } = useTranslation('common')
   const { consumerId } = useParams<'PROVIDE_DASHBOARD_CONSUMER_DETAIL'>()
   const generatePath = useGeneratePath()
   const filtersHandlers = useFilters<{ q: string }>([
@@ -74,7 +75,12 @@ export default function ProviderDashboardConsumerDetail() {
       id: 'agreement',
       header: t('columns.agreementState'),
       renderCell: (row) => (
-        <StatusChip component="span" for="agreementState" state={row.agreement.state} />
+        <StatusChip
+          component="span"
+          for="agreementState"
+          state={row.agreement.state}
+          waitingForApprovalLabel={tCommon('status.dashboardWaitingForApproval')}
+        />
       ),
     },
     {

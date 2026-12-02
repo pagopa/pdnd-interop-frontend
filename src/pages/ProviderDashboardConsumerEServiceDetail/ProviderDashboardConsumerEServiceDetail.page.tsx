@@ -3,17 +3,8 @@ import ArrowForward from '@mui/icons-material/ArrowForward'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
 import PriorityHighRounded from '@mui/icons-material/PriorityHighRounded'
-import {
-  Alert,
-  AlertTitle,
-  Box,
-  Button,
-  IconButton,
-  Skeleton,
-  Tooltip,
-  Typography,
-} from '@mui/material'
-import { MIButton, MITable, type MITableColumn } from '@pagopa/mui-italia'
+import { AlertTitle, Box, Button, IconButton, Skeleton, Tooltip, Typography } from '@mui/material'
+import { MIAlert, MIButton, MITable, type MITableColumn } from '@pagopa/mui-italia'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink } from 'react-router-dom'
@@ -68,6 +59,7 @@ export default function ProviderDashboardConsumerEServiceDetail({
   origin,
 }: Readonly<ProviderDashboardConsumerEServiceDetailProps>) {
   const { t } = useTranslation('pages', { keyPrefix: 'providerDashboardConsumerEServiceDetail' })
+  const { t: tCommon } = useTranslation('common')
   const { t: tPurpose } = useTranslation('purpose', { keyPrefix: 'list.filters.statusField' })
   const routeKey = ROUTE_KEY_BY_ORIGIN[origin]
   const { eserviceId, descriptorId, consumerId } = useParams<typeof routeKey>()
@@ -179,6 +171,7 @@ export default function ProviderDashboardConsumerEServiceDetail({
           <StatusChip
             for="purposeState"
             state={row.state}
+            waitingForApprovalLabel={tCommon('status.dashboardWaitingForApproval')}
             suspendedByConsumer={row.suspendedByConsumer}
             suspendedByProducer={row.suspendedByProducer}
           />
@@ -253,17 +246,16 @@ export default function ProviderDashboardConsumerEServiceDetail({
   const renderBody = () => {
     if (isError) {
       return (
-        <Alert
-          severity="error"
-          sx={{ mt: 3 }}
-          action={
+        <MIAlert severity="error" sx={{ mt: 3 }}>
+          <Box
+            sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}
+          >
+            {t('loadError')}
             <Button color="inherit" size="small" onClick={() => refetch()} disabled={isFetching}>
               {t('retry')}
             </Button>
-          }
-        >
-          {t('loadError')}
-        </Alert>
+          </Box>
+        </MIAlert>
       )
     }
 
@@ -280,9 +272,9 @@ export default function ProviderDashboardConsumerEServiceDetail({
 
     if (isNoRelationship || !consumer) {
       return (
-        <Alert severity="info" sx={{ mt: 3 }}>
+        <MIAlert severity="info" sx={{ mt: 3 }}>
           {t('noRelationship')}
-        </Alert>
+        </MIAlert>
       )
     }
 
@@ -296,11 +288,24 @@ export default function ProviderDashboardConsumerEServiceDetail({
         />
 
         {(data.waitingForApprovalPurposes ?? 0) > 0 && (
-          <Alert
-            severity="warning"
-            sx={{ mt: 4, alignItems: 'center' }}
-            action={
-              canViewPurposeList ? (
+          <MIAlert severity="warning" sx={{ mt: 4 }}>
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: { xs: 'column', sm: 'row' },
+                alignItems: { xs: 'flex-start', sm: 'center' },
+                justifyContent: 'space-between',
+                gap: 2,
+              }}
+            >
+              <Box sx={{ minWidth: 0 }}>
+                <AlertTitle color="inherit">{t('waitingApproval.title')}</AlertTitle>
+                {/* Only state that the threshold is exceeded when the approved estimate really exceeds it. */}
+                {data.approvedDailyCalls > data.dailyCallsPerConsumer
+                  ? t('waitingApproval.descriptionThresholdExceeded')
+                  : t('waitingApproval.description')}
+              </Box>
+              {canViewPurposeList && (
                 <Button
                   component={RouterLink}
                   to={`${generatePath('PROVIDE_PURPOSE_LIST')}?${buildWaitingPurposesListSearch({
@@ -310,20 +315,20 @@ export default function ProviderDashboardConsumerEServiceDetail({
                   })}`}
                   variant="text"
                   size="small"
-                  color="primary"
-                  endIcon={<ArrowForward />}
+                  color="inherit"
+                  sx={{
+                    flexShrink: 0,
+                    whiteSpace: 'nowrap',
+                    gap: 0.5,
+                    '&.MuiButton-text:hover': { color: 'inherit' },
+                  }}
                 >
                   {t('waitingApproval.action')}
+                  <ArrowForward aria-hidden="true" fontSize="small" />
                 </Button>
-              ) : undefined
-            }
-          >
-            <AlertTitle>{t('waitingApproval.title')}</AlertTitle>
-            {/* Only state that the threshold is exceeded when the approved estimate really exceeds it. */}
-            {data.approvedDailyCalls > data.dailyCallsPerConsumer
-              ? t('waitingApproval.descriptionThresholdExceeded')
-              : t('waitingApproval.description')}
-          </Alert>
+              )}
+            </Box>
+          </MIAlert>
         )}
 
         <Box sx={{ mt: 4 }}>

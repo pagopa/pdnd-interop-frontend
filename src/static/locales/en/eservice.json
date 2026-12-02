@@ -764,7 +764,7 @@
       },
       "consumers": {
         "title": "Expected threshold consumption per consumer",
-        "description": "View the consumers of this version sorted by expected consumption of the API call threshold.",
+        "description": "View the consumers of the e-service sorted by their projected consumption of their API call thresholds.",
         "columns": {
           "consumer": "Consumer name",
           "purposes": "Purposes created",
@@ -776,7 +776,7 @@
         "percentage": "{{value}}%",
         "dailyCalls": "{{approved}} / {{total}}",
         "viewConsumerAriaLabel": "View projected consumption and purposes of consumer {{name}}",
-        "viewAll": "View all consumption per consumer",
+        "viewAll": "Go to all projected consumption",
         "loading": "Loading expected consumption per consumer",
         "loadError": "Expected consumption per consumer could not be loaded.",
         "retry": "Retry",
@@ -784,7 +784,7 @@
       },
       "versions": {
         "title": "E-service versions and agreement requests",
-        "description": "View how consumers are distributed across versions and how many agreement requests are pending.",
+        "description": "Track the progress of the e-service and all its versions.",
         "byVersionCard": {
           "heading": "E-service consumers",
           "totalLabel": "consumers",
@@ -809,7 +809,7 @@
       },
       "archiving": {
         "title": "Versions being archived",
-        "description": "View the versions of this e-service that are about to be archived and how many consumers they have.",
+        "description": "View how many consumers are in the versions that are about to be archived.",
         "columns": {
           "version": "Version",
           "consumers": "Consumers",
