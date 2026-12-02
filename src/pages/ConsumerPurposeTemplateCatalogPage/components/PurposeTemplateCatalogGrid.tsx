@@ -23,18 +23,13 @@ export const PurposeTemplateCatalogGrid: React.FC<PurposeTemplateGridProps> = ({
   if (isEmpty) return <Alert severity="info">{t('noDataLabel')}</Alert>
 
   return (
-    <Box sx={{ mt: 3, px: 1.5 }}>
-      <Grid container spacing={3}>
-        {purposeTemplates?.map((purposeTemplate) => (
-          <Grid item key={purposeTemplate.id} xs={12} md={6}>
-            <PurposeTemplateCatalogCard
-              key={purposeTemplate.id}
-              purposeTemplate={purposeTemplate}
-            />
-          </Grid>
-        ))}
-      </Grid>
-    </Box>
+    <Grid container spacing={3}>
+      {purposeTemplates?.map((purposeTemplate) => (
+        <Grid item key={purposeTemplate.id} xs={12} md={6}>
+          <PurposeTemplateCatalogCard key={purposeTemplate.id} purposeTemplate={purposeTemplate} />
+        </Grid>
+      ))}
+    </Grid>
   )
 }
 
