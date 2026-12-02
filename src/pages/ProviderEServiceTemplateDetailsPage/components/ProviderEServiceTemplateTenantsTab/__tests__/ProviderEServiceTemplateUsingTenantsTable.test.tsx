@@ -169,6 +169,52 @@ describe('ProviderEServiceTemplateUsingTenantsTable', () => {
     expect(within(uoRow).getByText('Comune di Milano')).toBeInTheDocument()
   })
 
+  it.each([false, true])(
+    'shows the tenant tooltips only for clipped text (clipped: %s)',
+    async (clipped) => {
+      const rootName = 'Root organization'
+      const tenantName = `Registry tenant - ${rootName}`
+      mockInstancesQuery({
+        results: [
+          {
+            ...instances[0],
+            producerName: 'Registry tenant',
+            producerSubUnitType: 'UO',
+            producerParentTenants: [{ id: 'root-id', name: rootName }],
+          },
+        ],
+        pagination: { offset: 0, limit: 10, totalCount: 1 },
+      })
+      const user = userEvent.setup()
+      renderTable()
+
+      const tenant = await screen.findByText(tenantName)
+      const root = screen.getByText(rootName)
+      for (const element of [tenant, root]) {
+        Object.defineProperty(element, 'clientWidth', { configurable: true, value: 100 })
+        Object.defineProperty(element, 'scrollWidth', {
+          configurable: true,
+          value: clipped ? 101 : 100,
+        })
+      }
+
+      await user.hover(tenant)
+      if (clipped) {
+        expect(await screen.findByRole('tooltip')).toHaveTextContent(tenantName)
+      } else {
+        expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+      }
+      await user.unhover(tenant)
+
+      await user.hover(root)
+      if (clipped) {
+        expect(await screen.findByRole('tooltip')).toHaveTextContent(rootName)
+      } else {
+        expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+      }
+    }
+  )
+
   it('shows every column heading and the content of each instance', async () => {
     mockInstancesQuery({
       results: instances,
