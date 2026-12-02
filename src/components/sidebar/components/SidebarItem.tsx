@@ -72,7 +72,7 @@ export function SidebarItem<C extends ElementType = 'a'>({
             {open && (
               <ListItemText
                 disableTypography
-                sx={{ color: 'inherit', marginLeft: 7, minWidth: 0 }}
+                sx={{ color: 'inherit', marginLeft: 7 }}
                 primary={
                   <Typography
                     color="inherit"
