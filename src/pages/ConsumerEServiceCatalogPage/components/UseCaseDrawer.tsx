@@ -6,8 +6,7 @@ import { PREFETCH_STALE_TIME, getUseCaseLink, SH_ESERVICES_TO_HIDE_TEMP } from '
 import { AVATAR_BASEPATH, STAGE } from '@/config/env'
 import { useQueryClient } from '@tanstack/react-query'
 import { EServiceQueries } from '@/api/eservice'
-import { Stack, Typography, useTheme } from '@mui/material'
-import { MIButton } from '@pagopa/mui-italia'
+import { Button, Stack, Typography, useTheme } from '@mui/material'
 import { TempNextDrawer } from '@/components/shared/TempNextDrawer'
 import { useTranslation } from 'react-i18next'
 
@@ -42,7 +41,7 @@ const UseCaseDrawer: React.FC<UseCaseDrawerProps> = ({ isOpen, onClose, useCase 
       sxPaper={{ bgcolor: theme.colors.neutral.grey[50] }}
     >
       <Stack spacing={3} mb={3}>
-        <MIButton
+        <Button
           variant="contained"
           endIcon={<LaunchOutlinedIcon />}
           key="action1"
@@ -53,7 +52,7 @@ const UseCaseDrawer: React.FC<UseCaseDrawerProps> = ({ isOpen, onClose, useCase 
           sx={{ alignSelf: 'flex-start', flexShrink: 0 }}
         >
           {t('readButtonLabel')}
-        </MIButton>
+        </Button>
         {unsubscribedEservices && unsubscribedEservices.length > 0 && (
           <>
             <Typography variant="body1" fontWeight={600}>

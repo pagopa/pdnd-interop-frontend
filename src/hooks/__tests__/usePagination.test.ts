@@ -9,8 +9,9 @@ function renderPagination(
 ) {
   const query = new URLSearchParams(searchParams).toString()
   const history = createMemoryHistory({ initialEntries: [`/${query ? `?${query}` : ''}`] })
-  const onUrlUpdate = vi.fn(({ searchParams }: { searchParams: URLSearchParams }) =>
-    searchParams.toString()
+  const onUrlUpdate = vi.fn(
+    ({ searchParams }: { searchParams: URLSearchParams; options?: { scroll?: boolean } }) =>
+      searchParams.toString()
   )
   const hook = renderHookWithApplicationContext(
     () => usePagination(options),
@@ -108,7 +109,7 @@ describe('usePagination', () => {
 
     act(() => result.current.paginationProps.onPageChange(2))
 
-    await waitFor(() => expect(onUrlUpdate.mock.lastCall?.[0].options.scroll).toBe(false))
+    await waitFor(() => expect(onUrlUpdate.mock.lastCall?.[0].options?.scroll).toBe(false))
   })
 
   it('removes the offset when returning to the first page', async () => {
