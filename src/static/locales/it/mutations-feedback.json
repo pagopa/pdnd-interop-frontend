@@ -197,6 +197,12 @@
         "error": "Non è stato possibile rifiutare la richiesta di archiviazione di questa versione dell’e-service. Riprova più tardi."
       }
     },
+    "cancelDelegatedArchivingEserviceRequest": {
+      "outcome": {
+        "success": "La richiesta di archiviazione dell’e-service è stata annullata",
+        "error": "Non è stato possibile annullare la richiesta di archiviazione di questa versione dell’e-service. Riprova più tardi."
+      }
+    },
     "cancelEserviceArchiving": {
       "outcome": {
         "success": "L'e-service non è più in fase di archiviazione",
@@ -720,7 +726,8 @@
     "updateRiskAnalysis": {
       "loading": "Stiamo aggiornando l'analisi del rischio",
       "outcome": {
-        "error": "Non è stato possibile aggiornare l'analisi del rischio. Per favore, riprova!"
+        "error": "Non è stato possibile aggiornare l'analisi del rischio. Per favore, riprova!",
+        "reviewUnavailable": "L’analisi del rischio è stata salvata, ma non è stato possibile caricare la versione appena salvata. Riapri l’analisi per riprovare."
       }
     },
     "clone": {

@@ -22,6 +22,7 @@ import { useParams } from '@/router'
 import { PurposeTemplateMutations } from '@/api/purposeTemplate/purposeTemplate.mutations'
 import { PurposeTemplateDownloads } from '@/api/purposeTemplate/purposeTemplate.downloads'
 import { getDownloadDocumentName } from '@/utils/purposeTemplate.utils'
+import { usePageContainerFormDirtyState } from '@/hooks/usePageContainerFormDirtyState'
 
 // Document Upload Form Component
 const DocumentUploadForm: React.FC<{
@@ -95,9 +96,14 @@ export const RiskAnalysisAnswerComponent: React.FC<{
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
 
   // Form for document upload
+  // The pending document is kept registered (no shouldUnregister) and explicitly reset whenever
+  // the input is hidden, so its dirty state stays comparable with the default value.
   const documentFormMethods = useForm<{ doc: File | null }>({
-    shouldUnregister: true,
+    defaultValues: { doc: null },
   })
+  // Independent from the outer risk analysis form: a pending (not yet uploaded) document
+  // must be reported to the PageContainer on its own.
+  usePageContainerFormDirtyState(documentFormMethods.control)
 
   // Get documents from annotation
   const docs: RiskAnalysisTemplateAnswerAnnotationDocument[] = annotation?.docs || []

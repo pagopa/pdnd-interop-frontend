@@ -57,6 +57,7 @@ import {
   PublishThankYouPage,
   ConsumerPurposePublishThankYouPage,
   ErrorPage,
+  ConsumerEServiceTemplateInstancesGroupPage,
 } from '@/pages'
 import RoutesWrapper from './components/RoutesWrapper'
 import type { LangCode } from '@/types/common.types'
@@ -242,6 +243,14 @@ export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new In
     key: 'SUBSCRIBE_CATALOG_LIST',
     path: '/catalogo-e-service',
     element: <ConsumerEServiceCatalogPage />,
+    public: false,
+    hideSideNav: false,
+    authLevels: ['admin', 'support', 'security', 'api', 'reviewer', 'viewer'],
+  })
+  .addRoute({
+    key: 'SUBSCRIBE_ESERVICE_TEMPLATE_INSTANCES_GROUP',
+    path: '/catalogo-e-service/:templateInstancesGroupId',
+    element: <ConsumerEServiceTemplateInstancesGroupPage />,
     public: false,
     hideSideNav: false,
     authLevels: ['admin', 'support', 'security', 'api', 'reviewer', 'viewer'],
