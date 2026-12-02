@@ -260,9 +260,9 @@ const createMockAgreement = createMockFactory<Agreement>({
       name: 'NORMA AAA',
     },
   ],
-  isContractPresent: true,
   isDocumentReady: false,
   certifiedDiscreteAttributes: [],
+  isContractPresent: false,
 })
 
 const createMockAgreementListingItem = createMockFactory<AgreementListEntry>({
