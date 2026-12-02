@@ -2,7 +2,7 @@ import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
-import { Stack, Typography } from '@mui/material'
+import { Box, Stack } from '@mui/material'
 import { MITable, type MITableColumn } from '@pagopa/mui-italia'
 import { EServiceTemplateQueries } from '@/api/eserviceTemplate'
 import { AuthHooks } from '@/api/auth'
@@ -15,6 +15,7 @@ import { ByDelegationChip } from '@/components/shared/ByDelegationChip'
 import { getTemplateVersionNumber } from '@/components/shared/EserviceTemplate/eserviceTemplate.utils'
 import { NoItemResults } from '@/components/shared/NoItemResults/NoItemResults'
 import { StatusChip } from '@/components/shared/StatusChip'
+import { TruncatedText } from '@/components/shared/TruncatedText'
 import { usePagination } from '@/hooks/usePagination'
 import { Link } from '@/router'
 import { formatHierarchyWithoutParentRoot, getRootTenantFromHierarchy } from '@/utils/tenant.utils'
@@ -55,24 +56,29 @@ export const ConsumerEServiceTemplateInstancesTable: React.FC<
     {
       id: 'tenant',
       header: tCommon('eserviceTemplateUsingTenant'),
+      maxWidth: '23.5rem',
       renderCell: (instance) => {
         const rootTenantName = getRootTenantFromHierarchy(instance.producerParentTenants)
         const isOwn = instance.producerId === jwt?.organizationId
         return (
           <Stack spacing={0.5}>
             <Stack direction="row" spacing={1} alignItems="center">
-              <span>
+              <TruncatedText variant="body2">
                 {formatHierarchyWithoutParentRoot(
                   { name: instance.producerName, subUnitType: instance.producerSubUnitType },
                   instance.producerParentTenants
                 )}
-              </span>
-              {!isOwn && <ByDelegationChip />}
+              </TruncatedText>
+              {!isOwn && (
+                <Box flexShrink={0}>
+                  <ByDelegationChip />
+                </Box>
+              )}
             </Stack>
             {rootTenantName && (
-              <Typography variant="caption" color="text.secondary">
+              <TruncatedText variant="caption" color="text.secondary">
                 {rootTenantName}
-              </Typography>
+              </TruncatedText>
             )}
           </Stack>
         )
