@@ -42,13 +42,16 @@ import type {
   EServicePersonalDataFlagUpdateSeed,
   EServiceDelegationFlagsUpdateSeed,
   CatalogFilterPayload,
+  CatalogQueryResults,
+  CatalogEService,
+  CatalogUseCase,
 } from '../api.generatedTypes'
 import type { AttributeKey } from '@/types/attribute.types'
 import { getAllFromPaginated, waitFor } from '@/utils/common.utils'
 import { sanitizeImportEserviceFileName } from '@/utils/eservice.utils'
 
 async function queryCatalogList(query: CatalogFilterPayload) {
-  const response = await axiosInstance.post<CatalogEServices>(
+  const response = await axiosInstance.post<CatalogQueryResults>(
     `${BACKEND_FOR_FRONTEND_URL}/catalog`,
     query
   )
@@ -72,6 +75,20 @@ async function getCompactCatalogList(params: GetCompactCatalogEServicesParams) {
   const response = await axiosInstance.get<CompactCatalogEServices>(
     `${BACKEND_FOR_FRONTEND_URL}/catalog/eservices`,
     { params }
+  )
+  return response.data
+}
+
+async function getFeaturedEServicesCatalog() {
+  const response = await axiosInstance.get<Array<CatalogEService>>(
+    `${BACKEND_FOR_FRONTEND_URL}/catalog/featured`
+  )
+  return response.data
+}
+
+async function getCatalogUseCases() {
+  const response = await axiosInstance.get<Array<CatalogUseCase>>(
+    `${BACKEND_FOR_FRONTEND_URL}/catalog/use-cases`
   )
   return response.data
 }
@@ -869,4 +886,6 @@ export const EServiceServices = {
   updateEServicePersonalDataFlagAfterPublication,
   updateEServiceDelegationFlagsAfterPublication,
   queryCatalogList,
+  getFeaturedEServicesCatalog,
+  getCatalogUseCases,
 }
