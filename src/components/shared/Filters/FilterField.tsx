@@ -95,6 +95,11 @@ export const FilterField: React.FC<FilterFieldProps> = ({ field }) => {
     .with('autocomplete-single', () => {
       return (
         <RHFNewAutocompleteSingle
+          sx={{
+            '& .MuiOutlinedInput-root': {
+              backgroundColor: `${theme.palette.background.paper} !important`,
+            },
+          }}
           name={field.name}
           label={field.label}
           options={(field as AutocompleteFilterFieldOptions).options}
