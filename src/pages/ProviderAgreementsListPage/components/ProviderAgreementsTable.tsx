@@ -7,45 +7,18 @@ import { StatusChip } from '@/components/shared/StatusChip'
 import { PREFETCH_STALE_TIME } from '@/config/constants'
 import { Link } from '@/router'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
-import { Stack, Tooltip, Typography, type TypographyProps } from '@mui/material'
+import { Stack } from '@mui/material'
 import { type MIPaginationProps, MITable, type MITableColumn } from '@pagopa/mui-italia'
 import { useQueryClient } from '@tanstack/react-query'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatHierarchyWithoutParentRoot, getRootTenantFromHierarchy } from '@/utils/tenant.utils'
+import { TruncatedText } from '@/components/shared/TruncatedText'
 
 type ProviderAgreementsProps = {
   agreements: Array<AgreementListEntry>
   isLoading?: boolean
   pagination?: MIPaginationProps
-}
-
-const TruncatedText: React.FC<
-  Pick<TypographyProps, 'variant' | 'color'> & { children: string | undefined }
-> = ({ children, variant, color }) => {
-  const [isTruncated, setIsTruncated] = React.useState(false)
-
-  // Check if the text is truncated so it can show the tooltip
-  const checkOverflow = (event: React.SyntheticEvent<HTMLElement>) => {
-    const element = event.currentTarget
-    setIsTruncated(element.scrollWidth > element.clientWidth)
-  }
-
-  return (
-    <Tooltip title={isTruncated ? children : ''} describeChild arrow placement="top">
-      <Typography
-        variant={variant}
-        color={color}
-        noWrap
-        tabIndex={children ? 0 : undefined}
-        onMouseEnter={checkOverflow}
-        onFocus={checkOverflow}
-        onTouchStart={checkOverflow}
-      >
-        {children}
-      </Typography>
-    </Tooltip>
-  )
 }
 
 export const ProviderAgreementsTable: React.FC<ProviderAgreementsProps> = ({
