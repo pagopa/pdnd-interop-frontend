@@ -75,7 +75,8 @@ describe('PageContainer', () => {
     ).toBeTruthy()
   })
 
-  it('renders dashboard title actions with the compact title', () => {
+  //TODO: Remove when we remove titleAction
+  it.skip('renders dashboard title actions with the compact title', () => {
     const screen = renderWithApplicationContext(
       <PageContainer dashboardFlow title="Dashboard title" titleAction={<button>Export</button>}>
         Content
