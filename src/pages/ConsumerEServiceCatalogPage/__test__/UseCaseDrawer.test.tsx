@@ -69,7 +69,7 @@ describe('UseCaseDrawer', () => {
     expect(screen.getByRole('button', { name: subscribedEService.name })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'readButtonAriaLabel' })).toHaveAttribute(
       'href',
-      useCase.slug
+      `https://api.gov.it/it/esempi-pratici/${useCase.slug}`
     )
   })
 

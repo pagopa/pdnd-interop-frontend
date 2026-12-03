@@ -22,15 +22,20 @@ const FeaturedTab: React.FC<FeaturedTabProps> = ({ onGoToCatalog }) => {
   const { paginationParams, paginationProps, getTotalPageCount } = usePagination({
     limit: 6,
     limitOptions: [6],
+    scrollOnPageChange: false,
   })
 
-  const { data, isError } = useQuery({
+  const { data, isError, isPending } = useQuery({
     ...EServiceQueries.getFeaturedEServicesCatalog(),
     placeholderData: keepPreviousData,
     throwOnError: false,
   })
 
-  const { data: useCases, isError: isUseCasesError } = useQuery({
+  const {
+    data: useCases,
+    isError: isUseCasesError,
+    isPending: isUseCasesPending,
+  } = useQuery({
     ...EServiceQueries.getCatalogUseCases(),
     placeholderData: keepPreviousData,
     throwOnError: false,
@@ -41,6 +46,9 @@ const FeaturedTab: React.FC<FeaturedTabProps> = ({ onGoToCatalog }) => {
 
   const useCasesEmptyState = !useCases || useCases.length === 0 || isUseCasesError
 
+  // Avoid flashing the empty state banner until both queries have settled
+  const isLoading = isPending || isUseCasesPending
+
   const emptyState = match([eservicesEmptyState, useCasesEmptyState] as const)
     .returnType<EmptyStateKey | undefined>()
     .with([P.not(undefined), true], () => 'eservicesAndUseCases')
@@ -49,13 +57,14 @@ const FeaturedTab: React.FC<FeaturedTabProps> = ({ onGoToCatalog }) => {
     .with([undefined, true], () => 'useCases')
     .with([undefined, false], () => undefined)
     .exhaustive()
+  const visibleEmptyState = isLoading ? undefined : emptyState
 
   return (
     <Stack gap={6}>
-      {emptyState && (
+      {visibleEmptyState && (
         <EmptyStateBanner
-          title={t(`emptyStateBanner.${emptyState}.title`)}
-          description={t(`emptyStateBanner.${emptyState}.description`)}
+          title={t(`emptyStateBanner.${visibleEmptyState}.title`)}
+          description={t(`emptyStateBanner.${visibleEmptyState}.description`)}
           onGoToCatalog={eservicesEmptyState ? onGoToCatalog : undefined}
         />
       )}

@@ -3,7 +3,7 @@ import { SectionContainer, SectionContainerSkeleton } from '@/components/layout/
 import { useNavigate, useParams } from '@/router'
 import { formatDateStringNumeric } from '@/utils/format.utils'
 import Launch from '@mui/icons-material/Launch'
-import { Divider, Grid, Stack } from '@mui/material'
+import { Button as LinkButton, Divider, Grid, Stack } from '@mui/material'
 import { InformationContainer } from '@pagopa/interop-fe-commons'
 import { MIButton as Button } from '@pagopa/mui-italia'
 import { useSuspenseQuery, useQuery } from '@tanstack/react-query'
@@ -230,13 +230,23 @@ const UsefulLinksSection = () => {
   return (
     <SectionContainer title={t('title')}>
       <Stack spacing={2} alignItems="start">
-        <Button startIcon={<Launch />} variant="text" href={eserviceIntegrationGuideLink}>
+        <LinkButton
+          startIcon={<Launch />}
+          variant="text"
+          href={eserviceIntegrationGuideLink}
+          target="_blank"
+        >
           {t('integration')}
-        </Button>
+        </LinkButton>
 
-        <Button startIcon={<Launch />} variant="text" href={interfaceVerificationGuideLink}>
+        <LinkButton
+          startIcon={<Launch />}
+          variant="text"
+          href={interfaceVerificationGuideLink}
+          target="_blank"
+        >
           {t('checksum')}
-        </Button>
+        </LinkButton>
       </Stack>
     </SectionContainer>
   )

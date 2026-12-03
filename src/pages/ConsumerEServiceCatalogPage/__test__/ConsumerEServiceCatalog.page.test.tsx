@@ -1,12 +1,29 @@
 import React from 'react'
 import { describe, it, expect, vi } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithApplicationContext } from '@/utils/testing.utils'
 import ConsumerEServiceCatalogPage from '../ConsumerEServiceCatalog.page'
 
 vi.mock('@/components/layout/containers', () => ({
-  PageContainer: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  PageContainer: ({
+    children,
+    description,
+  }: {
+    children: React.ReactNode
+    description?: React.ReactNode
+  }) => (
+    <div>
+      <div data-testid="description">{description}</div>
+      {children}
+    </div>
+  ),
+}))
+
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'it' } }),
+  Trans: ({ components }: { components: Record<string, React.ReactElement> }) =>
+    React.cloneElement(components[1], {}, 'description-link'),
 }))
 
 vi.mock('@/components/shared/banners/ProductUpdatesBanner', () => ({
@@ -111,4 +128,36 @@ describe('ConsumerEServiceCatalogPage', () => {
       expect(searchParams.has('eservicesIds')).toBe(false)
     })
   })
+
+  it.each(['pointer', 'keyboard'])(
+    'opens the catalog and resets parameters from the description link using %s',
+    async (name) => {
+      const user = userEvent.setup()
+      const { onUrlUpdate } = renderPage(
+        '?tab=featured&offset=6&signingStates=SIGNED&eservicesIds=123'
+      )
+      const link = within(screen.getByTestId('description')).getByRole('button', {
+        name: 'description-link',
+      })
+
+      if (name === 'pointer') {
+        await user.click(link)
+      } else {
+        link.focus()
+        await user.keyboard('{Enter}')
+      }
+
+      await waitFor(() => {
+        expect(screen.getByRole('tab', { name: 'tabs.allEServices' })).toHaveAttribute(
+          'aria-selected',
+          'true'
+        )
+        const { searchParams } = onUrlUpdate.mock.lastCall![0]
+        expect(searchParams.get('tab')).toBe('allEServices')
+        expect(searchParams.has('offset')).toBe(false)
+        expect(searchParams.has('signingStates')).toBe(false)
+        expect(searchParams.has('eservicesIds')).toBe(false)
+      })
+    }
+  )
 })
