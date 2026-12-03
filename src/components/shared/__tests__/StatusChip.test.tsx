@@ -59,7 +59,7 @@ describe('StatusChip', () => {
   // the label namespace and the resolved `MuiChip-color*` class are asserted.
   it.each<[Exclude<RiskAnalysisSigningState, 'DRAFT'>, string]>([
     ['ASSIGNED', 'MuiChip-colorWarning'],
-    ['SUBMITTED', 'MuiChip-colorInfo'],
+    ['SUBMITTED', 'MuiChip-colorWarning'],
     ['SIGNED', 'MuiChip-colorSuccess'],
     ['REJECTED', 'MuiChip-colorError'],
   ])('renders the risk analysis label and color for state %s', (state, colorClass) => {
@@ -69,13 +69,15 @@ describe('StatusChip', () => {
     expect(chip).toBeInTheDocument()
     expect(chip).toHaveClass(colorClass)
   })
-  it.each<Exclude<RiskAnalysisSigningState, 'DRAFT' | 'SIGNED' | 'REJECTED'>>([
-    'ASSIGNED',
-    'SUBMITTED',
-  ])('renders the risk analysis list label for state %s', (state) => {
+  it.each<[Exclude<RiskAnalysisSigningState, 'DRAFT' | 'SIGNED' | 'REJECTED'>, string]>([
+    ['ASSIGNED', 'MuiChip-colorWarning'],
+    ['SUBMITTED', 'MuiChip-colorInfo'],
+  ])('renders the risk analysis list label and color for state %s', (state, colorClass) => {
     renderWithApplicationContext(<StatusChip for="riskAnalysisList" state={state} />, {})
 
-    expect(screen.getByText(`status.riskAnalysisList.${state}`)).toBeInTheDocument()
+    const chip = screen.getByText(`status.riskAnalysisList.${state}`).closest('.MuiChip-root')
+    expect(chip).toBeInTheDocument()
+    expect(chip).toHaveClass(colorClass)
   })
 
   // The "simple" variants all share the same data-driven path: the label key is

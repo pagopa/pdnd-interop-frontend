@@ -63,22 +63,10 @@ export const FiltersSection: React.FC<FiltersSectionProps> = ({
             direction={{ xs: 'column', md: 'row' }}
             justifyContent={'space-between'}
             alignItems={{ xs: 'flex-start', md: 'center' }}
-            gap={{ xs: 2, sm: 0 }}
+            gap={2}
             my={2}
           >
             <Stack direction={'row'} gap={3} alignItems={'center'}>
-              {additionals && additionals.length > 0 && (
-                <AdditionalFilters
-                  fields={additionals}
-                  filters={filters}
-                  onChangeActiveFilters={onChangeActiveFilters}
-                />
-              )}
-              {hasActiveFilters && (
-                <Button variant="text" onClick={onResetActiveFilters}>
-                  {t('remove')}
-                </Button>
-              )}
               {showResults && (
                 <Typography variant="body2">
                   <Trans components={{ 1: <strong /> }}>
@@ -86,8 +74,26 @@ export const FiltersSection: React.FC<FiltersSectionProps> = ({
                   </Trans>
                 </Typography>
               )}
+              {hasActiveFilters && (
+                <Button variant="text" onClick={onResetActiveFilters}>
+                  {t('remove')}
+                </Button>
+              )}
             </Stack>
-            {hasSortingOptions && sorting && <SortBy {...sorting} />}
+            <Stack
+              direction={{ xs: 'column', md: 'row' }}
+              alignItems={{ xs: 'flex-start', md: 'center' }}
+              gap={{ xs: 2, md: 3 }}
+            >
+              {additionals && additionals.length > 0 && (
+                <AdditionalFilters
+                  fields={additionals}
+                  filters={filters}
+                  onChangeActiveFilters={onChangeActiveFilters}
+                />
+              )}
+              {hasSortingOptions && sorting && <SortBy {...sorting} />}
+            </Stack>
           </Stack>
         )}
       </Stack>

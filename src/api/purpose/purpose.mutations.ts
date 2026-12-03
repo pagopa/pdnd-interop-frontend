@@ -1,11 +1,64 @@
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { PurposeServices } from './purpose.services'
-import {
-  RiskAnalysisAlreadyApprovedError,
-  RiskAnalysisAlreadyRejectedError,
-} from '@/utils/errors.utils'
+import { PurposeQueries } from './purpose.queries'
 import { match, P } from 'ts-pattern'
+import { isAxiosError } from 'axios'
+import type { Problem } from '../api.generatedTypes'
+
+function usePatchUpdatePurpose({ isReceive }: { isReceive: boolean }) {
+  const { t } = useTranslation('mutations-feedback', { keyPrefix: 'purpose.patchUpdatePurpose' })
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: isReceive
+      ? PurposeServices.patchUpdateReversePurpose
+      : PurposeServices.patchUpdatePurpose,
+    meta: {
+      successToastLabel: (_data: unknown, variables: unknown) =>
+        match(variables)
+          .with({ title: P.string, description: P.string }, () =>
+            t('outcome.successNameAndDescription')
+          )
+          .with({ title: P.string }, () => t('outcome.successName'))
+          .with({ description: P.string }, () => t('outcome.successDescription'))
+          .otherwise(() => t('outcome.error')),
+      errorToastLabel: t('outcome.error'),
+      loadingLabel: t('loading'),
+    },
+    onSuccess: (_data, { purposeId }) => {
+      queryClient.invalidateQueries(PurposeQueries.getSingle(purposeId))
+    },
+  })
+}
+
+function useRiskAnalysisErrorToastMeta(defaultLabel: string, includeVersionChanged = false) {
+  const { t } = useTranslation('mutations-feedback', {
+    keyPrefix: 'purpose.signRiskAnalysis.outcome',
+  })
+
+  const getConflictLabel = (error: unknown) => {
+    if (!isAxiosError<Problem>(error) || error.response?.status !== 409) return undefined
+
+    for (const { code } of error.response.data?.errors ?? []) {
+      const label = match(code)
+        .with('004-0066', '008-0052', () => t('alreadyApproved'))
+        .with('004-0067', '008-0053', () => t('alreadyRejected'))
+        .with('004-0064', '008-0054', () =>
+          includeVersionChanged ? t('versionChanged') : undefined
+        )
+        .otherwise(() => undefined)
+
+      if (label !== undefined) return label
+    }
+  }
+
+  return {
+    errorToastLabel: (error: unknown) => getConflictLabel(error) ?? defaultLabel,
+    skipErrorToastDetails: (error: unknown) => getConflictLabel(error) !== undefined,
+  }
+}
+
 function useCreateDraft() {
   const { t } = useTranslation('mutations-feedback', { keyPrefix: 'purpose.createDraft' })
   return useMutation({
@@ -251,7 +304,6 @@ function useAssignRiskAnalysisReviewer({
           error: t('assignRiskAnalysisReviewer.outcome.error'),
           loading: t('assignRiskAnalysisReviewer.loading'),
         }
-
   return useMutation({
     mutationFn: PurposeServices.assignRiskAnalysisReviewer,
     meta: {
@@ -278,16 +330,11 @@ function useSubmitRiskAnalysis() {
 
 function useSignRiskAnalysis() {
   const { t } = useTranslation('mutations-feedback', { keyPrefix: 'purpose.signRiskAnalysis' })
+  const errorToastMeta = useRiskAnalysisErrorToastMeta(t('outcome.error'), true)
   return useMutation({
     mutationFn: PurposeServices.signRiskAnalysis,
     meta: {
-      errorToastLabel: (error: unknown) =>
-        t(
-          match(error)
-            .with(P.instanceOf(RiskAnalysisAlreadyApprovedError), () => 'outcome.alreadyApproved')
-            .with(P.instanceOf(RiskAnalysisAlreadyRejectedError), () => 'outcome.alreadyRejected')
-            .otherwise(() => 'outcome.error')
-        ),
+      ...errorToastMeta,
       loadingLabel: t('loading'),
     },
   })
@@ -295,22 +342,11 @@ function useSignRiskAnalysis() {
 
 function useRejectRiskAnalysis() {
   const { t } = useTranslation('mutations-feedback', { keyPrefix: 'purpose' })
+  const errorToastMeta = useRiskAnalysisErrorToastMeta(t('rejectRiskAnalysis.outcome.error'))
   return useMutation({
     mutationFn: PurposeServices.rejectRiskAnalysis,
     meta: {
-      errorToastLabel: (error: unknown) =>
-        t(
-          match(error)
-            .with(
-              P.instanceOf(RiskAnalysisAlreadyApprovedError),
-              () => 'signRiskAnalysis.outcome.alreadyApproved'
-            )
-            .with(
-              P.instanceOf(RiskAnalysisAlreadyRejectedError),
-              () => 'signRiskAnalysis.outcome.alreadyRejected'
-            )
-            .otherwise(() => 'rejectRiskAnalysis.outcome.error')
-        ),
+      ...errorToastMeta,
       loadingLabel: t('rejectRiskAnalysis.loading'),
     },
   })
@@ -318,28 +354,18 @@ function useRejectRiskAnalysis() {
 
 function useUpdateRiskAnalysis() {
   const { t } = useTranslation('mutations-feedback', { keyPrefix: 'purpose' })
+  const errorToastMeta = useRiskAnalysisErrorToastMeta(t('updateRiskAnalysis.outcome.error'))
   return useMutation({
     mutationFn: PurposeServices.updateRiskAnalysis,
     meta: {
-      errorToastLabel: (error: unknown) =>
-        t(
-          match(error)
-            .with(
-              P.instanceOf(RiskAnalysisAlreadyApprovedError),
-              () => 'signRiskAnalysis.outcome.alreadyApproved'
-            )
-            .with(
-              P.instanceOf(RiskAnalysisAlreadyRejectedError),
-              () => 'signRiskAnalysis.outcome.alreadyRejected'
-            )
-            .otherwise(() => 'updateRiskAnalysis.outcome.error')
-        ),
+      ...errorToastMeta,
       loadingLabel: t('updateRiskAnalysis.loading'),
     },
   })
 }
 
 export const PurposeMutations = {
+  usePatchUpdatePurpose,
   useCreateDraft,
   useUpdateDraft,
   useUpdateDraftFromPurposeTemplate,
