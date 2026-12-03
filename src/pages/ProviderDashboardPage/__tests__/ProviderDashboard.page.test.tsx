@@ -403,7 +403,7 @@ describe('ProviderDashboardPage', () => {
               metrics: [
                 'organizations with an active fruition request and at least one active purpose',
                 'organizations with an active fruition request but no active purpose or a suspended purpose',
-                'organizations with at least one active purpose but a suspended fruition request',
+                'organizations with at least one active purpose\nbut a suspended fruition request',
               ],
               units: [
                 'total e-services',

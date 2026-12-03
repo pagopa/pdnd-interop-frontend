@@ -323,13 +323,16 @@ describe('ProviderEServiceMonitoringTab', () => {
       await renderTab({ language })
       await waitForData(labels)
 
-      for (const name of [
-        labels.consumption.export,
-        labels.consumers.viewAll,
-        labels.consumption.newPurposesCard.action,
-        labels.consumption.quotaChangesCard.action,
+      for (const button of [
+        screen.getByRole('button', { name: labels.consumption.export }),
+        screen.getByRole('button', { name: labels.consumers.viewAll }),
+        within(
+          screen.getByRole('region', { name: labels.consumption.newPurposesCard.heading })
+        ).getByRole('button', { name: labels.consumption.newPurposesCard.action }),
+        within(
+          screen.getByRole('region', { name: labels.consumption.quotaChangesCard.heading })
+        ).getByRole('button', { name: labels.consumption.quotaChangesCard.action }),
       ]) {
-        const button = screen.getByRole('button', { name })
         expect(button).toBeDisabled()
         expect(button).not.toHaveAttribute('aria-describedby')
         expect(button).not.toHaveAccessibleDescription()
@@ -351,7 +354,11 @@ describe('ProviderEServiceMonitoringTab', () => {
       await waitForData(eservice.read.monitoring)
 
       await user.click(
-        screen.getByRole('button', {
+        within(
+          screen.getByRole('region', {
+            name: eservice.read.monitoring.versions.pendingAgreementsCard.heading,
+          })
+        ).getByRole('button', {
           name: eservice.read.monitoring.versions.pendingAgreementsCard.action,
         })
       )
@@ -371,7 +378,9 @@ describe('ProviderEServiceMonitoringTab', () => {
     await waitForData()
 
     expect(
-      screen.queryByRole('button', { name: copy.versions.pendingAgreementsCard.action })
+      within(
+        screen.getByRole('region', { name: copy.versions.pendingAgreementsCard.heading })
+      ).queryByRole('button', { name: copy.versions.pendingAgreementsCard.action })
     ).not.toBeInTheDocument()
   })
 
@@ -381,7 +390,9 @@ describe('ProviderEServiceMonitoringTab', () => {
     await waitForData()
 
     expect(
-      screen.queryByRole('button', { name: copy.versions.pendingAgreementsCard.action })
+      within(
+        screen.getByRole('region', { name: copy.versions.pendingAgreementsCard.heading })
+      ).queryByRole('button', { name: copy.versions.pendingAgreementsCard.action })
     ).not.toBeInTheDocument()
   })
 
@@ -698,8 +709,11 @@ describe('ProviderEServiceMonitoringTab', () => {
     }))
     await renderTab()
     await waitForData()
-    expect(screen.getByText(emptyCard.empty)).toBeVisible()
-    expect(screen.queryByRole('button', { name: emptyCard.action })).not.toBeInTheDocument()
+    const emptyRegion = screen.getByRole('region', { name: emptyCard.heading })
+    expect(within(emptyRegion).getByText(emptyCard.empty)).toBeVisible()
+    expect(
+      within(emptyRegion).queryByRole('button', { name: emptyCard.action })
+    ).not.toBeInTheDocument()
     const nonemptyCards = [
       copy.consumption.newPurposesCard,
       copy.consumption.quotaChangesCard,
@@ -767,7 +781,9 @@ describe('ProviderEServiceMonitoringTab', () => {
       }
       expect(screen.queryByText(copy.versions.pendingAgreementsCard.empty)).not.toBeInTheDocument()
       expect(
-        screen.getByRole('button', { name: copy.versions.pendingAgreementsCard.action })
+        within(
+          screen.getByRole('region', { name: copy.versions.pendingAgreementsCard.heading })
+        ).getByRole('button', { name: copy.versions.pendingAgreementsCard.action })
       ).toBeVisible()
     }
   )
