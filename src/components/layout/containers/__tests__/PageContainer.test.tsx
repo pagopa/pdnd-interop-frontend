@@ -75,6 +75,18 @@ describe('PageContainer', () => {
     ).toBeTruthy()
   })
 
+  it('renders dashboard title actions with the compact title', () => {
+    const screen = renderWithApplicationContext(
+      <PageContainer dashboardFlow title="Dashboard title" titleAction={<button>Export</button>}>
+        Content
+      </PageContainer>,
+      { withRouterContext: true }
+    )
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Dashboard title' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Export' })).toBeVisible()
+  })
+
   it('hides the header and its actions while loading', () => {
     const screen = renderWithApplicationContext(
       <PageContainer

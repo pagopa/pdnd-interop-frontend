@@ -1,7 +1,7 @@
 import CloseIcon from '@mui/icons-material/Close'
 import { Stack } from '@mui/material'
 import { useTranslation } from 'react-i18next'
-import { Link, type NavigationTarget } from '@/router'
+import { Link, type NavigationTarget, type RouteKey } from '@/router'
 import { useDialog } from '@/stores'
 import { Breadcrumbs } from '../Breadcrumbs'
 
@@ -10,12 +10,14 @@ export type PageExitAction = NavigationTarget
 export type PageNavigationProps =
   | {
       mode?: 'breadcrumbs'
+      breadcrumbRouteLabelOverrides?: Partial<Record<RouteKey, string | false>>
       exitAction?: never
       hasUnsavedChanges?: never
       stepKey?: never
     }
   | {
       mode: 'wizard'
+      breadcrumbRouteLabelOverrides?: never
       exitAction: PageExitAction
       hasUnsavedChanges?: boolean
       stepKey?: string | number
@@ -69,7 +71,7 @@ export const PageNavigation: React.FC<PageNavigationProps> = (props) => {
 
   return (
     <Stack direction="column" alignItems="flex-start" spacing={1} sx={{ mb: 1 }}>
-      <Breadcrumbs />
+      <Breadcrumbs routeLabelOverrides={props.breadcrumbRouteLabelOverrides} />
     </Stack>
   )
 }

@@ -20,6 +20,7 @@ type PageContainerActionsProps = {
 
 type PageContainerNavigationProps = {
   navigation?: PageNavigationProps
+  breadcrumbRouteLabelOverrides?: Partial<Record<RouteKey, string | false>>
 }
 
 type PageContainerIntroProps = {
@@ -162,7 +163,6 @@ const PageContainerHeader: React.FC<PageContainerIntroProps & PageContainerActio
   description,
   statusChip,
   topSideActions,
-  // titleAction,
 }) => {
   const hasTitleGroup = Boolean(title || statusChip)
   const hasActions = Boolean(topSideActions && topSideActions.length > 0)
@@ -221,9 +221,18 @@ const PageContainerSubtitle: React.FC<PageContainerSubtitle> = ({ description })
     description
   )
 }
-const PageContainerNavigation: React.FC<PageContainerNavigationProps> = ({ navigation }) => (
-  <PageNavigation {...(navigation ?? {})} />
-)
+const PageContainerNavigation: React.FC<PageContainerNavigationProps> = ({
+  navigation,
+  breadcrumbRouteLabelOverrides,
+}) =>
+  navigation?.mode === 'wizard' ? (
+    <PageNavigation {...navigation} />
+  ) : (
+    <PageNavigation
+      {...(navigation ?? {})}
+      breadcrumbRouteLabelOverrides={breadcrumbRouteLabelOverrides}
+    />
+  )
 
 const PageContainerActions: React.FC<Pick<PageContainerActionsProps, 'topSideActions'>> = ({
   topSideActions,
