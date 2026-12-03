@@ -9,6 +9,9 @@ import { EServiceQueries } from '@/api/eservice'
 import { Button, Stack, Typography, useTheme } from '@mui/material'
 import { TempNextDrawer } from '@/components/shared/TempNextDrawer'
 import { useTranslation } from 'react-i18next'
+import useCurrentLanguage from '@/hooks/useCurrentLanguage'
+
+import { MIButton } from '@pagopa/mui-italia'
 
 type UseCaseDrawerProps = {
   isOpen: boolean
@@ -17,8 +20,10 @@ type UseCaseDrawerProps = {
 }
 
 const UseCaseDrawer: React.FC<UseCaseDrawerProps> = ({ isOpen, onClose, useCase }) => {
-  const { t, i18n } = useTranslation('eservice', { keyPrefix: 'featuredList.useCases.drawer' })
+  const { t } = useTranslation('eservice', { keyPrefix: 'featuredList.useCases.drawer' })
   const { name, description, slug, unsubscribedEservices, subscribedEservices } = useCase
+
+  const currentLang = useCurrentLanguage()
 
   const theme = useTheme()
 
@@ -41,11 +46,16 @@ const UseCaseDrawer: React.FC<UseCaseDrawerProps> = ({ isOpen, onClose, useCase 
       sxPaper={{ bgcolor: theme.colors.neutral.grey[50] }}
     >
       <Stack spacing={3} mb={3}>
+        {/**
+         * The current mui-italia (2.9.0-RC.2) does not support the
+         * link's rel and target attributes.
+         * We are temporary still using the MUI's button here.
+         */}
         <Button
           variant="contained"
           endIcon={<LaunchOutlinedIcon />}
           key="action1"
-          href={getUseCaseLink(i18n.language === 'en' ? 'en' : 'it', slug)}
+          href={getUseCaseLink(currentLang, slug)}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={t('readButtonAriaLabel')}
