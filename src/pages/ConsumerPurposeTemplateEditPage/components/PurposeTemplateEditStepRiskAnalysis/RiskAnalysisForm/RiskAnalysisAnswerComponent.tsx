@@ -178,6 +178,8 @@ export const RiskAnalysisAnswerComponent: React.FC<{
     setValue(`annotations.${questionKey}`, undefined, { shouldDirty: true })
     setValue(`answerIds.${questionKey}`, undefined, { shouldDirty: true })
     setValue(`__annotationUpload.${questionKey}`, null, { shouldDirty: true })
+    documentFormMethods.reset()
+    setSelectedFile(null)
     setShowDocInput(false)
   }
 
@@ -196,7 +198,12 @@ export const RiskAnalysisAnswerComponent: React.FC<{
 
         deleteAnswerAnnotation(
           { purposeTemplateId, answerId: existingAnswerId },
-          { onSuccess: clearAnnotation }
+          {
+            onSuccess: () => {
+              clearAnnotation()
+              showToast(t('notifications.annotationDeletedSuccess'), 'success')
+            },
+          }
         )
       },
     })
@@ -238,6 +245,7 @@ export const RiskAnalysisAnswerComponent: React.FC<{
           documentFormMethods.reset()
           setShowDocInput(false)
           setSelectedFile(null)
+          showToast(t('notifications.documentUploadedSuccess'), 'success')
         },
       }
     )
@@ -273,7 +281,12 @@ export const RiskAnalysisAnswerComponent: React.FC<{
 
     deleteDocumentFromAnnotation(
       { purposeTemplateId, answerId: existingAnswerId, documentId: doc.id },
-      { onSuccess: removeDocFromForm }
+      {
+        onSuccess: () => {
+          removeDocFromForm()
+          showToast(t('notifications.documentDeletedSuccess'), 'success')
+        },
+      }
     )
   }
 
