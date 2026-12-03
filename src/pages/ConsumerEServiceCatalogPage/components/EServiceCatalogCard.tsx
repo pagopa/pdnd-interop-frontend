@@ -18,6 +18,7 @@ import { EServiceCatalogCardActionButton } from './EServiceCatalogCardActionButt
 import { useOptimisticSearchParams } from 'nuqs/adapters/react-router/v6'
 import { PARENT_QUERY_PARAMS_STATE_KEY } from '@/router'
 import { formatHierarchyWithoutParentRoot, getRootTenantFromHierarchy } from '@/utils/tenant.utils'
+import { TruncatedText } from '@/components/shared/TruncatedText'
 
 export const EServiceCatalogCard: React.FC<{
   eservice: CatalogEServiceQueryResult | CatalogEService
@@ -48,21 +49,13 @@ export const EServiceCatalogCard: React.FC<{
           <Box sx={catalogCardStyles.headerBox}>
             <PartyAvatar customSrc={avatarUrl} customAlt={eservice.producer.name} />
             <Stack>
-              <Typography
-                variant="caption"
-                color="text.secondary"
-                sx={catalogCardStyles.producerText}
-              >
+              <TruncatedText variant="caption" color="text.secondary">
                 {tenant}
-              </Typography>
+              </TruncatedText>
               {rootTenant && (
-                <Typography
-                  variant="caption"
-                  color="text.secondary"
-                  sx={catalogCardStyles.producerText}
-                >
+                <TruncatedText variant="caption" color="text.secondary">
                   {rootTenant}
-                </Typography>
+                </TruncatedText>
               )}
             </Stack>
           </Box>
