@@ -78,20 +78,44 @@ const PageContainerIntro: React.FC<PageContainerIntroProps> = ({
   dashboardFlow,
   titleAction,
 }) => {
-  return (
-    <Box sx={{ pt: dashboardFlow ? 6 : 0 }}>
-      <Box sx={{ flex: 1 }}>
-        <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2}>
-          {title && dashboardFlow ? (
+  if (dashboardFlow) {
+    return (
+      <Box
+        sx={{
+          pt: 6,
+          display: 'flex',
+          flexDirection: { xs: 'column', sm: 'row' },
+          alignItems: { xs: 'stretch', sm: 'center' },
+          gap: 2,
+        }}
+      >
+        <Box sx={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
+          {title && (
             <Typography component="h1" variant="h6" sx={titleSx}>
               {title}
             </Typography>
-          ) : (
-            title && (
-              <Typography component="h1" variant="h4" sx={titleSx}>
-                {title}
-              </Typography>
-            )
+          )}
+          {description && <PageContainerSubtitle description={description} />}
+        </Box>
+        {titleAction && (
+          <Box
+            sx={{ alignSelf: { xs: 'flex-end', sm: 'center' }, flexShrink: 0, maxWidth: '100%' }}
+          >
+            {titleAction}
+          </Box>
+        )}
+      </Box>
+    )
+  }
+
+  return (
+    <Box>
+      <Box sx={{ flex: 1 }}>
+        <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2}>
+          {title && (
+            <Typography component="h1" variant="h4" sx={titleSx}>
+              {title}
+            </Typography>
           )}
           {titleAction}
         </Stack>

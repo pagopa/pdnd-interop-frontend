@@ -91,28 +91,6 @@ export function ConsumerEServiceSummary({
           </Stack>
         </>
       )}
-      {origin === 'dashboard' && data.otherVersions.length > 0 && (
-        <>
-          <Typography component="dt" variant="body2">
-            {t('otherVersionsLabel')}
-          </Typography>
-          <Stack component="dd" direction="row" spacing={1} alignItems="center" flexWrap="wrap">
-            {data.otherVersions.map(({ descriptorId, version }) => (
-              <Link
-                key={descriptorId}
-                component={RouterLink}
-                to={getVersionPath(descriptorId)}
-                variant="caption"
-                fontWeight={600}
-                aria-label={t('otherVersionAriaLabel', { version })}
-              >
-                {t('versionShort', { version })}
-              </Link>
-            ))}
-          </Stack>
-        </>
-      )}
-
       <Typography component="dt" variant="body2">
         {t('threshold')}
       </Typography>

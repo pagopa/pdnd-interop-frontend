@@ -1,10 +1,12 @@
 import { Stack, Typography } from '@mui/material'
+import type { TypographyProps } from '@mui/material/Typography'
 
 type MonitoringSectionHeaderProps = {
   id: string
   title: string
   description: string
   action?: React.ReactNode
+  descriptionTypographyProps?: TypographyProps
 }
 
 /** Section heading matching the dashboard page header hierarchy, with an optional side action. */
@@ -13,6 +15,7 @@ export function MonitoringSectionHeader({
   title,
   description,
   action,
+  descriptionTypographyProps,
 }: Readonly<MonitoringSectionHeaderProps>) {
   return (
     <Stack
@@ -25,7 +28,7 @@ export function MonitoringSectionHeader({
         <Typography id={id} component="h2" variant="h5">
           {title}
         </Typography>
-        <Typography variant="body1" color="text.secondary">
+        <Typography variant="body1" color="text.secondary" {...descriptionTypographyProps}>
           {description}
         </Typography>
       </Stack>

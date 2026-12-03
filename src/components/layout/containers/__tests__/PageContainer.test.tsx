@@ -27,7 +27,11 @@ describe('PageContainer header', () => {
       expect(screen.getByText('Description')).toBeVisible()
       const action = screen.getByRole('button', { name: 'Export' })
       expect(action).toBeDisabled()
-      expect(action.parentElement).toBe(heading.parentElement)
+      if (dashboardFlow) {
+        expect(action.parentElement?.parentElement).toBe(heading.parentElement?.parentElement)
+      } else {
+        expect(action.parentElement).toBe(heading.parentElement)
+      }
       expect(screen.getByText('Body')).toBeVisible()
     }
   )

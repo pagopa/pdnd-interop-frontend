@@ -1,6 +1,6 @@
 import React from 'react'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
-import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
+import UploadFileOutlinedIcon from '@mui/icons-material/UploadFileOutlined'
 import PriorityHighRounded from '@mui/icons-material/PriorityHighRounded'
 import { AlertTitle, Box, Button, IconButton, Skeleton, Tooltip, Typography } from '@mui/material'
 import { MIAlert, MIButton, MITable, type MITableColumn } from '@pagopa/mui-italia'
@@ -239,7 +239,7 @@ export default function ProviderDashboardConsumerEServiceDetail({
         variant="outlined"
         size="small"
         color="primary"
-        startIcon={<FileDownloadOutlinedIcon />}
+        startIcon={<UploadFileOutlinedIcon />}
         disabled
       >
         {t('export')}

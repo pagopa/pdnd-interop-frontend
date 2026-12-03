@@ -138,11 +138,26 @@ const GoToConsumer = ({ origin }: { origin: ConsumerEServiceDetailOrigin }) => {
   return <button onClick={() => navigate(to(OTHER_CONSUMER_ID))}>switch consumer</button>
 }
 
+const GoToDashboardVersion = () => {
+  const navigate = useNavigate()
+  return (
+    <button onClick={() => navigate(dashboardPath().replace(DESCRIPTOR_ID, 'descriptor-1'))}>
+      switch version
+    </button>
+  )
+}
+
 const renderPage = async ({
   origin = 'dashboard',
   language = 'it',
   search = '',
-}: { origin?: ConsumerEServiceDetailOrigin; language?: 'it' | 'en'; search?: string } = {}) => {
+  showVersionNavigation = false,
+}: {
+  origin?: ConsumerEServiceDetailOrigin
+  language?: 'it' | 'en'
+  search?: string
+  showVersionNavigation?: boolean
+} = {}) => {
   const i18n = createInstance()
   await i18n.init({
     lng: language,
@@ -172,6 +187,7 @@ const renderPage = async ({
                   element={
                     <>
                       <GoToConsumer origin={origin} />
+                      {showVersionNavigation && <GoToDashboardVersion />}
                       <ProviderDashboardConsumerEServiceDetail origin={origin} />
                     </>
                   }
@@ -235,21 +251,18 @@ describe('ProviderDashboardConsumerEServiceDetail', () => {
     expect(screen.getByText(labels.description)).toBeInTheDocument()
     const summary = screen.getByText(labels.summary.consumer).closest('dl')!
     const entries = Array.from(summary.children)
-    expect(entries.slice(0, 4).map((entry) => entry.textContent)).toEqual([
+    expect(entries.slice(0, 3).map((entry) => entry.textContent)).toEqual([
       labels.summary.consumer,
       'Regione Lombardia',
-      labels.summary.otherVersionsLabel,
-      'V1',
+      labels.summary.threshold,
     ])
     expect(within(summary).queryByText(labels.summary.version)).not.toBeInTheDocument()
+    expect(within(summary).queryByText(labels.summary.otherVersionsLabel)).not.toBeInTheDocument()
     expect(
-      screen.getByRole('link', {
+      within(summary).queryByRole('link', {
         name: labels.summary.otherVersionAriaLabel.replace('{{version}}', '1'),
       })
-    ).toHaveAttribute(
-      'href',
-      `/${language}/erogazione/panoramica/fruitori/${CONSUMER_ID}/e-service/${ESERVICE_ID}/descriptor-1`
-    )
+    ).not.toBeInTheDocument()
     const customChip = screen.getByText(labels.summary.customizedThreshold)
     await user.hover(customChip)
     expect(
@@ -525,10 +538,14 @@ describe('ProviderDashboardConsumerEServiceDetail', () => {
         }
       })
       const user = userEvent.setup()
-      await renderPage({ origin })
+      await renderPage({ origin, showVersionNavigation: origin === 'dashboard' })
       const message = 'Hai una richiesta di cambio stima in attesa'
       expect(await screen.findByRole('img', { name: message })).toBeInTheDocument()
-      await user.click(screen.getByRole('link', { name: 'Vedi la versione 1' }))
+      await user.click(
+        origin === 'dashboard'
+          ? screen.getByRole('button', { name: 'switch version' })
+          : screen.getByRole('link', { name: 'Vedi la versione 1' })
+      )
       await waitFor(() =>
         expect(getPurposes).toHaveBeenLastCalledWith(
           expect.objectContaining({ descriptorId: 'descriptor-1' })

@@ -4,7 +4,7 @@
  * react-router adapter (as in RoutesWrapper) and
  * both real entry points. Only the producer HTTP services are replaced by the DEV mock fixtures.
  */
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createInstance, type Resource } from 'i18next'
 import { I18nextProvider } from 'react-i18next'
@@ -81,6 +81,13 @@ const monitoringPath = (consumerId: string, descriptorId = DESCRIPTOR_ID) =>
   `/it/erogazione/e-service/${ESERVICE.id}/${descriptorId}/monitoraggio/fruitori/${consumerId}`
 
 const mainCalls = () => getPurposes.mock.calls.map(([params]) => params)
+
+const navigateDirectly = (path: string) => {
+  act(() => {
+    window.history.pushState(null, '', path)
+    window.dispatchEvent(new PopStateEvent('popstate'))
+  })
+}
 
 const localeModules = import.meta.glob<{ default: Record<string, unknown> }>(
   '/src/static/locales/{it,en}/*.json',
@@ -377,7 +384,7 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
       { language: 'it', pages: itPages, shared: itShared, origin: 'monitoring' },
       { language: 'en', pages: enPages, shared: enShared, origin: 'monitoring' },
     ] as const)(
-      'navigates versions with real $origin breadcrumbs and reload in $language',
+      'handles version navigation with real $origin breadcrumbs and reload in $language',
       async ({ language, pages, shared, origin }) => {
         const labels = pages.providerDashboardConsumerEServiceDetail
         const route = origin === 'dashboard' ? dashboardPath : monitoringPath
@@ -406,9 +413,11 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
           expect(entries.slice(0, 3).map((entry) => entry.textContent)).toEqual([
             labels.summary.consumer,
             LAZIO.name,
-            labels.summary.otherVersionsLabel,
+            labels.summary.threshold,
           ])
-          expect(entries[3].querySelectorAll('a')).toHaveLength(2)
+          expect(
+            within(summary).queryByText(labels.summary.otherVersionsLabel)
+          ).not.toBeInTheDocument()
         } else {
           expect(entries[1]).toHaveTextContent(
             labels.summary.eserviceValue
@@ -417,11 +426,16 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
           )
         }
         const versionPath = route(LAZIO.id, OLDEST_DESCRIPTOR_ID).replace('/it/', `/${language}/`)
-        const link = within(summary).getByRole('link', {
+        const link = within(summary).queryByRole('link', {
           name: labels.summary.otherVersionAriaLabel.replace('{{version}}', '0'),
         })
-        expect(link).toHaveAttribute('href', versionPath)
-        await user.click(link)
+        if (origin === 'dashboard') {
+          expect(link).not.toBeInTheDocument()
+          navigateDirectly(versionPath)
+        } else {
+          expect(link).toHaveAttribute('href', versionPath)
+          await user.click(link!)
+        }
         expect(location()).toBe(versionPath)
         expect(await screen.findByText(labels.noRelationship)).toBeInTheDocument()
         expect(mainCalls().at(-1)).toEqual(
@@ -1007,11 +1021,15 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
         .textContent!
       expect(screen.getByText(copy.waitingApproval.title)).toBeInTheDocument()
 
-      await user.click(
-        screen.getByRole('link', {
-          name: copy.summary.otherVersionAriaLabel.replace('{{version}}', '0'),
-        })
-      )
+      if (origin === 'dashboard') {
+        navigateDirectly(path(LAZIO.id, OLDEST_DESCRIPTOR_ID))
+      } else {
+        await user.click(
+          screen.getByRole('link', {
+            name: copy.summary.otherVersionAriaLabel.replace('{{version}}', '0'),
+          })
+        )
+      }
       expect(location()).toBe(path(LAZIO.id, OLDEST_DESCRIPTOR_ID))
       await waitFor(() => expect(screen.queryByText(firstTitle)).not.toBeInTheDocument())
       // No stale heading is rendered while the new version loads (title omitted while pending).

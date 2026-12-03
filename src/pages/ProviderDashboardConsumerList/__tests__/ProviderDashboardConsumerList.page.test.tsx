@@ -33,15 +33,18 @@ vi.mock('@/components/layout/containers', async (importOriginal) => {
     PageContainer: ({
       title,
       description,
+      titleAction,
       children,
     }: {
       title: string
       description: string
+      titleAction?: ReactNode
       children: ReactNode
     }) => (
       <main>
         <h1>{title}</h1>
         <p>{description}</p>
+        {titleAction}
         {children}
       </main>
     ),
@@ -156,7 +159,7 @@ describe('ProviderDashboardConsumerList', () => {
       expect(exportButton).toBeEnabled()
       expect(exportButton).toHaveClass('MuiButton-outlinedPrimary', 'MuiButton-sizeSmall')
       expect(exportButton).toHaveStyle({ borderRadius: theme.shape.radius[8] })
-      expect(within(exportButton).getByTestId('FileDownloadOutlinedIcon')).toHaveAttribute(
+      expect(within(exportButton).getByTestId('UploadFileOutlinedIcon')).toHaveAttribute(
         'aria-hidden',
         'true'
       )

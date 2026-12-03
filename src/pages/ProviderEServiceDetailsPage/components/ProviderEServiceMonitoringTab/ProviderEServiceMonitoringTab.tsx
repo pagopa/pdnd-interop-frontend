@@ -243,6 +243,7 @@ export function ProviderEServiceMonitoringTab({
           id={consumptionTitleId}
           title={t('consumption.title')}
           description={t('consumption.description')}
+          descriptionTypographyProps={{ sx: { fontSize: '1rem' } }}
           action={
             // TODO: Implement export of monitoring data.
             <MIButton
@@ -264,7 +265,11 @@ export function ProviderEServiceMonitoringTab({
           title={t('consumers.title')}
           description={t('consumers.description')}
           aria-labelledby={consumersTitleId}
-          titleTypographyProps={{ id: consumersTitleId }}
+          titleTypographyProps={{
+            id: consumersTitleId,
+            // Explicitly override h6 at both breakpoints; its theme size changes at `sm`.
+            sx: { fontSize: { xs: '1.125rem', sm: '1.125rem' } },
+          }}
         >
           <ProviderEServiceMonitoringConsumersTable
             eserviceId={eserviceId}
@@ -286,7 +291,11 @@ export function ProviderEServiceMonitoringTab({
           title={t('archiving.title')}
           description={t('archiving.description')}
           aria-labelledby={archivingTitleId}
-          titleTypographyProps={{ id: archivingTitleId }}
+          titleTypographyProps={{
+            id: archivingTitleId,
+            // Explicitly override h6 at both breakpoints; its theme size changes at `sm`.
+            sx: { fontSize: { xs: '1.125rem', sm: '1.125rem' } },
+          }}
         >
           <ProviderEServiceMonitoringArchivingTable eserviceId={eserviceId} />
         </SectionContainer>
