@@ -105,9 +105,12 @@ describe('EServiceCatalogGrid', () => {
     renderGrid([catalogEServiceQueryResult, templateGroup])
 
     await user.tab()
+    await user.tab()
+    expect(screen.getByRole('link', { name: 'actions.inspectEService' })).toHaveFocus()
     await waitFor(() => expect(eserviceQueryFn).toHaveBeenCalledOnce())
 
     await user.tab()
+    expect(screen.getByRole('link', { name: 'list.inspectCollection' })).toHaveFocus()
     await waitFor(() => expect(templateQueryFn).toHaveBeenCalledOnce())
   })
 
