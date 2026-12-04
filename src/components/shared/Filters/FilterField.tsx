@@ -13,7 +13,7 @@ import {
   RHFNewSelect,
   RHFNewSwitch,
   RHFNewTextField,
-  RHFTenantAutoCompleteMultipleField,
+  RHFTenantAutoCompleteField,
 } from '../react-hook-form-inputs'
 import { RHFDatePicker } from '../react-hook-form-inputs/RHFDatePicker'
 import { theme } from '@pagopa/interop-fe-commons'
@@ -125,7 +125,7 @@ export const FilterField: React.FC<FilterFieldProps> = ({ field }) => {
     })
     .with('autocomplete-tenant-multiple', () => {
       return (
-        <RHFTenantAutoCompleteMultipleField
+        <RHFTenantAutoCompleteField
           sx={{
             '& .MuiOutlinedInput-root': {
               backgroundColor: `${theme.palette.background.paper} !important`,
@@ -142,7 +142,7 @@ export const FilterField: React.FC<FilterFieldProps> = ({ field }) => {
     })
     .with('autocomplete-tenant-single', () => {
       return (
-        <RHFTenantAutoCompleteMultipleField
+        <RHFTenantAutoCompleteField
           sx={{
             '& .MuiOutlinedInput-root': {
               backgroundColor: `${theme.palette.background.paper} !important`,

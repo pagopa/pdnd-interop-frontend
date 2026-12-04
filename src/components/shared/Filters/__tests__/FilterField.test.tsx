@@ -36,7 +36,7 @@ vi.mock('../../react-hook-form-inputs', () => ({
     mocks.autoMultiple(props)
     return <div data-testid="autocomplete-multiple" />
   },
-  RHFTenantAutoCompleteMultipleField: (props: unknown) => {
+  RHFTenantAutoCompleteField: (props: unknown) => {
     mocks.tenantAutoMultiple(props)
     return <div data-testid="autocomplete-tenant-multiple" />
   },

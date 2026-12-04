@@ -5,7 +5,7 @@ import { FormProvider, useForm, useFormContext } from 'react-hook-form'
 import { describe, expect, it, vi } from 'vitest'
 import type { CompactTenant } from '@/api/api.generatedTypes'
 import { renderWithApplicationContext } from '@/utils/testing.utils'
-import { RHFTenantAutoCompleteMultipleField } from '..'
+import { RHFTenantAutoCompleteField } from '..'
 
 type FormValues = {
   tenantIds: string[]
@@ -74,13 +74,13 @@ function ResetActions() {
   )
 }
 
-describe('RHFTenantAutoCompleteMultipleField', () => {
+describe('RHFTenantAutoCompleteField', () => {
   it('shows only the tenant name when subUnitType is undefined', async () => {
     const user = userEvent.setup()
 
     renderWithApplicationContext(
       <TestForm>
-        <RHFTenantAutoCompleteMultipleField
+        <RHFTenantAutoCompleteField
           name="tenantIds"
           label="Cerca per erogatore"
           options={[tenants[2]]}
@@ -100,7 +100,7 @@ describe('RHFTenantAutoCompleteMultipleField', () => {
 
     renderWithApplicationContext(
       <TestForm>
-        <RHFTenantAutoCompleteMultipleField
+        <RHFTenantAutoCompleteField
           name="tenantIds"
           label="Cerca per erogatore"
           options={[tenants[1]]}
@@ -127,7 +127,7 @@ describe('RHFTenantAutoCompleteMultipleField', () => {
 
     renderWithApplicationContext(
       <TestForm>
-        <RHFTenantAutoCompleteMultipleField
+        <RHFTenantAutoCompleteField
           name="tenantIds"
           label="Cerca per erogatore"
           options={tenants}
@@ -158,7 +158,7 @@ describe('RHFTenantAutoCompleteMultipleField', () => {
 
     renderWithApplicationContext(
       <TestForm onSubmit={onSubmit}>
-        <RHFTenantAutoCompleteMultipleField
+        <RHFTenantAutoCompleteField
           name="tenantIds"
           label="Cerca per erogatore"
           options={tenants}
@@ -200,7 +200,7 @@ describe('RHFTenantAutoCompleteMultipleField', () => {
     const onSubmit = vi.fn()
     const { rerender } = renderWithApplicationContext(
       <TestForm defaultValues={{ tenantIds: ['pagopa-id'] }} onSubmit={onSubmit}>
-        <RHFTenantAutoCompleteMultipleField
+        <RHFTenantAutoCompleteField
           name="tenantIds"
           label="Cerca per erogatore"
           options={[]}
@@ -213,7 +213,7 @@ describe('RHFTenantAutoCompleteMultipleField', () => {
 
     rerender(
       <TestForm defaultValues={{ tenantIds: ['pagopa-id'] }} onSubmit={onSubmit}>
-        <RHFTenantAutoCompleteMultipleField
+        <RHFTenantAutoCompleteField
           name="tenantIds"
           label="Cerca per erogatore"
           options={[tenants[2]]}
@@ -240,7 +240,7 @@ describe('RHFTenantAutoCompleteMultipleField', () => {
     const onValueChange = vi.fn()
     const { rerender } = renderWithApplicationContext(
       <TestForm defaultValues={{ tenantIds: ['direzione-mobilita-id'] }} onSubmit={onSubmit}>
-        <RHFTenantAutoCompleteMultipleField
+        <RHFTenantAutoCompleteField
           name="tenantIds"
           label="Cerca per erogatore"
           options={[tenants[0]]}
@@ -256,7 +256,7 @@ describe('RHFTenantAutoCompleteMultipleField', () => {
 
     rerender(
       <TestForm defaultValues={{ tenantIds: ['direzione-mobilita-id'] }} onSubmit={onSubmit}>
-        <RHFTenantAutoCompleteMultipleField
+        <RHFTenantAutoCompleteField
           name="tenantIds"
           label="Cerca per erogatore"
           options={[tenants[2]]}
@@ -285,7 +285,7 @@ describe('RHFTenantAutoCompleteMultipleField', () => {
 
     renderWithApplicationContext(
       <TestForm defaultValues={{ tenantIds: ['pagopa-id'] }} onSubmit={onSubmit}>
-        <RHFTenantAutoCompleteMultipleField
+        <RHFTenantAutoCompleteField
           name="tenantIds"
           label="Cerca per erogatore"
           options={tenants}
@@ -341,7 +341,7 @@ describe('RHFTenantAutoCompleteMultipleField', () => {
       return (
         <FormProvider {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
-            <RHFTenantAutoCompleteMultipleField
+            <RHFTenantAutoCompleteField
               name="tenantId"
               label="Cerca per erogatore"
               options={tenants}

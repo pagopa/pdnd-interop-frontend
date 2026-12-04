@@ -14,7 +14,7 @@ import RHFNewAutocompleteBase, {
 } from '../RHFNewAutocomplete/RHFNewAutocompleteBase'
 import { MIAvatar } from '@pagopa/mui-italia'
 
-export type RHFTenantAutoCompleteMultipleFieldProps = Omit<
+export type RHFTenantAutoCompleteFieldProps = Omit<
   RHFNewAutocompleteBaseProps<CompactTenant, boolean>,
   'options' | 'onChange' | 'value' | 'getOptionLabel' | 'renderOption' | 'setInternalState'
 > & {
@@ -84,11 +84,11 @@ function TenantOption({ tenant }: { tenant: CompactTenant }) {
   )
 }
 
-export function RHFTenantAutoCompleteMultipleField({
+export function RHFTenantAutoCompleteField({
   options,
   multiple = true,
   ...props
-}: RHFTenantAutoCompleteMultipleFieldProps) {
+}: RHFTenantAutoCompleteFieldProps) {
   const { watch } = useFormContext()
   const watchedValue = watch(props.name) as string[] | string | null | undefined
 
