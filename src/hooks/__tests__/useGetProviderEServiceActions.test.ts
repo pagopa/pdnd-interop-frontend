@@ -5,6 +5,7 @@ import { useGetProviderEServiceActions } from '../useGetProviderEServiceActions'
 import { mockUseJwt, renderHookWithApplicationContext } from '@/utils/testing.utils'
 import { act } from 'react-dom/test-utils'
 import { screen, waitFor } from '@testing-library/react'
+import { useDialogStore } from '@/stores'
 import type {
   ArchivingSchedule,
   DelegatedArchivingRequest,
@@ -1215,6 +1216,135 @@ describe('useGetProviderEServiceActions slot split (where=detailsPage, admin hap
     })
 
     expect(screen.getByRole('button', { name: 'actions.requestArchiving' })).toBeInTheDocument()
+  })
+
+  describe('delegator name with the tenant hierarchy', () => {
+    const delegatorWithHierarchy = {
+      id: 'delegator-id',
+      name: 'Ufficio permessi ZTL',
+      subUnitType: 'UO' as const,
+      parentTenants: [
+        { id: 'aoo-id', name: 'Direzione Mobilità', subUnitType: 'AOO' as const },
+        { id: 'comune-id', name: 'Comune di Milano' },
+      ],
+    }
+    const hierarchyName = 'Ufficio permessi ZTL - Direzione Mobilità - Comune di Milano'
+
+    const createDelegatedDescriptor = (
+      delegator: typeof delegatorWithHierarchy | { id: string; name: string }
+    ) =>
+      createMockEServiceProvider({
+        activeDescriptor: { id: 'test-1', state: 'DEPRECATED', version: '1' },
+        delegation: createMockDelegationWithCompactTenants({
+          delegate: { id: 'organizationId', name: 'Comune di Roma' },
+          delegator,
+        }),
+      })
+
+    it('archiveVersion opens the dialog with the delegator name followed by its parent tenants', () => {
+      const { result } = renderDetailsPageHook(createDelegatedDescriptor(delegatorWithHierarchy))
+
+      act(() => {
+        result.current.headerInfoActions
+          .find((action) => action.label === 'archiveVersion')
+          ?.action()
+      })
+
+      expect(useDialogStore.getState().dialog).toMatchObject({
+        type: 'archiveVersion',
+        isDelegate: true,
+        delegatorName: hierarchyName,
+      })
+    })
+
+    it('archiveVersion opens the dialog with only the delegator name when it has no parent tenants', () => {
+      const { result } = renderDetailsPageHook(
+        createDelegatedDescriptor({ id: 'delegator-id', name: 'Comune di Milano' })
+      )
+
+      act(() => {
+        result.current.headerInfoActions
+          .find((action) => action.label === 'archiveVersion')
+          ?.action()
+      })
+
+      expect(useDialogStore.getState().dialog).toMatchObject({
+        type: 'archiveVersion',
+        delegatorName: 'Comune di Milano',
+      })
+    })
+
+    it('cancelArchivingVersion opens the dialog with the delegator name followed by its parent tenants', () => {
+      const { result } = renderDetailsPageHook(createDelegatedDescriptor(delegatorWithHierarchy), {
+        delegatedArchivingRequest: {
+          requestedAt: '2026-12-01T00:00:00.000Z',
+          descriptorId: 'test-1',
+          requesterId: 'requester-id',
+          gracePeriodDays: 30,
+        },
+      })
+
+      act(() => {
+        result.current.headerInfoActions
+          .find((action) => action.label === 'cancelArchivingVersion')
+          ?.action()
+      })
+
+      expect(useDialogStore.getState().dialog).toMatchObject({
+        type: 'cancelVersionArchiving',
+        isDelegate: true,
+        delegatorName: hierarchyName,
+      })
+    })
+
+    it('archiveEservice opens the dialog with the delegator name followed by its parent tenants', () => {
+      const { result } = renderDetailsPageHook(createDelegatedDescriptor(delegatorWithHierarchy))
+
+      act(() => {
+        result.current.menuActions.find((action) => action.label === 'archiveEservice')?.action()
+      })
+
+      expect(useDialogStore.getState().dialog).toMatchObject({
+        type: 'archiveEservice',
+        isDelegate: true,
+        delegatorName: hierarchyName,
+      })
+    })
+
+    it('archiveEservice opens the dialog with only the delegator name when it has no parent tenants', () => {
+      const { result } = renderDetailsPageHook(
+        createDelegatedDescriptor({ id: 'delegator-id', name: 'Comune di Milano' })
+      )
+
+      act(() => {
+        result.current.menuActions.find((action) => action.label === 'archiveEservice')?.action()
+      })
+
+      expect(useDialogStore.getState().dialog).toMatchObject({
+        type: 'archiveEservice',
+        delegatorName: 'Comune di Milano',
+      })
+    })
+
+    it('cancelArchivingEservice opens the dialog with the delegator name followed by its parent tenants', () => {
+      const { result } = renderDetailsPageHook(createDelegatedDescriptor(delegatorWithHierarchy), {
+        delegatedArchivingRequest: {
+          requestedAt: '2026-12-01T00:00:00.000Z',
+          requesterId: 'requester-id',
+          gracePeriodDays: 30,
+        },
+      })
+
+      act(() => {
+        result.current.primaryAction?.action()
+      })
+
+      expect(useDialogStore.getState().dialog).toMatchObject({
+        type: 'cancelEserviceArchiving',
+        isDelegate: true,
+        delegatorName: hierarchyName,
+      })
+    })
   })
 
   it('DEPRECATED: as a delegate, if theres another pending archiving request for a different descriptor: archiveVersion opens block dialog', () => {
