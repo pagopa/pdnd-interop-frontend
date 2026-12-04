@@ -236,7 +236,7 @@ it.each(['install', 'smoke'])(
   }
 )
 
-it.each.skip(['install', 'start', 'smoke', 'browser'])(
+it.skip.each(['install', 'start', 'smoke', 'browser'])(
   'cancels an HTTP-disconnected %s command, releases its lock and permits a retry',
   async (command) => {
     const root = await mkdtemp(join(tmpdir(), 'interop-frontend-disconnect-'))
