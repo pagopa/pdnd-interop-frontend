@@ -136,7 +136,7 @@ function setQueryResults(
 ) {
   vi.mocked(useQuery).mockImplementation((options) => {
     const queryKey = Array.isArray(options.queryKey) ? options.queryKey[0] : options.queryKey
-    
+
     if (queryKey === 'producers') {
       return {
         data: producerOptions,
@@ -188,7 +188,9 @@ describe('ConsumerPurposeTemplateLinkedResourceTable', () => {
       { withReactQueryContext: true, withRouterContext: true }
     )
 
-    expect(screen.getAllByText('Questa ricerca non ha prodotto risultati').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Questa ricerca non ha prodotto risultati').length).toBeGreaterThan(
+      0
+    )
     expect(screen.queryByText('Tipo')).not.toBeInTheDocument()
   })
 
@@ -211,7 +213,11 @@ describe('ConsumerPurposeTemplateLinkedResourceTable', () => {
         {
           resourceKind: 'ESERVICE',
           purposeTemplateId: TEST_PURPOSE_TEMPLATE_ID,
-          eservice: { id: 'es-1', name: 'Eservice A', producer: { id: 'p-1', name: 'Org1', parentTenants: [] } },
+          eservice: {
+            id: 'es-1',
+            name: 'Eservice A',
+            producer: { id: 'p-1', name: 'Org1', parentTenants: [] },
+          },
           descriptor: { id: 'desc-1', state: 'PUBLISHED', version: '1', audience: [] },
           createdAt: '2025-01-01',
         },
@@ -336,7 +342,11 @@ describe('ConsumerPurposeTemplateLinkedResourceTable', () => {
         {
           resourceKind: 'ESERVICE',
           purposeTemplateId: TEST_PURPOSE_TEMPLATE_ID,
-          eservice: { id: 'es-1', name: 'Eservice A', producer: { id: 'p-1', name: 'Org1', parentTenants: [] } },
+          eservice: {
+            id: 'es-1',
+            name: 'Eservice A',
+            producer: { id: 'p-1', name: 'Org1', parentTenants: [] },
+          },
           descriptor: { id: 'desc-1', state: 'PUBLISHED', version: '1', audience: [] },
           createdAt: '2025-01-01',
         },
@@ -405,7 +415,11 @@ describe('ConsumerPurposeTemplateLinkedResourceTable', () => {
         {
           resourceKind: 'ESERVICE',
           purposeTemplateId: TEST_PURPOSE_TEMPLATE_ID,
-          eservice: { id: 'es-1', name: 'Eservice A', producer: { id: 'p-1', name: 'Org1', parentTenants: [] } },
+          eservice: {
+            id: 'es-1',
+            name: 'Eservice A',
+            producer: { id: 'p-1', name: 'Org1', parentTenants: [] },
+          },
           descriptor: { id: 'desc-1', state: 'PUBLISHED', version: '1', audience: [] },
           createdAt: '2025-01-01',
         },
