@@ -14,12 +14,6 @@ export const catalogCardStyles = {
     gap: 1.5,
     alignItems: 'center',
   },
-  producerText: {
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    wordBreak: 'break-word',
-  },
   content: { px: 3, py: 2 },
   actions: {
     justifyContent: 'flex-end',

@@ -2,15 +2,12 @@ import React from 'react'
 import { PurposeQueries } from '@/api/purpose'
 import { PageContainer } from '@/components/layout/containers'
 import { useTranslation } from 'react-i18next'
-import { ProviderPurposesTable, ProviderPurposesTableSkeleton } from './components'
+import { ProviderPurposesTable } from './components'
 import { EServiceQueries } from '@/api/eservice'
-import {
-  Filters,
-  Pagination,
-  useAutocompleteTextInput,
-  useFilters,
-  usePagination,
-} from '@pagopa/interop-fe-commons'
+import { useAutocompleteTextInput } from '@pagopa/interop-fe-commons'
+import { useFilters } from '@/hooks/useFilters'
+import { FiltersSection } from '@/components/shared/Filters/FiltersSection'
+import { usePagination } from '@/hooks/usePagination'
 import type { GetProducerPurposesParams } from '@/api/api.generatedTypes'
 import { AuthHooks } from '@/api/auth'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
@@ -44,9 +41,8 @@ const ProviderPurposesListPage: React.FC = () => {
       })),
   })
 
-  const { paginationParams, paginationProps, getTotalPageCount, rowPerPageOptions } =
-    usePagination()
-  const { filtersParams, ...filtersHandlers } = useFilters<
+  const { paginationParams, paginationProps, getTotalPageCount } = usePagination()
+  const { filters, ...filtersHandlers } = useFilters<
     Omit<GetProducerPurposesParams, 'limit' | 'offset'>
   >([
     { name: 'q', label: tPurpose('nameField.label'), type: 'freetext' },
@@ -81,42 +77,48 @@ const ProviderPurposesListPage: React.FC = () => {
     },
   ])
 
+  const filtersParams: Omit<GetProducerPurposesParams, 'limit' | 'offset'> = {
+    q: filters.q || undefined,
+    eservicesIds: filters.eservicesIds?.length ? filters.eservicesIds : undefined,
+    consumersIds: filters.consumersIds?.length ? filters.consumersIds : undefined,
+    states: filters.states?.length ? filters.states : undefined,
+  }
+
   const params = {
     ...filtersParams,
     ...paginationParams,
     producersIds: [jwt?.organizationId] as Array<string>,
   }
 
-  const { data: totalPageCount = 0 } = useQuery({
-    ...PurposeQueries.getProducersList(params),
-    placeholderData: keepPreviousData,
-    enabled: Boolean(jwt?.organizationId),
-    select: ({ pagination }) => getTotalPageCount(pagination.totalCount),
-  })
-
-  return (
-    <PageContainer title={t('title')} description={t('description')}>
-      <Filters {...filtersHandlers} />
-      <PurposesTableWrapper params={params} />
-      <Pagination
-        {...paginationProps}
-        rowPerPageOptions={rowPerPageOptions}
-        totalPages={totalPageCount}
-      />
-    </PageContainer>
-  )
-}
-
-const PurposesTableWrapper: React.FC<{ params: GetProducerPurposesParams }> = ({ params }) => {
-  const { jwt } = AuthHooks.useJwt()
-
   const { data, isFetching } = useQuery({
     ...PurposeQueries.getProducersList(params),
     enabled: Boolean(jwt?.organizationId),
   })
 
-  if (!data && isFetching) return <ProviderPurposesTableSkeleton />
-  return <ProviderPurposesTable purposes={data?.results ?? []} />
+  const isLoading = !data && isFetching
+  const totalCount = data?.pagination.totalCount ?? 0
+
+  return (
+    <PageContainer title={t('title')} description={t('description')}>
+      <FiltersSection
+        filters={filters}
+        results={totalCount}
+        {...filtersHandlers}
+        submitButtonVariant="outlined"
+      />
+      <ProviderPurposesTable
+        purposes={data?.results ?? []}
+        isLoading={isLoading}
+        totalCount={totalCount}
+        pagination={{
+          page: paginationProps.page,
+          itemsPerPageOptions: paginationProps.itemsPerPageOptions,
+          count: getTotalPageCount(totalCount),
+          onChange: (_, page) => paginationProps.onPageChange(page),
+        }}
+      />
+    </PageContainer>
+  )
 }
 
 export default ProviderPurposesListPage

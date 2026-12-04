@@ -1230,6 +1230,13 @@ export interface CompactOrganization {
   /** @format uuid */
   id: string
   name: string
+  subUnitType?: TenantUnitType
+  /**
+   * Parent tenants, from the immediate parent up to the root, when available. Omitted when none are resolved.
+   * @maxItems 2
+   * @minItems 1
+   */
+  parentTenants?: ParentTenant[]
   kind?: TenantKind
   contactMail?: Mail
   /** Indicates if there are unread notifications for this organization */
@@ -1240,6 +1247,13 @@ export interface CatalogTenant {
   /** @format uuid */
   id: string
   name: string
+  subUnitType?: TenantUnitType
+  /**
+   * Parent tenants, from the immediate parent up to the root, when available. Omitted when none are resolved.
+   * @maxItems 2
+   * @minItems 1
+   */
+  parentTenants?: ParentTenant[]
   /** Indicates if there are unread notifications for this organization */
   hasUnreadNotifications?: boolean
   /** @format uuid */
@@ -2100,6 +2114,8 @@ export interface Attribute {
   name: string
   /** @format date-time */
   creationTime: string
+  /** Indicates whether propagation of the main entity's IPA certified attribute to its subunits (AOO/UO) is enabled. If absent, the attribute is not considered propagable. */
+  subunitPropagationEnabled?: boolean
 }
 
 /**
@@ -2138,6 +2154,13 @@ export interface RequesterCertifiedAttribute {
   /** @format uuid */
   tenantId: string
   tenantName: string
+  tenantSubUnitType?: TenantUnitType
+  /**
+   * Parent tenants, from the immediate parent up to the root, when available. Omitted when none are resolved.
+   * @maxItems 2
+   * @minItems 1
+   */
+  parentTenants?: ParentTenant[]
   /** @format uuid */
   attributeId: string
   attributeName: string
@@ -2269,6 +2292,13 @@ export interface CompactTenant {
   selfcareId?: string
   name: string
   logoUrl?: string
+  subUnitType?: TenantUnitType
+  /**
+   * Parent tenants, from the immediate parent up to the root, when available. Omitted when none are resolved.
+   * @maxItems 2
+   * @minItems 1
+   */
+  parentTenants?: ParentTenant[]
 }
 
 export interface Tenant {
@@ -2289,8 +2319,22 @@ export interface Tenant {
   /** @format date-time */
   onboardedAt?: string
   subUnitType?: TenantUnitType
+  /**
+   * Parent tenants, from the immediate parent up to the root, when available. Omitted when none are resolved.
+   * @maxItems 2
+   * @minItems 1
+   */
+  parentTenants?: ParentTenant[]
   selfcareInstitutionType?: string
   remoteIds?: TenantRemoteId[]
+}
+
+/** Parent tenant in the organizational hierarchy. */
+export interface ParentTenant {
+  /** @format uuid */
+  id: string
+  name: string
+  subUnitType?: TenantUnitType
 }
 
 export interface TenantAttributes {
@@ -2351,6 +2395,8 @@ export interface StandardCertifiedTenantAttribute {
   assignmentTimestamp: string
   /** @format date-time */
   revocationTimestamp?: string
+  /** Indicates whether propagation of the main entity's IPA certified attribute to its subunits (AOO/UO) is enabled. If absent, the attribute is not considered propagable. */
+  subunitPropagationEnabled?: boolean
 }
 
 export interface CertifiedDiscreteTenantAttribute {
@@ -2369,6 +2415,8 @@ export interface CertifiedDiscreteTenantAttribute {
    * @max 1000000000
    */
   discreteValue: number
+  /** Indicates whether propagation of the main entity's IPA certified attribute to its subunits (AOO/UO) is enabled. If absent, the attribute is not considered propagable. */
+  subunitPropagationEnabled?: boolean
 }
 
 export interface TenantRemoteId {
@@ -2504,6 +2552,13 @@ export interface DelegationTenant {
   /** @format uuid */
   id: string
   name: string
+  subUnitType?: TenantUnitType
+  /**
+   * Parent tenants, from the immediate parent up to the root, when available. Omitted when none are resolved.
+   * @maxItems 2
+   * @minItems 1
+   */
+  parentTenants?: ParentTenant[]
 }
 
 export interface DelegationTenants {
@@ -2519,6 +2574,13 @@ export interface DelegationEService {
   /** @format uuid */
   producerId: string
   producerName: string
+  producerSubUnitType?: TenantUnitType
+  /**
+   * Parent tenants, from the immediate parent up to the root, when available. Omitted when none are resolved.
+   * @maxItems 2
+   * @minItems 1
+   */
+  producerParentTenants?: ParentTenant[]
   descriptors: CompactDescriptor[]
 }
 
@@ -2860,6 +2922,12 @@ export interface EServiceTemplateInstance {
   /** @format uuid */
   producerId: string
   producerName: string
+  producerSubUnitType?: TenantUnitType
+  /**
+   * Parent tenants, from the immediate parent up to the root, when available. Omitted when none are resolved.
+   * @maxItems 2
+   */
+  producerParentTenants?: ParentTenant[]
   latestDescriptor?: CompactDescriptor
   descriptors: CompactDescriptor[]
   instanceLabel?: string
