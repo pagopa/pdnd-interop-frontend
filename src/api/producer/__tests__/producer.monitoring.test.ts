@@ -293,6 +293,7 @@ describe('monitoring service and query options', () => {
 
   it('uses populated mocks for fixture resources with consistent pagination', async () => {
     const { ProducerServices } = await load(true, 'development', 'true')
+    const { NotFoundError: CurrentNotFoundError } = await import('@/utils/errors.utils')
     await expect(ProducerServices.getEServiceMonitoring(ids)).resolves.toMatchObject({
       percentage: 77,
     })
@@ -306,10 +307,7 @@ describe('monitoring service and query options', () => {
     })
     await expect(
       ProducerServices.getEServiceMonitoring({ ...ids, descriptorId: 'unknown' })
-    ).rejects.toMatchObject({
-      name: 'Error',
-      message: 'Mock monitoring resource not found',
-    })
+    ).rejects.toBeInstanceOf(CurrentNotFoundError)
     expect(adapter).not.toHaveBeenCalled()
   })
 

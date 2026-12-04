@@ -89,24 +89,12 @@ export const FiltersSection: React.FC<FiltersSectionProps> = ({
                   </Trans>
                 </Typography>
               )}
-              {hasActiveFilters && (
-                <Button variant="text" onClick={onResetActiveFilters}>
-                  {t('remove')}
-                </Button>
-              )}
             </Stack>
             <Stack
               direction={{ xs: 'column', md: 'row' }}
               alignItems={{ xs: 'flex-start', md: 'center' }}
               gap={{ xs: 2, md: 3 }}
             >
-              {additionals && additionals.length > 0 && (
-                <AdditionalFilters
-                  fields={additionals}
-                  filters={filters}
-                  onChangeActiveFilters={onChangeActiveFilters}
-                />
-              )}
               {hasSortingOptions && sorting && <SortBy {...sorting} />}
             </Stack>
           </Stack>
