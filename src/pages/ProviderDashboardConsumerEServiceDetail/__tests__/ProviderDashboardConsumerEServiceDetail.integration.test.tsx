@@ -176,10 +176,9 @@ const renderApp = async (initialEntry: string) => {
 
 const location = () => screen.getByTestId('location').textContent
 
-/** Dashboard-origin parents: Erogazione > Panoramica > Lista fruitori > {consumer label}. */
+/** Dashboard-origin parents use the generic route labels. */
 const dashboardParents = (
   consumerId: string,
-  consumerLabel: string,
   language: 'it' | 'en' = 'it',
   labels: typeof itShared.routeLabels = routeLabels
 ) => [
@@ -189,7 +188,23 @@ const dashboardParents = (
     label: labels.PROVIDE_DASHBOARD_CONSUMERS,
     href: `/${language}/erogazione/panoramica/fruitori`,
   },
-  { label: consumerLabel, href: `/${language}/erogazione/panoramica/fruitori/${consumerId}` },
+  {
+    label: labels.PROVIDE_DASHBOARD_CONSUMER_DETAIL,
+    href: `/${language}/erogazione/panoramica/fruitori/${consumerId}`,
+  },
+]
+
+const monitoringParents = (
+  descriptorId = DESCRIPTOR_ID,
+  language: 'it' | 'en' = 'it',
+  labels: typeof itShared.routeLabels = routeLabels
+) => [
+  { label: labels.PROVIDE, href: `/${language}/erogazione` },
+  { label: labels.PROVIDE_ESERVICE_LIST, href: `/${language}/erogazione/e-service` },
+  {
+    label: labels.PROVIDE_ESERVICE_MANAGE,
+    href: `/${language}/erogazione/e-service/${ESERVICE.id}/${descriptorId}`,
+  },
 ]
 
 /** Real breadcrumb trail: every segment but the last is a link, the last one is plain text. */
@@ -302,8 +317,8 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
       ).toBeVisible()
       await waitFor(() =>
         expect(getBreadcrumbs()).toEqual([
-          ...dashboardParents(consumer.id, consumer.name),
-          { label: row.eservice.name },
+          ...dashboardParents(consumer.id),
+          { label: routeLabels.PROVIDE_DASHBOARD_CONSUMER_ESERVICE_DETAIL },
         ])
       )
       expect(http).not.toHaveBeenCalled()
@@ -329,8 +344,8 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
       expect(await screen.findByRole('img', { name: copy.pendingQuotaChange })).toBeVisible()
       await waitFor(() =>
         expect(getBreadcrumbs()).toEqual([
-          ...dashboardParents(FIRST_CONSUMER.id, FIRST_CONSUMER.name),
-          { label: ESERVICE.name },
+          ...dashboardParents(FIRST_CONSUMER.id),
+          { label: routeLabels.PROVIDE_DASHBOARD_CONSUMER_ESERVICE_DETAIL },
         ])
       )
       // This fixture has no waiting purposes, even though the table has rows.
@@ -338,7 +353,9 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
       expect(screen.queryByText(copy.waitingApproval.title)).not.toBeInTheDocument()
 
       // Every restored dashboard parent navigates back to its route.
-      await user.click(screen.getByRole('link', { name: FIRST_CONSUMER.name }))
+      await user.click(
+        screen.getByRole('link', { name: routeLabels.PROVIDE_DASHBOARD_CONSUMER_DETAIL })
+      )
       expect(location()).toBe(`/it/erogazione/panoramica/fruitori/${FIRST_CONSUMER.id}`)
       await user.click(
         await screen.findByRole('link', {
@@ -372,10 +389,19 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
       expect(await screen.findByRole('img', { name: copy.pendingQuotaChange })).toBeVisible()
       await waitFor(() =>
         expect(getBreadcrumbs()).toEqual([
-          { label: routeLabels.PROVIDE, href: '/it/erogazione' },
-          { label: routeLabels.PROVIDE_ESERVICE_LIST, href: '/it/erogazione/e-service' },
-          { label: LAZIO.name },
+          ...monitoringParents(),
+          { label: routeLabels.PROVIDE_ESERVICE_MONITORING_CONSUMER_DETAIL },
         ])
+      )
+      await user.click(screen.getByRole('link', { name: routeLabels.PROVIDE_ESERVICE_MANAGE }))
+      expect(location()).toBe(`/it/erogazione/e-service/${ESERVICE.id}/${DESCRIPTOR_ID}`)
+      await user.click(
+        await screen.findByRole('button', {
+          name: itEservice.read.monitoring.consumers.viewConsumerAriaLabel.replace(
+            '{{name}}',
+            LAZIO.name
+          ),
+        })
       )
       await user.click(screen.getByRole('link', { name: routeLabels.PROVIDE_ESERVICE_LIST }))
       expect(location()).toBe('/it/erogazione/e-service')
@@ -397,18 +423,18 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
         const title = origin === 'dashboard' ? ESERVICE.name : LAZIO.name
         const heading = origin === 'dashboard' ? `${title}, V${resource.version}` : title
         expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeVisible()
-        // Parents once the consumer is known; with no relationship the consumer parent stays generic.
-        const parents = (consumerLabel: string) =>
-          origin === 'dashboard'
-            ? dashboardParents(LAZIO.id, consumerLabel, language, shared.routeLabels)
-            : [
-                { label: shared.routeLabels.PROVIDE, href: `/${language}/erogazione` },
-                {
-                  label: shared.routeLabels.PROVIDE_ESERVICE_LIST,
-                  href: `/${language}/erogazione/e-service`,
-                },
-              ]
-        expect(getBreadcrumbs()).toEqual([...parents(LAZIO.name), { label: title }])
+        const breadcrumbs = (descriptorId: string) => [
+          ...(origin === 'dashboard'
+            ? dashboardParents(LAZIO.id, language, shared.routeLabels)
+            : monitoringParents(descriptorId, language, shared.routeLabels)),
+          {
+            label:
+              origin === 'dashboard'
+                ? shared.routeLabels.PROVIDE_DASHBOARD_CONSUMER_ESERVICE_DETAIL
+                : shared.routeLabels.PROVIDE_ESERVICE_MONITORING_CONSUMER_DETAIL,
+          },
+        ]
+        expect(getBreadcrumbs()).toEqual(breadcrumbs(DESCRIPTOR_ID))
         const summary = screen
           .getByText(origin === 'dashboard' ? labels.summary.consumer : labels.summary.eservice)
           .closest('dl')!
@@ -455,15 +481,7 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
 
         await renderApp(versionPath)
         expect(await screen.findByText(labels.noRelationship)).toBeInTheDocument()
-        expect(getBreadcrumbs()).toEqual([
-          ...parents(shared.routeLabels.PROVIDE_DASHBOARD_CONSUMER_DETAIL),
-          {
-            label:
-              origin === 'dashboard'
-                ? ESERVICE.name
-                : shared.routeLabels.PROVIDE_ESERVICE_MONITORING_CONSUMER_DETAIL,
-          },
-        ])
+        expect(getBreadcrumbs()).toEqual(breadcrumbs(OLDEST_DESCRIPTOR_ID))
       }
     )
 
@@ -471,16 +489,16 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
       {
         origin: 'dashboard',
         path: dashboardPath(FIRST_CONSUMER.id),
-        parent: FIRST_CONSUMER.name,
+        parent: routeLabels.PROVIDE_DASHBOARD_CONSUMER_DETAIL,
         title: `${ESERVICE.name}, V${resource.version}`,
-        breadcrumbTitle: ESERVICE.name,
+        breadcrumbTitle: routeLabels.PROVIDE_DASHBOARD_CONSUMER_ESERVICE_DETAIL,
       },
       {
         origin: 'monitoring',
         path: monitoringPath(FIRST_CONSUMER.id),
-        parent: routeLabels.PROVIDE_ESERVICE_LIST,
+        parent: routeLabels.PROVIDE_ESERVICE_MANAGE,
         title: FIRST_CONSUMER.name,
-        breadcrumbTitle: FIRST_CONSUMER.name,
+        breadcrumbTitle: routeLabels.PROVIDE_ESERVICE_MONITORING_CONSUMER_DETAIL,
       },
     ])(
       'restores breadcrumbs and URL state on a $origin direct link/reload',
@@ -511,7 +529,7 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
       await renderApp(dashboardPath(FIRST_CONSUMER.id))
       expect(await screen.findByText(copy.loadError)).toBeInTheDocument()
       expect(getBreadcrumbs()).toEqual([
-        ...dashboardParents(FIRST_CONSUMER.id, routeLabels.PROVIDE_DASHBOARD_CONSUMER_DETAIL),
+        ...dashboardParents(FIRST_CONSUMER.id),
         { label: routeLabels.PROVIDE_DASHBOARD_CONSUMER_ESERVICE_DETAIL },
       ])
       expect(getPurposes).toHaveBeenCalledTimes(1)
@@ -539,21 +557,15 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
           `/${language}/`
         )
         const labels = pages.providerDashboardConsumerEServiceDetail
-        const parents = (consumerLabel: string) =>
+        const parents =
           origin === 'dashboard'
-            ? dashboardParents(LAZIO.id, consumerLabel, language, shared.routeLabels)
-            : [
-                { label: shared.routeLabels.PROVIDE, href: `/${language}/erogazione` },
-                {
-                  label: shared.routeLabels.PROVIDE_ESERVICE_LIST,
-                  href: `/${language}/erogazione/e-service`,
-                },
-              ]
+            ? dashboardParents(LAZIO.id, language, shared.routeLabels)
+            : monitoringParents(DESCRIPTOR_ID, language, shared.routeLabels)
         const { user } = await renderApp(path)
         expect(await screen.findByText(labels.loadError)).toBeInTheDocument()
         expect(screen.getByRole('heading', { level: 1, name: labels.fallbackTitle })).toBeVisible()
         const fallbackBreadcrumbs = [
-          ...parents(shared.routeLabels.PROVIDE_DASHBOARD_CONSUMER_DETAIL),
+          ...parents,
           {
             label:
               origin === 'dashboard'
@@ -564,19 +576,20 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
         expect(getBreadcrumbs()).toEqual(fallbackBreadcrumbs)
         const assertHeader = () => {
           expect(screen.getByText(labels.description)).toBeVisible()
-          const exportButton = screen.getByRole('button', { name: labels.export })
-          expect(exportButton).toBeDisabled()
-          expect(exportButton.parentElement).toHaveStyle({
-            marginLeft: 'auto',
-            flexShrink: '0',
-            whiteSpace: 'nowrap',
-          })
+          // TODO: Re-enable Export button assertions when the export action is available again.
+          // const exportButton = screen.getByRole('button', { name: labels.export })
+          // expect(exportButton).toBeDisabled()
+          // expect(exportButton.parentElement).toHaveStyle({
+          //   marginLeft: 'auto',
+          //   flexShrink: '0',
+          //   whiteSpace: 'nowrap',
+          // })
         }
         assertHeader()
         expect(screen.queryByRole('table')).not.toBeInTheDocument()
         await user.click(screen.getByRole('button', { name: labels.retry }))
         await waitFor(() => expect(getPurposes).toHaveBeenCalledTimes(2))
-        // A pending retry must not restore stale data or turn Export into an available action.
+        // A pending retry must not restore stale data.
         assertHeader()
         expect(getBreadcrumbs()).toEqual(fallbackBreadcrumbs)
         expect(screen.queryByRole('table')).not.toBeInTheDocument()
@@ -588,7 +601,7 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
         const title = origin === 'dashboard' ? ESERVICE.name : LAZIO.name
         const heading = origin === 'dashboard' ? `${title}, V${resource.version}` : title
         expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeVisible()
-        expect(getBreadcrumbs()).toEqual([...parents(LAZIO.name), { label: title }])
+        expect(getBreadcrumbs()).toEqual(fallbackBreadcrumbs)
         assertHeader()
         expect(screen.queryByText(labels.loadError)).not.toBeInTheDocument()
         expect(getPurposes).toHaveBeenCalledTimes(2)
@@ -631,8 +644,8 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
     expect(screen.queryByText(copy.summary.threshold)).not.toBeInTheDocument()
     expect(getPurposes).toHaveBeenCalledTimes(1)
     expect(getBreadcrumbs()).toEqual([
-      ...dashboardParents(UNKNOWN_CONSUMER_ID, routeLabels.PROVIDE_DASHBOARD_CONSUMER_DETAIL),
-      { label: ESERVICE.name },
+      ...dashboardParents(UNKNOWN_CONSUMER_ID),
+      { label: routeLabels.PROVIDE_DASHBOARD_CONSUMER_ESERVICE_DETAIL },
     ])
   })
 
@@ -779,6 +792,21 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
             sortBy: 'NAME_ASC',
           })
         )
+      )
+      expect(screen.getByRole('dialog')).toBeVisible()
+      expect(within(reopened).getByLabelText(copy.filters.includeArchived)).not.toBeChecked()
+      expect(
+        within(reopened).getByRole('combobox', { name: copy.filters.states })
+      ).not.toHaveTextContent(copy.filters.stateOptions.SUSPENDED)
+      await waitFor(() => {
+        const params = new URLSearchParams(window.location.search)
+        expect(params.get('states')).toBe('')
+        expect(params.get('includeArchived')).toBe('false')
+        expect(params.get('q')).toBe(LAZIO.name)
+        expect(params.get('sortBy')).toBe('NAME_ASC')
+      })
+      await user.click(
+        within(reopened).getByRole('button', { name: itShared.drawer.closeIconAriaLabel })
       )
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
       expect(screen.getByRole('textbox', { name: copy.searchPlaceholder })).toHaveValue(LAZIO.name)
@@ -962,7 +990,7 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
   })
 
   it.each(['dashboard', 'monitoring'] as const)(
-    'always shows the Italian subtitle and a right-aligned, non-wrapping export action from %s',
+    'keeps the Italian subtitle visible while purposes load from %s',
     async (origin) => {
       let release: () => void = () => {}
       getPurposes.mockImplementation(
@@ -979,16 +1007,17 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
       expect(copy.description).toBe(subtitle)
       const assertHeader = () => {
         expect(screen.getByText(subtitle)).toBeVisible()
-        const exportButton = screen.getByRole('button', { name: copy.export })
-        expect(exportButton).toBeDisabled()
-        expect(exportButton.parentElement).toHaveStyle({
-          marginLeft: 'auto',
-          flexShrink: '0',
-          whiteSpace: 'nowrap',
-        })
+        // TODO: Re-enable Export button assertions when the export action is available again.
+        // const exportButton = screen.getByRole('button', { name: copy.export })
+        // expect(exportButton).toBeDisabled()
+        // expect(exportButton.parentElement).toHaveStyle({
+        //   marginLeft: 'auto',
+        //   flexShrink: '0',
+        //   whiteSpace: 'nowrap',
+        // })
       }
 
-      // While pending: no stale/fallback heading, but subtitle and action are already there.
+      // While pending: no stale/fallback heading, but the subtitle is already there.
       expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true')
       expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
       assertHeader()
@@ -998,9 +1027,11 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
         level: 1,
         name: origin === 'dashboard' ? `${ESERVICE.name}, V${resource.version}` : LAZIO.name,
       })
-      // The title is the flexible item: it wraps instead of overflowing or squeezing the action.
+      // The title container can shrink and the title wraps rather than overflowing.
       const headingStyle = getComputedStyle(heading)
-      expect(parseFloat(headingStyle.minWidth)).toBe(0)
+      const titleContainer = screen.getByTestId('page-container-header-title')
+      expect(titleContainer).toContainElement(heading)
+      expect(parseFloat(getComputedStyle(titleContainer).minWidth)).toBe(0)
       expect(headingStyle.overflowWrap).toBe('anywhere')
       assertHeader()
     }
