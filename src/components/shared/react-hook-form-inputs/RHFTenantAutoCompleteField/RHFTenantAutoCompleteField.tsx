@@ -19,7 +19,7 @@ export type RHFTenantAutoCompleteFieldProps = Omit<
   'options' | 'onChange' | 'value' | 'getOptionLabel' | 'renderOption' | 'setInternalState'
 > & {
   options: CompactTenant[]
-  /** Defaults to true. When false, a single tenant can be selected and the form value is its id (or null). */
+  /** Defaults to false. When true, multiple tenants can be selected and the form value is an array of ids. */
   multiple?: boolean
 }
 
@@ -86,7 +86,7 @@ function TenantOption({ tenant }: { tenant: CompactTenant }) {
 
 export function RHFTenantAutoCompleteField({
   options,
-  multiple = true,
+  multiple = false,
   ...props
 }: RHFTenantAutoCompleteFieldProps) {
   const { watch } = useFormContext()
