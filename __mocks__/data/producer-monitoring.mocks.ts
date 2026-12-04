@@ -8,7 +8,6 @@ import type {
   MonitoringArchiving,
   ProducerEServiceMonitoring,
   ProducerEServiceMonitoringArchivingAgreements,
-  ProducerEServiceMonitoringConsumerPurposes,
   ProducerEServiceMonitoringSaturation,
   ProducerEServiceDescriptor,
   PurposeVersionState,
@@ -250,12 +249,22 @@ export async function loadMockProducerEServiceMonitoringArchivingAgreements({
   const { results: versions } = await loadMockProducerEServiceMonitoringArchiving({ eserviceId })
   const version = versions.find((item) => item.descriptorId === requestedDescriptorId)
   if (!version || version.version === undefined) {
-    throw new NotFoundError('Mock monitoring archiving resource not found')
+    throw new NotFoundError({
+      type: 'about:blank',
+      status: 404,
+      title: 'Not Found',
+      detail: 'Mock monitoring archiving resource not found',
+    })
   }
 
   const fixture = eserviceId === eservice.id ? fixtures[requestedDescriptorId] : undefined
   if (eserviceId === eservice.id && !fixture) {
-    throw new NotFoundError('Mock monitoring resource not found')
+    throw new NotFoundError({
+      type: 'about:blank',
+      status: 404,
+      title: 'Not Found',
+      detail: 'Mock monitoring resource not found',
+    })
   }
   const consumers = fixture?.saturation.results ?? saturation.results
   const query = q?.toLocaleLowerCase('it') ?? ''

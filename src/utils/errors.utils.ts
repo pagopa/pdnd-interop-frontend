@@ -5,7 +5,7 @@ import type { Problem } from '@/api/api.generatedTypes'
  */
 export class NotFoundError extends Error {
   constructor(public readonly problem?: Problem) {
-    super()
+    super(problem?.detail)
   }
 }
 
