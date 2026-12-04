@@ -84,6 +84,7 @@ describe('RHFTenantAutoCompleteField', () => {
           name="tenantIds"
           label="Cerca per erogatore"
           options={[tenants[2]]}
+          multiple
         />
       </TestForm>,
       {}
@@ -104,6 +105,7 @@ describe('RHFTenantAutoCompleteField', () => {
           name="tenantIds"
           label="Cerca per erogatore"
           options={[tenants[1]]}
+          multiple
         />
       </TestForm>,
       {}
@@ -131,6 +133,7 @@ describe('RHFTenantAutoCompleteField', () => {
           name="tenantIds"
           label="Cerca per erogatore"
           options={tenants}
+          multiple
         />
       </TestForm>,
       {}
@@ -162,6 +165,7 @@ describe('RHFTenantAutoCompleteField', () => {
           name="tenantIds"
           label="Cerca per erogatore"
           options={tenants}
+          multiple
           onValueChange={onValueChange}
         />
       </TestForm>,
@@ -175,7 +179,6 @@ describe('RHFTenantAutoCompleteField', () => {
         name: 'Direzione Mobilità Comune di Milano',
       })
     )
-
     await user.keyboard('{ArrowDown}')
     await user.click(screen.getByRole('option', { name: 'PagoPA S.p.A.' }))
 
@@ -200,7 +203,12 @@ describe('RHFTenantAutoCompleteField', () => {
     const onSubmit = vi.fn()
     const { rerender } = renderWithApplicationContext(
       <TestForm defaultValues={{ tenantIds: ['pagopa-id'] }} onSubmit={onSubmit}>
-        <RHFTenantAutoCompleteField name="tenantIds" label="Cerca per erogatore" options={[]} />
+        <RHFTenantAutoCompleteField
+          name="tenantIds"
+          label="Cerca per erogatore"
+          options={[]}
+          multiple
+        />
       </TestForm>,
       {}
     )
@@ -213,6 +221,7 @@ describe('RHFTenantAutoCompleteField', () => {
           name="tenantIds"
           label="Cerca per erogatore"
           options={[tenants[2]]}
+          multiple
         />
       </TestForm>
     )
@@ -240,6 +249,7 @@ describe('RHFTenantAutoCompleteField', () => {
           name="tenantIds"
           label="Cerca per erogatore"
           options={[tenants[0]]}
+          multiple
           onValueChange={onValueChange}
         />
       </TestForm>,
@@ -256,12 +266,14 @@ describe('RHFTenantAutoCompleteField', () => {
           name="tenantIds"
           label="Cerca per erogatore"
           options={[tenants[2]]}
+          multiple
           onValueChange={onValueChange}
         />
       </TestForm>
     )
 
-    await user.click(screen.getByRole('combobox', { name: 'Cerca per erogatore' }))
+    const input = screen.getByRole('combobox', { name: 'Cerca per erogatore' })
+    await user.click(input)
     await user.click(await screen.findByRole('option', { name: 'PagoPA S.p.A.' }))
 
     expect(screen.getByRole('button', { name: 'Delete 2' })).toBeInTheDocument()
@@ -285,6 +297,7 @@ describe('RHFTenantAutoCompleteField', () => {
           name="tenantIds"
           label="Cerca per erogatore"
           options={tenants}
+          multiple
         />
         <ResetActions />
       </TestForm>,
@@ -296,7 +309,8 @@ describe('RHFTenantAutoCompleteField', () => {
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Delete 1' })).toBeInTheDocument()
     )
-    await user.click(screen.getByRole('combobox', { name: 'Cerca per erogatore' }))
+    const input = screen.getByRole('combobox', { name: 'Cerca per erogatore' })
+    await user.click(input)
     expect(
       screen.getByRole('option', {
         name: 'Ufficio permessi ZTL - Direzione Mobilità Comune di Milano',
@@ -312,7 +326,7 @@ describe('RHFTenantAutoCompleteField', () => {
     await waitFor(() =>
       expect(screen.queryByRole('button', { name: 'Delete 1' })).not.toBeInTheDocument()
     )
-    await user.click(screen.getByRole('combobox', { name: 'Cerca per erogatore' }))
+    await user.click(input)
     expect(
       screen.getByRole('option', {
         name: 'Ufficio permessi ZTL - Direzione Mobilità Comune di Milano',
