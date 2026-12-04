@@ -200,11 +200,7 @@ describe('RHFTenantAutoCompleteField', () => {
     const onSubmit = vi.fn()
     const { rerender } = renderWithApplicationContext(
       <TestForm defaultValues={{ tenantIds: ['pagopa-id'] }} onSubmit={onSubmit}>
-        <RHFTenantAutoCompleteField
-          name="tenantIds"
-          label="Cerca per erogatore"
-          options={[]}
-        />
+        <RHFTenantAutoCompleteField name="tenantIds" label="Cerca per erogatore" options={[]} />
       </TestForm>,
       {}
     )

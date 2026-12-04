@@ -14,6 +14,7 @@ type TestFiltersParams = {
   category: string
   status: string
   tenants: string
+  tenant: string
 }
 
 const mainFields: FilterFields<keyof TestFiltersParams> = [
@@ -43,6 +44,12 @@ const mainFields: FilterFields<keyof TestFiltersParams> = [
     name: 'tenants',
     label: 'Tenants',
     type: 'autocomplete-tenant-multiple',
+    options: [{ id: 'tenant-1', name: 'Tenant 1' }],
+  },
+  {
+    name: 'tenant',
+    label: 'Tenant',
+    type: 'autocomplete-tenant-single',
     options: [{ id: 'tenant-1', name: 'Tenant 1' }],
   },
 ]
@@ -101,6 +108,7 @@ describe('useFilters', () => {
       mode: null,
       tags: null,
       tenants: null,
+      tenant: null,
       category: null,
       status: null,
     })
@@ -109,7 +117,7 @@ describe('useFilters', () => {
   it('parses filters values already present in the search params', () => {
     const { result } = renderFiltersHook({
       searchParams:
-        '?keyword=keyword-1&num=42&isActive=true&status=state-1,state-2&tags=tag-1,tag-2&tenants=tenant-1,tenant-2&category=cat-1&mode=mode-1',
+        '?keyword=keyword-1&num=42&isActive=true&status=state-1,state-2&tags=tag-1,tag-2&tenants=tenant-1,tenant-2&tenant=tenant-1&category=cat-1&mode=mode-1',
     })
 
     expect(result.current.filters).toMatchObject({
@@ -121,7 +129,14 @@ describe('useFilters', () => {
       category: 'cat-1',
       mode: 'mode-1',
       tenants: ['tenant-1', 'tenant-2'],
+      tenant: 'tenant-1',
     })
+  })
+
+  it('parses autocomplete-tenant-single values as a single tenant ID', () => {
+    const { result } = renderFiltersHook({ searchParams: '?tenant=tenant-1' })
+
+    expect(result.current.filters.tenant).toBe('tenant-1')
   })
 
   it('updates the search params and the filters value when onChangeActiveFilters is called', async () => {
@@ -172,6 +187,7 @@ describe('useFilters', () => {
       status: null,
       tags: null,
       tenants: null,
+      tenant: null,
       category: null,
       mode: null,
     })
@@ -191,6 +207,7 @@ describe('useFilters', () => {
       mode: null,
       tags: null,
       tenants: null,
+      tenant: null,
     })
   })
 })
