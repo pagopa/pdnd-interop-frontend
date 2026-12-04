@@ -131,6 +131,7 @@ export const FilterField: React.FC<FilterFieldProps> = ({ field }) => {
               backgroundColor: `${theme.palette.background.paper} !important`,
             },
           }}
+          multiple={true}
           name={field.name}
           label={field.label}
           options={(field as TenantAutocompleteFilterFieldOptions).options}
