@@ -28,6 +28,7 @@ type FiltersSectionProps = {
   results?: number
   showResults?: boolean
   submitButtonVariant?: 'text' | 'contained' | 'outlined'
+  additionalFiltersLayout?: 'default' | 'compact'
 }
 
 export const FiltersSection: React.FC<FiltersSectionProps> = ({
@@ -40,6 +41,7 @@ export const FiltersSection: React.FC<FiltersSectionProps> = ({
   results,
   showResults = true,
   submitButtonVariant,
+  additionalFiltersLayout,
 }) => {
   const { t } = useTranslation('filters')
 
@@ -67,6 +69,19 @@ export const FiltersSection: React.FC<FiltersSectionProps> = ({
             my={2}
           >
             <Stack direction={'row'} gap={3} alignItems={'center'}>
+              {additionals && additionals.length > 0 && (
+                <AdditionalFilters
+                  layout={additionalFiltersLayout}
+                  fields={additionals}
+                  filters={filters}
+                  onChangeActiveFilters={onChangeActiveFilters}
+                />
+              )}
+              {hasActiveFilters && (
+                <Button variant="text" onClick={onResetActiveFilters}>
+                  {t('remove')}
+                </Button>
+              )}
               {showResults && (
                 <Typography variant="body2">
                   <Trans components={{ 1: <strong /> }}>
@@ -74,24 +89,12 @@ export const FiltersSection: React.FC<FiltersSectionProps> = ({
                   </Trans>
                 </Typography>
               )}
-              {hasActiveFilters && (
-                <Button variant="text" onClick={onResetActiveFilters}>
-                  {t('remove')}
-                </Button>
-              )}
             </Stack>
             <Stack
               direction={{ xs: 'column', md: 'row' }}
               alignItems={{ xs: 'flex-start', md: 'center' }}
               gap={{ xs: 2, md: 3 }}
             >
-              {additionals && additionals.length > 0 && (
-                <AdditionalFilters
-                  fields={additionals}
-                  filters={filters}
-                  onChangeActiveFilters={onChangeActiveFilters}
-                />
-              )}
               {hasSortingOptions && sorting && <SortBy {...sorting} />}
             </Stack>
           </Stack>

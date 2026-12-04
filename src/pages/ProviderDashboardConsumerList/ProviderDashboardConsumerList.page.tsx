@@ -1,6 +1,6 @@
-import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
+import UploadFileOutlinedIcon from '@mui/icons-material/UploadFileOutlined'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
-import { Alert, Box, Button, Skeleton, Stack, Typography } from '@mui/material'
+import { Alert, Box, Button, Skeleton, Typography } from '@mui/material'
 import { MIButton, MIIconButton, MITable, type MITableColumn } from '@pagopa/mui-italia'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { ProducerQueries } from '@/api/producer'
@@ -11,6 +11,7 @@ import type {
 import { useTranslation } from 'react-i18next'
 import { PageContainer } from '@/components/layout/containers'
 import { FiltersSection } from '@/components/shared/Filters/FiltersSection'
+import { EmptyTableState } from '@/components/shared/EmptyTableState/EmptyTableState'
 import { useFilters } from '@/hooks/useFilters'
 import { usePagination } from '@/hooks/usePagination'
 import { useSorting } from '@/hooks/useSorting'
@@ -73,23 +74,22 @@ export default function ProviderDashboardConsumerList() {
   const summaryTotal = data ? data.totalConsumers : <Skeleton width={80} />
 
   return (
-    <PageContainer dashboardFlow title={t('title')} description={t('description')}>
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="flex-end"
-        sx={{ minHeight: 40, mb: 1 }}
-      >
+    <PageContainer
+      dashboardFlow
+      title={t('title')}
+      description={t('description')}
+      titleAction={
         <MIButton
           onClick={() => undefined}
           variant="outlined"
           size="small"
           color="primary"
-          startIcon={<FileDownloadOutlinedIcon />}
+          startIcon={<UploadFileOutlinedIcon />}
         >
           {t('export')}
         </MIButton>
-      </Stack>
+      }
+    >
       <Box
         sx={{
           display: 'grid',
@@ -103,7 +103,7 @@ export default function ProviderDashboardConsumerList() {
         <Typography component="span" variant="body1">
           {t('summary')}
         </Typography>
-        <Typography component="span" variant="h4" sx={{ fontWeight: 700 }}>
+        <Typography component="span" variant="body2" sx={{ fontWeight: 600 }}>
           {isError ? t('unavailable') : summaryTotal}
         </Typography>
       </Box>
@@ -128,26 +128,27 @@ export default function ProviderDashboardConsumerList() {
         </Alert>
       ) : (
         <Box aria-busy={isFetching}>
-          <MITable
-            columns={columns}
-            rows={data?.results ?? []}
-            isLoading={isPending}
-            getRowId={(row) => row.consumer.id}
-            desktopTableProps={{ 'aria-label': t('title'), 'aria-busy': isFetching }}
-            mobileTableProps={{ 'aria-label': t('title'), 'aria-busy': isFetching }}
-            pagination={
-              data && data.pagination.totalCount > 0
-                ? {
-                    page: paginationProps.page,
-                    itemsPerPageOptions: paginationProps.itemsPerPageOptions,
-                    count: getTotalPageCount(data.pagination.totalCount),
-                    onChange: (_, page) => paginationProps.onPageChange(page),
-                  }
-                : undefined
-            }
-          />
-          {!isPending && data?.results.length === 0 && (
-            <Typography role="status">{t('empty')}</Typography>
+          {!isPending && data?.pagination.totalCount === 0 ? (
+            <EmptyTableState message={t('empty')} />
+          ) : (
+            <MITable
+              columns={columns}
+              rows={data?.results ?? []}
+              isLoading={isPending}
+              getRowId={(row) => row.consumer.id}
+              desktopTableProps={{ 'aria-label': t('title'), 'aria-busy': isFetching }}
+              mobileTableProps={{ 'aria-label': t('title'), 'aria-busy': isFetching }}
+              pagination={
+                data && data.pagination.totalCount > 0
+                  ? {
+                      page: paginationProps.page,
+                      itemsPerPageOptions: paginationProps.itemsPerPageOptions,
+                      count: getTotalPageCount(data.pagination.totalCount),
+                      onChange: (_, page) => paginationProps.onPageChange(page),
+                    }
+                  : undefined
+              }
+            />
           )}
         </Box>
       )}

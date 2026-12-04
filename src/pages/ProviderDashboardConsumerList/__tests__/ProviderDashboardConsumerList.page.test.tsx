@@ -33,15 +33,18 @@ vi.mock('@/components/layout/containers', async (importOriginal) => {
     PageContainer: ({
       title,
       description,
+      titleAction,
       children,
     }: {
       title: string
       description: string
+      titleAction?: ReactNode
       children: ReactNode
     }) => (
       <main>
         <h1>{title}</h1>
         <p>{description}</p>
+        {titleAction}
         {children}
       </main>
     ),
@@ -156,7 +159,7 @@ describe('ProviderDashboardConsumerList', () => {
       expect(exportButton).toBeEnabled()
       expect(exportButton).toHaveClass('MuiButton-outlinedPrimary', 'MuiButton-sizeSmall')
       expect(exportButton).toHaveStyle({ borderRadius: theme.shape.radius[8] })
-      expect(within(exportButton).getByTestId('FileDownloadOutlinedIcon')).toHaveAttribute(
+      expect(within(exportButton).getByTestId('UploadFileOutlinedIcon')).toHaveAttribute(
         'aria-hidden',
         'true'
       )
@@ -316,11 +319,20 @@ describe('ProviderDashboardConsumerList', () => {
   })
 
   it('shows an empty state and filtered zero results without losing the overall total', async () => {
+    const user = userEvent.setup()
     await renderPage('it', '?q=missing')
-    await screen.findByText(copy.empty)
+    const message = await screen.findByText(copy.empty)
+    expect(message.closest('[role="status"]')).toContainElement(
+      screen.getByTestId('ErrorOutlineIcon')
+    )
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    expect(screen.queryByRole('columnheader')).not.toBeInTheDocument()
     expect(screen.getByText('30')).toBeInTheDocument()
     expect(resultCount(0)).toBeInTheDocument()
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: itFilters.remove }))
+    expect(await screen.findByText('Consumer 00')).toBeInTheDocument()
+    expect(screen.getByRole('table')).toBeInTheDocument()
   })
 
   it('renders a genuine overall zero total after a successful empty response', async () => {
@@ -334,6 +346,29 @@ describe('ProviderDashboardConsumerList', () => {
     expect(within(screen.getByText(copy.summary).parentElement!).getByText('0')).toBeInTheDocument()
     expect(resultCount(0)).toBeInTheDocument()
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+  })
+
+  it('keeps pagination available when the current consumer page is out of range', async () => {
+    const user = userEvent.setup()
+    getConsumers.mockImplementation(async ({ offset, limit }) => ({
+      totalConsumers: 15,
+      results: offset >= 15 ? [] : consumers.slice(offset, Math.min(offset + limit, 15)),
+      pagination: { offset, limit, totalCount: 15 },
+    }))
+    await renderPage('it', '?offset=20')
+
+    expect(await screen.findByRole('table')).toBeInTheDocument()
+    expect(screen.queryByText(copy.empty)).not.toBeInTheDocument()
+    expect(getConsumers).toHaveBeenLastCalledWith(
+      expect.objectContaining({ offset: 20, limit: 10 })
+    )
+
+    await user.click(screen.getByRole('button', { name: /previous page/i }))
+    await screen.findByText('Consumer 10')
+    expect(screen.getByText('Consumer 14')).toBeInTheDocument()
+    expect(getConsumers).toHaveBeenLastCalledWith(
+      expect.objectContaining({ offset: 10, limit: 10 })
+    )
   })
 
   it('shows initial loading skeletons without a false zero result', async () => {

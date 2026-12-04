@@ -107,6 +107,7 @@
     }
   },
   "status": {
+    "dashboardWaitingForApproval": "in approvazione",
     "eservice": {
       "PUBLISHED": "attivo",
       "DRAFT": "in bozza",

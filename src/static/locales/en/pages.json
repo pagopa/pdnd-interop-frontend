@@ -1,12 +1,20 @@
 {
   "dashboard": {
+    "empty": {
+      "eservices": "Your organization has no e-services",
+      "createEservice": "Create e-service",
+      "pendingAgreements": "You have no fruition requests to approve",
+      "purposesAwaitingApproval": "You have no purposes to approve",
+      "consumersHeading": "Consumers of your e-services",
+      "consumers": "Your e-services have no consumers"
+    },
     "title": "Dashboard",
     "description": "This page gives you a complete overview of how your e-services are performing and whether any action is needed.",
     "headings": {
       "eservices": "Your e-service status",
       "pendingAgreements": "Fruition requests awaiting approval",
       "purposesAwaitingApproval": "Purposes awaiting approval",
-      "activeAgreements": "Active fruition requests",
+      "activeAgreements": "Consumers of your e-services",
       "agreementsAndPurposes": "Consumer breakdown by fruition status and purpose",
       "average": "Average purposes per e-service"
     },
@@ -19,7 +27,7 @@
     "metrics": {
       "activeAgreementAndPurpose": "organizations with an active fruition request and at least one active purpose",
       "activeAgreementWithoutActivePurpose": "organizations with an active fruition request but no active purpose or a suspended purpose",
-      "activePurposeWithSuspendedAgreement": "organizations with at least one active purpose but a suspended request"
+      "activePurposeWithSuspendedAgreement": "organizations with at least one active purpose\nbut a suspended fruition request"
     },
     "units": {
       "eservices": "total e-services",
@@ -47,7 +55,7 @@
         "loading": "Loading projected e-service consumption",
         "loadError": "Unable to load projected e-service consumption.",
         "retry": "Retry",
-        "empty": "No e-service versions with projected consumption to show.",
+        "empty": "There is no data available for your organization",
         "viewVersion": "View version",
         "viewVersionAriaLabel": "View version {{version}} of {{name}}"
       },
@@ -66,7 +74,7 @@
         "loading": "Loading e-services being archived",
         "loadError": "Unable to load e-services being archived.",
         "retry": "Retry",
-        "empty": "No e-service versions are currently being archived.",
+        "empty": "There are no e-services or versions being archived",
         "viewVersion": "View version",
         "viewVersionAriaLabel": "View version {{version}} of {{name}}",
         "viewUnnumberedVersionAriaLabel": "View the version of {{name}}",
@@ -79,12 +87,12 @@
       "agreements": "View requests for approval",
       "purposesAwaitingApproval": "View purposes for approval",
       "purposesReceived": "View received purposes",
-      "activeAgreements": "View consumer details"
+      "activeAgreements": "View consumer list"
     }
   },
   "providerDashboardConsumerList": {
     "title": "Consumers of your e-services",
-    "description": "View all consumers of your e-services, the number of e-services used and purposes.",
+    "description": "See all consumers of your e-services, how many e-services they use, and how many purposes they have created.",
     "summary": "Total consumers of your e-services",
     "searchPlaceholder": "Search consumer name",
     "export": "Export",
@@ -109,7 +117,7 @@
   },
   "providerDashboardConsumerDetail": {
     "fallbackTitle": "Consumer detail",
-    "description": "View all your e-services used by this entity",
+    "description": "See which of your e-services this entity uses.",
     "summary": "Total e-services used",
     "searchPlaceholder": "Search e-service name",
     "export": "Export",
@@ -120,7 +128,7 @@
     "retry": "Retry",
     "version": "Version {{version}}",
     "goToEService": "View e-service",
-    "goToEServiceDetail": "View e-service {{name}}, version {{version}}",
+    "goToEServiceDetail": "View projected consumption and purposes for e-service {{name}}, version {{version}}",
     "columns": {
       "eservice": "E-service",
       "agreementState": "Agreement state",
@@ -134,6 +142,73 @@
       "DAILY_CALLS_DESC": "Approved daily calls (descending)",
       "DAILY_CALLS_ASC": "Approved daily calls (ascending)"
     }
+  },
+  "providerDashboardConsumerEServiceDetail": {
+    "fallbackTitle": "Consumer detail",
+    "description": "View the projected consumption and the purposes created by the consumer for this e-service.",
+    "breadcrumbManageEService": "Manage E-service",
+    "export": "Export",
+    "summary": {
+      "eservice": "E-service",
+      "consumer": "Consumer",
+      "version": "Version",
+      "eserviceValue": "{{name}}, V{{version}}",
+      "otherVersionsLabel": "Other versions",
+      "otherVersionAriaLabel": "View version {{version}}",
+      "versionShort": "V{{version}}",
+      "threshold": "Threshold per consumer",
+      "approvedCalls": "Estimated total requested calls",
+      "dailyCalls": "{{value}} calls/day",
+      "customizedThreshold": "customized threshold",
+      "attributeTooltip": "{{kind}}: {{name}}",
+      "attributeKind": {
+        "CERTIFIED": "Certified attribute",
+        "CERTIFIED_DISCRETE": "Certified attribute",
+        "DECLARED": "Declared attribute",
+        "VERIFIED": "Verified attribute"
+      },
+      "percentage": "{{value}}%",
+      "percentageAriaLabel": "{{value}}% of the threshold per consumer"
+    },
+    "waitingApproval": {
+      "title": "You have purposes waiting for approval",
+      "description": "This consumer has purposes that require your approval. You can choose whether to approve or reject them.",
+      "descriptionThresholdExceeded": "The active purposes of this consumer exceed the threshold per consumer you defined. You can choose whether to approve or reject them.",
+      "action": "Go to purposes to approve"
+    },
+    "searchPlaceholder": "Search by purpose name",
+    "filters": {
+      "title": "Filter by state",
+      "states": "Purpose state",
+      "selectAll": "Select all",
+      "includeArchived": "Include archived purposes",
+      "stateOptions": {
+        "ACTIVE": "Active",
+        "SUSPENDED": "Suspended",
+        "WAITING_FOR_APPROVAL": "Waiting for approval",
+        "REJECTED": "Rejected"
+      }
+    },
+    "sorting": {
+      "DATE_DESC": "Newest first",
+      "DATE_ASC": "Oldest first",
+      "NAME_ASC": "Purpose name (A-Z)",
+      "NAME_DESC": "Purpose name (Z-A)"
+    },
+    "columns": {
+      "title": "Purpose name",
+      "dailyCalls": "Estimated calls",
+      "state": "Purpose state",
+      "updatedAt": "Request received on",
+      "actions": "Actions"
+    },
+    "tableAriaLabel": "Purposes of {{name}}",
+    "pendingQuotaChange": "You have a pending estimate change request",
+    "goToPurpose": "View purpose {{title}}",
+    "empty": "No purposes found",
+    "noRelationship": "This organization has no purposes for this e-service version.",
+    "loadError": "Could not load the consumer projected consumption and purposes. Try again.",
+    "retry": "Retry"
   },
   "consumerEServiceCatalog": {
     "title": "E-service Catalog",
