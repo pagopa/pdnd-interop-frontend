@@ -4,7 +4,7 @@ import type {
   TenantKind,
   TargetTenantKind,
   ParentTenant,
-  CompactTenant,
+  TenantUnitType,
 } from '@/api/api.generatedTypes'
 
 export function isTenantCertifier(tenant: Tenant) {
@@ -42,7 +42,10 @@ export function formatTenantHierarchy(tenantName: string, parentTenants?: Parent
 }
 
 export function formatHierarchyWithoutParentRoot(
-  tenant: Tenant | CompactTenant,
+  tenant: {
+    name: string
+    subUnitType?: TenantUnitType
+  },
   parentTenants?: ParentTenant[]
 ): string {
   /* Case root: gets the tenant name only */
