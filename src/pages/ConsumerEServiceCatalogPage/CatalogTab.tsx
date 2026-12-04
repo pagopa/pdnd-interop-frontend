@@ -197,13 +197,6 @@ const CatalogTab: React.FC = () => {
         options: producersOptions,
         onTextInputChange: setProducersAutocompleteInput,
       },
-
-      {
-        name: 'producersIds',
-        label: tEservice('filters.providerField.label'),
-        type: 'autocomplete-tenant-single',
-        options: mockCompactOrganizations,
-      },
     ],
     [
       {
