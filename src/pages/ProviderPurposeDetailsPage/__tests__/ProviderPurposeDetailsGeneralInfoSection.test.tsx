@@ -2,6 +2,7 @@ import { renderWithApplicationContext } from '@/utils/testing.utils'
 import { ProviderPurposeDetailsGeneralInfoSection } from '../components/ProviderPurposeDetailsGeneralInfoSection'
 import { createMockPurpose } from '../../../../__mocks__/data/purpose.mocks'
 import type { Purpose } from '@/api/api.generatedTypes'
+import { screen } from '@testing-library/react'
 
 const purpose = createMockPurpose()
 
@@ -129,5 +130,38 @@ describe('ProviderPurposeDetailsGeneralInfoSection', () => {
 
     const templateNameField = screen.getByText('Purpose Template Name')
     expect(templateNameField).toBeInTheDocument()
+  })
+
+  it('should show only the producer name when it has no parent tenants', () => {
+    renderWithApplicationContext(<ProviderPurposeDetailsGeneralInfoSection purpose={purpose} />, {
+      withReactQueryContext: true,
+      withRouterContext: true,
+    })
+
+    expect(screen.getByText('PagoPa S.p.A.')).toBeInTheDocument()
+  })
+
+  it('should show the producer hierarchy from the sub-unit up to the root tenant', () => {
+    const mockPurpose: Purpose = {
+      ...purpose,
+      consumer: {
+        ...purpose.consumer,
+        name: 'Ufficio permessi ZTL',
+        subUnitType: 'UO',
+        parentTenants: [
+          { id: 'aoo-id', name: 'Direzione Mobilità', subUnitType: 'AOO' },
+          { id: 'comune-id', name: 'Comune di Milano' },
+        ],
+      },
+    }
+
+    renderWithApplicationContext(
+      <ProviderPurposeDetailsGeneralInfoSection purpose={mockPurpose} />,
+      { withReactQueryContext: true, withRouterContext: true }
+    )
+
+    expect(
+      screen.getByText('Ufficio permessi ZTL - Direzione Mobilità - Comune di Milano')
+    ).toBeInTheDocument()
   })
 })

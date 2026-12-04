@@ -211,18 +211,22 @@ const DocumentationSection = () => {
         <InformationContainer
           label={t('fields.document')}
           content={
-            <>
-              {descriptor.docs.map((doc) => (
-                <Button
-                  key={doc.id}
-                  startIcon={<AttachFile />}
-                  variant="text"
-                  onClick={() => download(doc)}
-                >
-                  {doc.prettyName}
-                </Button>
-              ))}
-            </>
+            descriptor.docs.length === 0 ? (
+              t('fields.noDocuments')
+            ) : (
+              <>
+                {descriptor.docs.map((doc) => (
+                  <Button
+                    key={doc.id}
+                    startIcon={<AttachFile />}
+                    variant="text"
+                    onClick={() => download(doc)}
+                  >
+                    {doc.prettyName}
+                  </Button>
+                ))}
+              </>
+            )
           }
         />
       </Stack>

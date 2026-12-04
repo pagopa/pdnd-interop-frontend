@@ -10,7 +10,7 @@ const createUseCases = (count: number): CatalogUseCase[] =>
   Array.from({ length: count }, (_, index) => ({
     name: `Use case ${index + 1}`,
     description: `Description ${index + 1}`,
-    slug: `/use-cases/${index + 1}`,
+    slug: `use-case-${index + 1}`,
     fieldId: 'CITIZEN_SERVICES',
     subscribedEservices: [],
     unsubscribedEservices: [],
@@ -51,7 +51,7 @@ describe('UseCasesSection', () => {
 
     expect(screen.getByRole('link', { name: 'readButtonAriaLabel' })).toHaveAttribute(
       'href',
-      useCase.slug
+      `https://api.gov.it/it/esempi-pratici/${useCase.slug}`
     )
   })
 })

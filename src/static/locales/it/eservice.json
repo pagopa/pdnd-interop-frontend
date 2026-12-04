@@ -338,7 +338,8 @@
         "documentation": {
           "title": "Documentazione tecnica",
           "fields": {
-            "document": "Elenco documenti"
+            "document": "Elenco documenti",
+            "noDocuments": "Non sono stati forniti documenti"
           }
         }
       },

@@ -6,6 +6,8 @@ import { Box } from '@mui/system'
 import { collectionIconStyles, stackedStyles } from '../style/eserviceStackedCatalogCardStyle'
 import { EServiceCatalogCardActionButton } from './EServiceCatalogCardActionButton'
 import { useTranslation } from 'react-i18next'
+import { PARENT_QUERY_PARAMS_STATE_KEY } from '@/router'
+import { useOptimisticSearchParams } from 'nuqs/adapters/react-router/v6'
 
 const CollectionIconAvatar: React.FC = () => (
   <Avatar alt="collection icon" sx={collectionIconStyles}>
@@ -28,6 +30,7 @@ export const EServiceStackedCatalogCard: React.FC<EServiceStackedCatalogCardProp
   disabledTooltip,
 }) => {
   const { t } = useTranslation('eservice')
+  const searchParams = useOptimisticSearchParams()
 
   return (
     <Box sx={stackedStyles.container(disabled)}>
@@ -55,6 +58,7 @@ export const EServiceStackedCatalogCard: React.FC<EServiceStackedCatalogCardProp
 
         <CardActions sx={stackedStyles.actions}>
           <EServiceCatalogCardActionButton
+            queryParamsState={{ [PARENT_QUERY_PARAMS_STATE_KEY]: searchParams.toString() }}
             prefetchFn={prefetchFn}
             disabled={disabled}
             to="SUBSCRIBE_ESERVICE_TEMPLATE_INSTANCES_GROUP"

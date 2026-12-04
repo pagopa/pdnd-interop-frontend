@@ -338,7 +338,8 @@
         "documentation": {
           "title": "Technical documentation",
           "fields": {
-            "document": "Documents list"
+            "document": "Documents list",
+            "noDocuments": "No documents were provided"
           }
         }
       },
