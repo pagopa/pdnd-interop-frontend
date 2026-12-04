@@ -87,11 +87,16 @@ const ProviderSaturationRatePage: React.FC = () => {
       title={t('title')}
       description={t('description')}
       dashboardFlow
-      titleAction={
-        <MIButton onClick={() => {}} variant="outlined" startIcon={<UploadFileIcon />}>
-          {tCommon('export')}
-        </MIButton>
-      }
+      topSideActions={[
+        {
+          action: () => alert('ciao'),
+          label: 'prova',
+          variant: 'outlined',
+        },
+        // <MIButton onClick={() => {}} variant="outlined" startIcon={<UploadFileIcon />}>
+        //   {tCommon('export')}
+        // </MIButton>
+      ]}
     >
       <Stack spacing={2} sx={{ pt: 3, pb: 6 }}>
         <InformationContainer

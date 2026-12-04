@@ -6,11 +6,15 @@ import type {
   DelegationKind,
   TenantKind,
   TargetTenantKind,
-  CompactAgreement,
   CompactUser,
   RiskAnalysisReviewMode,
+  CatalogEServiceDescriptor,
 } from '@/api/api.generatedTypes'
-import type { RouteKey } from '@/router'
+import type {
+  EServiceAgreement,
+  EServiceConsumer,
+} from '@/pages/ConsumerEServiceDetailsPage/hooks/useActions'
+import type { NavigationTarget, RouteKey } from '@/router'
 import type { DialogProps as MUIDialogProps } from '@mui/material'
 
 export type DialogContent = {
@@ -28,6 +32,7 @@ export type DialogDefaultProps = {
 
 export type DialogProps =
   | DialogBasicProps
+  | DialogNavigationProps
   | DialogAttributeDetailsProps
   | DialogSessionExpiredProps
   | DialogRejectAgreementProps
@@ -47,7 +52,6 @@ export type DialogProps =
   | DialogRejectDelegatedVersionDraftProps
   | DialogTenantKindEserviceTemplateProps
   | DialogTenantKindPurposeTemplateProps
-  | DialogSelectAgreementConsumerProps
   | DialogRequestPurposeApprovalProps
   | DialogRequestRiskAnalysisCompilationProps
   | DialogEditRiskAnalysisAssignmentProps
@@ -65,6 +69,12 @@ export type DialogProps =
   | DialogBlockArchivingRequestProps
   | DialogDelegatorConfirmArchivingProps
   | DialogDelegatorRejectArchivingProps
+  | DialogCreateAgreementProps
+  | DialogEditAgreementProps
+  | DialogInspectAgreementProps
+  | DialogUpdateAgreementProps
+  | DialogConfirmUpdateAgreementProps
+  | DialogConfirmCreateAgreementProps
 
 export type DialogAttributeDetailsProps = {
   type: 'showAttributeDetails'
@@ -80,11 +90,21 @@ export type DialogBasicProps = DialogDefaultProps & {
   title: string
   description?: string
   descriptionLink?: DialogDescriptionLink
+  cancelLabel?: string
   proceedLabel?: string
   onProceed: VoidFunction
   onCancel?: VoidFunction
   disabled?: boolean
   checkbox?: string
+}
+
+// Navigation confirmations cannot execute arbitrary (potentially mutating) callbacks.
+export type DialogNavigationProps = Pick<
+  DialogBasicProps,
+  'title' | 'description' | 'cancelLabel' | 'proceedLabel' | 'maxWidth'
+> & {
+  type: 'navigation'
+  destination: NavigationTarget
 }
 
 export type DialogRejectAgreementProps = {
@@ -175,28 +195,6 @@ export type DialogRejectDelegatedVersionDraftProps = {
   descriptorId: string
 }
 
-export type DialogSelectAgreementConsumerProps = {
-  type: 'selectAgreementConsumer'
-  action: 'inspect' | 'edit' | 'create'
-  eservice: {
-    id: string
-    name: string
-    producerId: string
-  }
-  descriptor: {
-    id: string
-    version: string
-  }
-  agreements: CompactAgreement[]
-  onSubmitCreate?: ({
-    isOwnEService,
-    delegationId,
-  }: {
-    isOwnEService: boolean
-    delegationId?: string
-  }) => void
-}
-
 export type DialogTenantKindEserviceTemplateProps = {
   type: 'tenantKindEServiceTemplate'
   onConfirm: (tenantKind: TenantKind) => void
@@ -204,7 +202,7 @@ export type DialogTenantKindEserviceTemplateProps = {
 
 export type DialogTenantKindPurposeTemplateProps = {
   type: 'tenantKindPurposeTemplate'
-  onConfirm: (tenantKind: TargetTenantKind, handlesPersonalData: boolean) => void
+  onConfirm: (tenantKind: TargetTenantKind, handlesPersonalData: boolean) => void | Promise<void>
 }
 
 export type DialogRequestPurposeApprovalProps = {
@@ -329,4 +327,45 @@ export type DialogDelegatorRejectArchivingProps = {
   eserviceId: string
   descriptorId?: string
   delegatedName: string
+}
+
+export type DialogCreateAgreementProps = {
+  type: 'createAgreement'
+  eserviceId: string
+  descriptorId: string
+  consumers: EServiceConsumer[]
+}
+
+export type DialogEditAgreementProps = {
+  type: 'editAgreement'
+  consumers: EServiceConsumer[]
+  agreements: EServiceAgreement[]
+}
+
+export type DialogInspectAgreementProps = {
+  type: 'inspectAgreement'
+  consumers: EServiceConsumer[]
+  agreements: EServiceAgreement[]
+}
+
+export type DialogUpdateAgreementProps = {
+  type: 'updateAgreement'
+  eserviceId: string
+  descriptorId: string
+  consumers: EServiceConsumer[]
+  agreements: EServiceAgreement[]
+}
+
+export type DialogConfirmUpdateAgreementProps = {
+  type: 'confirmUpdateAgreement'
+  agreement: EServiceAgreement
+  descriptor: CatalogEServiceDescriptor
+}
+
+export type DialogConfirmCreateAgreementProps = {
+  type: 'confirmCreateAgreement'
+  eserviceId: string
+  consumerId: string
+  descriptorId: string
+  producerId: string
 }

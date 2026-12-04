@@ -63,7 +63,7 @@ const CHIP_COLORS_PURPOSE: Record<PurposeVersionState, MUIColor> = {
 
 const CHIP_COLORS_RISK_ANALYSIS: Record<Exclude<RiskAnalysisSigningState, 'DRAFT'>, MUIColor> = {
   ASSIGNED: 'warning',
-  SUBMITTED: 'info',
+  SUBMITTED: 'warning',
   SIGNED: 'success',
   REJECTED: 'error',
 }
@@ -99,7 +99,10 @@ const chipColors = {
   eserviceTemplate: CHIP_COLORS_E_SERVICE_TEMPLATE,
   purposeTemplate: CHIP_COLORS_PURPOSE_TEMPLATE,
   riskAnalysis: CHIP_COLORS_RISK_ANALYSIS,
-  riskAnalysisList: CHIP_COLORS_RISK_ANALYSIS,
+  riskAnalysisList: {
+    ...CHIP_COLORS_RISK_ANALYSIS,
+    SUBMITTED: 'info',
+  },
 } as const
 
 type StatusChipProps = Omit<ChipProps, 'color' | 'label'> &

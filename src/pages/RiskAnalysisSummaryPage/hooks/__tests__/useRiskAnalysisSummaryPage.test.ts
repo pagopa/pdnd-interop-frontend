@@ -1,5 +1,6 @@
-import { act, renderHook } from '@testing-library/react'
+import { act } from '@testing-library/react'
 import { vi, describe, it, expect, beforeEach } from 'vitest'
+import { renderHookWithApplicationContext } from '@/utils/testing.utils'
 import { useRiskAnalysisSummaryPage } from '../useRiskAnalysisSummaryPage'
 
 const navigateMock = vi.fn()
@@ -21,7 +22,12 @@ vi.mock('@tanstack/react-query', async () => {
 
   return {
     ...actual,
-    useQuery: () => useQueryMock(),
+    useQuery: () => ({
+      isFetchedAfterMount: true,
+      isSuccess: true,
+      isFetching: false,
+      ...useQueryMock(),
+    }),
     queryOptions: actual.queryOptions,
   }
 })
@@ -35,6 +41,12 @@ vi.mock('../../ConsumerPurposeSummaryPage/hooks/useGetConsumerPurposeAlertProps'
   useGetConsumerPurposeAlertProps: () => undefined,
 }))
 
+function renderReview() {
+  return renderHookWithApplicationContext(() => useRiskAnalysisSummaryPage(), {
+    withRouterContext: true,
+  })
+}
+
 describe('useRiskAnalysisSummaryPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -46,7 +58,7 @@ describe('useRiskAnalysisSummaryPage', () => {
       isLoading: false,
     })
 
-    const { result } = renderHook(() => useRiskAnalysisSummaryPage())
+    const { result } = renderReview()
 
     expect(result.current.purposeId).toBe('test-purpose-id')
     expect(result.current.isLoading).toBe(false)
@@ -71,7 +83,7 @@ describe('useRiskAnalysisSummaryPage', () => {
       isLoading: false,
     })
 
-    const { result } = renderHook(() => useRiskAnalysisSummaryPage())
+    const { result } = renderReview()
 
     expect(result.current.isPublishButtonDisabled).toBe(true)
   })
@@ -95,7 +107,7 @@ describe('useRiskAnalysisSummaryPage', () => {
       isLoading: false,
     })
 
-    const { result } = renderHook(() => useRiskAnalysisSummaryPage())
+    const { result } = renderReview()
 
     expect(result.current.isPublishButtonDisabled).toBe(false)
   })
@@ -119,7 +131,7 @@ describe('useRiskAnalysisSummaryPage', () => {
       isLoading: false,
     })
 
-    const { result } = renderHook(() => useRiskAnalysisSummaryPage())
+    const { result } = renderReview()
 
     expect(result.current.isPublishButtonDisabled).toBe(true)
   })
@@ -130,7 +142,7 @@ describe('useRiskAnalysisSummaryPage', () => {
       isLoading: false,
     })
 
-    const { result } = renderHook(() => useRiskAnalysisSummaryPage())
+    const { result } = renderReview()
 
     result.current.handleEditDraft()
 
@@ -139,48 +151,36 @@ describe('useRiskAnalysisSummaryPage', () => {
     })
   })
 
-  it('should navigate on edit draft', () => {
-    useQueryMock.mockReturnValue({
-      data: null,
-      isLoading: false,
-    })
+  it.each([0, 3])(
+    'should pass the displayed metadata version %s without refetching',
+    async (metadataVersion) => {
+      const purpose = {
+        currentVersion: {},
+        metadataVersion,
+        eservice: { mode: 'RECEIVE', descriptor: { state: 'ACTIVE' } },
+        agreement: { state: 'ACTIVE' },
+      }
+      const refetchGetPurpose = vi.fn().mockResolvedValue({ data: purpose, isError: false })
+      useQueryMock.mockReturnValue({
+        data: purpose,
+        isLoading: false,
+        refetch: refetchGetPurpose,
+      })
 
-    const { result } = renderHook(() => useRiskAnalysisSummaryPage())
+      const { result } = renderReview()
 
-    result.current.handleEditDraft()
+      await act(() => result.current.handleApproveDraft())
 
-    expect(navigateMock).toHaveBeenCalledWith('SUBSCRIBE_RISK_ANALYSIS_COMPILE', {
-      params: { purposeId: 'test-purpose-id' },
-    })
-  })
-
-  it('should refetch the purpose and pass its metadata version to the approval dialog', async () => {
-    const purpose = {
-      currentVersion: {},
-      metadataVersion: 3,
-      eservice: { mode: 'RECEIVE', descriptor: { state: 'ACTIVE' } },
-      agreement: { state: 'ACTIVE' },
+      expect(refetchGetPurpose).not.toHaveBeenCalled()
+      expect(openDialogMock).toHaveBeenCalledWith({
+        type: 'approveRiskAnalysis',
+        purposeId: 'test-purpose-id',
+        metadataVersionToSign: metadataVersion,
+      })
     }
-    const refetchGetPurpose = vi.fn().mockResolvedValue({ data: purpose, isError: false })
-    useQueryMock.mockReturnValue({
-      data: purpose,
-      isLoading: false,
-      refetch: refetchGetPurpose,
-    })
+  )
 
-    const { result } = renderHook(() => useRiskAnalysisSummaryPage())
-
-    await act(() => result.current.handleApproveDraft())
-
-    expect(refetchGetPurpose).toHaveBeenCalledTimes(1)
-    expect(openDialogMock).toHaveBeenCalledWith({
-      type: 'approveRiskAnalysis',
-      purposeId: 'test-purpose-id',
-      metadataVersionToSign: 3,
-    })
-  })
-
-  it('should explain that the risk analysis changed instead of opening the approval dialog', async () => {
+  it('should preserve the metadata version captured when opening the dialog after a query update', async () => {
     const purpose = {
       currentVersion: {},
       metadataVersion: 3,
@@ -193,58 +193,79 @@ describe('useRiskAnalysisSummaryPage', () => {
     })
     useQueryMock.mockReturnValue({ data: purpose, isLoading: false, refetch })
 
-    const { result } = renderHook(() => useRiskAnalysisSummaryPage())
+    const { result, rerender } = renderReview()
 
     await act(() => result.current.handleApproveDraft())
 
-    expect(showToastMock).toHaveBeenCalledWith('versionChanged', 'error')
-    expect(openDialogMock).not.toHaveBeenCalled()
+    useQueryMock.mockReturnValue({
+      data: { ...purpose, metadataVersion: 4 },
+      isLoading: false,
+      refetch,
+    })
+    rerender()
+
+    expect(openDialogMock).toHaveBeenCalledExactlyOnceWith({
+      type: 'approveRiskAnalysis',
+      purposeId: 'test-purpose-id',
+      metadataVersionToSign: 3,
+    })
+    expect(refetch).not.toHaveBeenCalled()
+    expect(showToastMock).not.toHaveBeenCalled()
   })
 
-  it.each([
-    { label: 'refetch fails', metadataVersion: 3, refreshedVersion: 4, isError: true },
-    {
-      label: 'original version is missing',
-      metadataVersion: undefined,
-      refreshedVersion: 4,
-      isError: false,
-    },
-    {
-      label: 'refreshed version is missing',
+  it('should keep the reviewed content and version while applying live archival guards', () => {
+    const purpose = {
+      currentVersion: {},
       metadataVersion: 3,
-      refreshedVersion: undefined,
-      isError: false,
-    },
-  ])(
-    'should keep the generic error when $label',
-    async ({ metadataVersion, refreshedVersion, isError }) => {
-      const purpose = {
-        currentVersion: {},
-        metadataVersion,
-        eservice: { mode: 'RECEIVE', descriptor: { state: 'ACTIVE' } },
-        agreement: { state: 'ACTIVE' },
-      }
-      const refetch = vi.fn().mockResolvedValue({
-        data: { ...purpose, metadataVersion: refreshedVersion },
-        isError,
-      })
-      useQueryMock.mockReturnValue({ data: purpose, isLoading: false, refetch })
-
-      const { result } = renderHook(() => useRiskAnalysisSummaryPage())
-
-      await act(() => result.current.handleApproveDraft())
-
-      expect(showToastMock).toHaveBeenCalledWith('error', 'error')
-      expect(openDialogMock).not.toHaveBeenCalled()
+      title: 'Reviewed title',
+      eservice: { mode: 'RECEIVE', descriptor: { state: 'ACTIVE' } },
+      agreement: { state: 'ACTIVE' },
     }
-  )
+    useQueryMock.mockReturnValue({ data: purpose, isLoading: false })
+    const { result, rerender } = renderReview()
 
-  it.each([
-    { signingState: 'SIGNED', expectedMessage: 'alreadyApproved' },
-    { signingState: 'REJECTED', expectedMessage: 'alreadyRejected' },
-  ])(
-    'should show $expectedMessage when the risk analysis is $signingState',
-    async ({ signingState, expectedMessage }) => {
+    const updatedPurpose = {
+      ...purpose,
+      title: 'Updated title',
+      metadataVersion: 4,
+      agreement: { state: 'ARCHIVED' },
+    }
+    useQueryMock.mockReturnValue({ data: updatedPurpose, isLoading: false })
+    rerender()
+
+    expect(result.current.reviewedPurpose).toEqual(purpose)
+    expect(result.current.purpose).toEqual(updatedPurpose)
+    expect(result.current.arePublishOrEditButtonsDisabled).toBe(true)
+    act(() => result.current.handleApproveDraft())
+    expect(openDialogMock).toHaveBeenCalledWith({
+      type: 'approveRiskAnalysis',
+      purposeId: 'test-purpose-id',
+      metadataVersionToSign: 3,
+    })
+  })
+
+  it('should keep the generic error when the displayed metadata version is missing', async () => {
+    const purpose = {
+      currentVersion: {},
+      metadataVersion: undefined,
+      eservice: { mode: 'RECEIVE', descriptor: { state: 'ACTIVE' } },
+      agreement: { state: 'ACTIVE' },
+    }
+    const refetch = vi.fn().mockRejectedValue(new Error('No extra request expected'))
+    useQueryMock.mockReturnValue({ data: purpose, isLoading: false, refetch })
+
+    const { result } = renderReview()
+
+    await act(() => result.current.handleApproveDraft())
+
+    expect(showToastMock).toHaveBeenCalledWith('error', 'error')
+    expect(openDialogMock).not.toHaveBeenCalled()
+    expect(refetch).not.toHaveBeenCalled()
+  })
+
+  it.each(['SIGNED', 'REJECTED'])(
+    'should leave classification of a concurrent %s state to the sign request',
+    async (signingState) => {
       const purpose = {
         currentVersion: {},
         metadataVersion: 3,
@@ -261,12 +282,17 @@ describe('useRiskAnalysisSummaryPage', () => {
       })
       useQueryMock.mockReturnValue({ data: purpose, isLoading: false, refetch })
 
-      const { result } = renderHook(() => useRiskAnalysisSummaryPage())
+      const { result } = renderReview()
 
       await act(() => result.current.handleApproveDraft())
 
-      expect(showToastMock).toHaveBeenCalledWith(expectedMessage, 'error')
-      expect(openDialogMock).not.toHaveBeenCalled()
+      expect(showToastMock).not.toHaveBeenCalled()
+      expect(refetch).not.toHaveBeenCalled()
+      expect(openDialogMock).toHaveBeenCalledWith({
+        type: 'approveRiskAnalysis',
+        purposeId: 'test-purpose-id',
+        metadataVersionToSign: 3,
+      })
     }
   )
 })
