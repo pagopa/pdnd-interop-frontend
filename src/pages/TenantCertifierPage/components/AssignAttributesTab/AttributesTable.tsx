@@ -1,8 +1,11 @@
 import type { RequesterCertifiedAttribute } from '@/api/api.generatedTypes'
 import { NoItemResults } from '@/components/shared/NoItemResults/NoItemResults'
+import { TruncatedText } from '@/components/shared/TruncatedText'
 import { Link } from '@/router'
 import { formatThousands } from '@/utils/format.utils'
+import { formatHierarchyWithoutParentRoot, getRootTenantFromHierarchy } from '@/utils/tenant.utils'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
+import { Stack } from '@mui/material'
 import { MITable, type MITableColumn } from '@pagopa/mui-italia'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
@@ -26,7 +29,26 @@ export const AttributesTable: React.FC<AttributesTableProps> = ({
     {
       id: 'tenant',
       header: t('assigneeTenant'),
-      renderCell: (attribute) => attribute.tenantName,
+      maxWidth: '13.625rem',
+      renderCell: (attribute) => {
+        const rootTenantName = getRootTenantFromHierarchy(attribute.parentTenants)
+
+        return (
+          <Stack spacing={0.5}>
+            <TruncatedText variant="body2">
+              {formatHierarchyWithoutParentRoot(
+                { name: attribute.tenantName, subUnitType: attribute.tenantSubUnitType },
+                attribute.parentTenants
+              )}
+            </TruncatedText>
+            {rootTenantName && (
+              <TruncatedText variant="caption" color="text.secondary">
+                {rootTenantName}
+              </TruncatedText>
+            )}
+          </Stack>
+        )
+      },
     },
     {
       id: 'attribute',
