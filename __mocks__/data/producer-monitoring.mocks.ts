@@ -153,7 +153,12 @@ function getKnownDescriptorFixture(
 ) {
   if (descriptor) {
     if (descriptor.id !== params.descriptorId || descriptor.eservice.id !== params.eserviceId) {
-      throw new NotFoundError('Mock monitoring resource not found')
+      throw new NotFoundError({
+        type: 'about:blank',
+        status: 404,
+        title: 'Not Found',
+        detail: `Descriptor ${params.descriptorId} not found for eService ${params.eserviceId}`,
+      })
     }
     const realEService = { id: descriptor.eservice.id, name: descriptor.eservice.name }
     const versions = descriptor.eservice.descriptors.map(({ id, version }) => ({
@@ -188,7 +193,7 @@ function getKnownDescriptorFixture(
   }
   const fixture = params.eserviceId === eservice.id ? fixtures[params.descriptorId] : undefined
   if (!fixture) {
-    throw new NotFoundError('Mock monitoring resource not found')
+    throw new NotFoundError()
   }
   return fixture
 }
