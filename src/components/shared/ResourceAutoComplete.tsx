@@ -51,7 +51,7 @@ export const ResourceAutoComplete: React.FC<ResourceAutoCompleteProps> = ({
     (candidate: LinkableOption) => {
       const view = viewLinkableCandidate(candidate)
       const labelKey = view.kind === 'ESERVICE' ? 'options.eservice' : 'options.eserviceTemplate'
-      return t(labelKey, { name: view.name, publisher: view.publisherName })
+      return t(labelKey, { name: view.name, publisher: view.publisher.name })
     },
     [t]
   )
