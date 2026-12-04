@@ -1,13 +1,11 @@
 import React from 'react'
-import { PageContainer } from '@/components/layout/containers'
 import { useTranslation } from 'react-i18next'
-import {
-  Filters,
-  Pagination,
-  useAutocompleteTextInput,
-  useFilters,
-  usePagination,
-} from '@pagopa/interop-fe-commons'
+import { useAutocompleteTextInput } from '@pagopa/interop-fe-commons'
+import { FiltersSection } from '@/components/shared/Filters/FiltersSection'
+import { useFilters } from '@/hooks/useFilters'
+import { usePagination } from '@/hooks/usePagination'
+import { MIPagination } from '@pagopa/mui-italia'
+import type { FilterFields } from '@/types/filters.types'
 import type {
   CompactCatalogEService,
   GetCatalogPurposeTemplatesParams,
@@ -19,6 +17,10 @@ import {
   PurposeTemplateCatalogGridSkeleton,
 } from './components/PurposeTemplateCatalogGrid'
 import { EServiceQueries } from '@/api/eservice'
+import { NewPageContainer } from '@/components/layout/containers/NewPageContainer'
+import { Stack } from '@mui/material'
+
+type PurposeTemplateFilters = Omit<GetCatalogPurposeTemplatesParams, 'limit' | 'offset'>
 
 const ConsumerPurposeTemplateCatalogPage: React.FC = () => {
   const { t } = useTranslation('pages', { keyPrefix: 'consumerPurposeTemplatesCatalog' })
@@ -58,10 +60,11 @@ const ConsumerPurposeTemplateCatalogPage: React.FC = () => {
       })),
   })
 
-  const { paginationParams, paginationProps, getTotalPageCount } = usePagination({ limit: 12 })
-  const { filtersParams, ...filtersHandlers } = useFilters<
-    Omit<GetCatalogPurposeTemplatesParams, 'limit' | 'offset'>
-  >([
+  const { paginationParams, paginationProps, getTotalPageCount } = usePagination({
+    limit: 6,
+    limitOptions: [6, 12, 18, 24],
+  })
+  const fields: FilterFields<keyof PurposeTemplateFilters> = [
     {
       name: 'q',
       label: tPurposeTemplate('nameField.label'),
@@ -84,15 +87,22 @@ const ConsumerPurposeTemplateCatalogPage: React.FC = () => {
     {
       name: 'targetTenantKind',
       label: tPurposeTemplate('targetTenantKindField.label'),
-      type: 'autocomplete-multiple',
+      type: 'autocomplete-single',
       options: [
         { label: tPurposeTemplate('targetTenantKindField.values.labelPA'), value: 'PA' },
         { label: tPurposeTemplate('targetTenantKindField.values.labelNotPA'), value: 'PRIVATE' },
       ],
     },
-  ])
+  ]
+  const { filters, ...filtersHandlers } = useFilters<PurposeTemplateFilters>(fields)
 
-  const queryParams: GetCatalogPurposeTemplatesParams = { ...paginationParams, ...filtersParams }
+  const queryParams: GetCatalogPurposeTemplatesParams = {
+    ...paginationParams,
+    q: filters.q || undefined,
+    creatorIds: filters.creatorIds?.length ? filters.creatorIds : undefined,
+    eserviceIds: filters.eserviceIds?.length ? filters.eserviceIds : undefined,
+    targetTenantKind: filters.targetTenantKind || undefined,
+  }
 
   const { data } = useQuery({
     ...PurposeTemplateQueries.getCatalogPurposeTemplates(queryParams),
@@ -100,14 +110,25 @@ const ConsumerPurposeTemplateCatalogPage: React.FC = () => {
   })
 
   return (
-    <PageContainer title={t('title')} description={t('description')}>
-      <Filters {...filtersHandlers} />
-      <PurposeTemplateCatalogWrapper params={queryParams} />
-      <Pagination
-        {...paginationProps}
-        totalPages={getTotalPageCount(data?.pagination.totalCount)}
+    <NewPageContainer title={t('title')} description={t('description')}>
+      <FiltersSection
+        filters={filters}
+        {...filtersHandlers}
+        results={data?.pagination.totalCount}
+        submitButtonVariant="outlined"
       />
-    </PageContainer>
+      <Stack gap={3}>
+        <PurposeTemplateCatalogWrapper params={queryParams} />
+        {data && data.pagination.totalCount !== 0 && (
+          <MIPagination
+            page={paginationProps.page}
+            itemsPerPageOptions={paginationProps.itemsPerPageOptions}
+            count={getTotalPageCount(data.pagination.totalCount)}
+            onChange={(_, page) => paginationProps.onPageChange(page)}
+          />
+        )}
+      </Stack>
+    </NewPageContainer>
   )
 }
 

@@ -3,6 +3,7 @@ import type {
   CatalogEService,
   CatalogEServiceTemplate,
   CompactCatalogEService,
+  CompactOrganization,
   EServiceDoc,
   LinkableResource,
   LinkableResourceRequest,
@@ -26,7 +27,7 @@ export type LinkableResourceView = {
   kind: 'ESERVICE' | 'ESERVICE_TEMPLATE'
   id: string
   name: string
-  publisherName: string
+  publisher: CompactOrganization
 }
 
 export function mergeLinkableCandidates(
@@ -70,13 +71,13 @@ export function viewLinkableResource(resource: LinkableResource): LinkableResour
       kind: 'ESERVICE' as const,
       id: r.eservice.id,
       name: r.eservice.name,
-      publisherName: r.eservice.producer.name,
+      publisher: r.eservice.producer,
     }))
     .with({ resourceKind: 'ESERVICE_TEMPLATE' }, (r) => ({
       kind: 'ESERVICE_TEMPLATE' as const,
       id: r.eserviceTemplate.id,
       name: r.eserviceTemplate.name,
-      publisherName: r.eserviceTemplate.creator.name,
+      publisher: r.eserviceTemplate.creator,
     }))
     .exhaustive()
 }
@@ -87,13 +88,13 @@ export function viewLinkableCandidate(candidate: LinkableOption): LinkableResour
       kind: 'ESERVICE' as const,
       id: c.value.id,
       name: c.value.name,
-      publisherName: c.value.producer.name,
+      publisher: c.value.producer,
     }))
     .with({ resourceKind: 'ESERVICE_TEMPLATE' }, (c) => ({
       kind: 'ESERVICE_TEMPLATE' as const,
       id: c.value.id,
       name: c.value.name,
-      publisherName: c.value.creator.name,
+      publisher: c.value.creator,
     }))
     .exhaustive()
 }
