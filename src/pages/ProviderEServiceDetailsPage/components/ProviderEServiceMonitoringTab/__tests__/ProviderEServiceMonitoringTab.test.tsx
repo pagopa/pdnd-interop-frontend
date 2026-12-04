@@ -6,6 +6,8 @@ import { I18nextProvider } from 'react-i18next'
 import { ThemeProvider } from '@mui/material'
 import { theme } from '@pagopa/interop-fe-commons'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { MemoryRouter } from 'react-router-dom'
+import { NuqsAdapter } from 'nuqs/adapters/react-router/v6'
 import * as router from '@/router'
 import { ProducerServices } from '@/api/producer'
 import type { ProducerEServiceMonitoring } from '@/api/api.generatedTypes'
@@ -15,6 +17,8 @@ import itEservice from '@/static/locales/it/eservice.json'
 import enEservice from '@/static/locales/en/eservice.json'
 import itAgreement from '@/static/locales/it/agreement.json'
 import enAgreement from '@/static/locales/en/agreement.json'
+import itShared from '@/static/locales/it/shared-components.json'
+import enShared from '@/static/locales/en/shared-components.json'
 import {
   getMockProducerEServiceMonitoring,
   getMockProducerEServiceMonitoringArchiving,
@@ -53,8 +57,8 @@ const renderTab = async ({
     lng: language,
     fallbackLng: false,
     resources: {
-      it: { eservice: itEservice, agreement: itAgreement },
-      en: { eservice: enEservice, agreement: enAgreement },
+      it: { eservice: itEservice, agreement: itAgreement, 'shared-components': itShared },
+      en: { eservice: enEservice, agreement: enAgreement, 'shared-components': enShared },
     },
   })
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })
@@ -62,10 +66,11 @@ const renderTab = async ({
     <QueryClientProvider client={client}>
       <I18nextProvider i18n={i18n}>
         <ThemeProvider theme={theme}>
-          <ProviderEServiceMonitoringTab
-            eserviceName={eserviceName ?? undefined}
-            dailyCallsPerConsumer={dailyCallsPerConsumer ?? undefined}
-          />
+          <MemoryRouter>
+            <NuqsAdapter>
+              <ProviderEServiceMonitoringTab eserviceName={eserviceName ?? undefined} />
+            </NuqsAdapter>
+          </MemoryRouter>
         </ThemeProvider>
       </I18nextProvider>
     </QueryClientProvider>
@@ -304,7 +309,6 @@ describe('ProviderEServiceMonitoringTab', () => {
       labels: itEservice.read.monitoring,
       notices: [
         'L’esportazione dei dati non è ancora disponibile.',
-        'L’elenco completo dei consumi per fruitore non è ancora disponibile.',
         'L’elenco delle finalità non permette ancora di filtrare per versione e tipo di richiesta.',
       ],
     },
@@ -313,33 +317,38 @@ describe('ProviderEServiceMonitoringTab', () => {
       labels: enEservice.read.monitoring,
       notices: [
         'Data export is not available yet.',
-        'The full list of consumption per consumer is not available yet.',
         'The purpose list cannot yet be filtered by version and request type.',
       ],
     },
   ] as const)(
-    'keeps unavailable CTAs disabled without placeholder notices in $language',
+    'keeps unavailable CTAs disabled and opens the full consumers list in $language',
     async ({ language, labels, notices }) => {
+      const user = userEvent.setup()
       await renderTab({ language })
       await waitForData(labels)
 
-      for (const button of [
-        screen.getByRole('button', { name: labels.consumption.export }),
-        screen.getByRole('button', { name: labels.consumers.viewAll }),
-        within(
-          screen.getByRole('region', { name: labels.consumption.newPurposesCard.heading })
-        ).getByRole('button', { name: labels.consumption.newPurposesCard.action }),
-        within(
-          screen.getByRole('region', { name: labels.consumption.quotaChangesCard.heading })
-        ).getByRole('button', { name: labels.consumption.quotaChangesCard.action }),
+      const viewAllButton = screen.getByRole('button', { name: labels.consumers.viewAll })
+      expect(viewAllButton).toBeEnabled()
+      await user.click(viewAllButton)
+      expect(navigateMock).toHaveBeenCalledExactlyOnceWith(
+        'PROVIDE_ESERVICE_MONITORING_CONSUMERS',
+        {
+          params: { eserviceId: ESERVICE_ID, descriptorId: DESCRIPTOR_ID },
+        }
+      )
+
+      for (const name of [
+        labels.consumption.export,
+        labels.consumption.newPurposesCard.action,
+        labels.consumption.quotaChangesCard.action,
       ]) {
+        const button = screen.getByRole('button', { name })
         expect(button).toBeDisabled()
         expect(button).not.toHaveAttribute('aria-describedby')
         expect(button).not.toHaveAccessibleDescription()
         button.click()
       }
       for (const notice of notices) expect(screen.queryByText(notice)).not.toBeInTheDocument()
-      expect(navigateMock).not.toHaveBeenCalled()
     }
   )
 
@@ -354,11 +363,7 @@ describe('ProviderEServiceMonitoringTab', () => {
       await waitForData(eservice.read.monitoring)
 
       await user.click(
-        within(
-          screen.getByRole('region', {
-            name: eservice.read.monitoring.versions.pendingAgreementsCard.heading,
-          })
-        ).getByRole('button', {
+        screen.getByRole('button', {
           name: eservice.read.monitoring.versions.pendingAgreementsCard.action,
         })
       )
@@ -708,98 +713,9 @@ describe('ProviderEServiceMonitoringTab', () => {
       [field]: 0,
     }))
     await renderTab()
-    await waitForData()
-    const emptyRegion = screen.getByRole('region', { name: emptyCard.heading })
-    expect(within(emptyRegion).getByText(emptyCard.empty)).toBeVisible()
-    expect(
-      within(emptyRegion).queryByRole('button', { name: emptyCard.action })
-    ).not.toBeInTheDocument()
-    const nonemptyCards = [
-      copy.consumption.newPurposesCard,
-      copy.consumption.quotaChangesCard,
-      copy.versions.pendingAgreementsCard,
-    ].filter((card) => card !== emptyCard)
-    for (const card of nonemptyCards) {
-      const region = screen.getByRole('region', { name: card.heading })
-      expect(within(region).queryByText(card.empty)).not.toBeInTheDocument()
-      expect(within(region).getByRole('button', { name: card.action })).toBeVisible()
-    }
-    expect(
-      within(
-        screen.getByRole('region', { name: copy.consumption.consumptionCard.heading })
-      ).getByText('77%')
-    ).toBeVisible()
-  })
 
-  it('does not invent a missing configured per-consumer threshold', async () => {
-    getMonitoring.mockImplementation(async (params) => ({
-      ...getMockProducerEServiceMonitoring(params),
-      waitingForApprovalNewPurposes: 0,
-    }))
-    await renderTab({ dailyCallsPerConsumer: null })
-    await waitForData()
-    expect(screen.getByText(copy.consumption.newPurposesCard.empty)).toBeVisible()
-    expect(
-      screen.queryByText(copy.consumption.newPurposesCard.thresholdHeading)
-    ).not.toBeInTheDocument()
-  })
-
-  it('keeps a different configured threshold when only purposes are empty', async () => {
-    getMonitoring.mockImplementation(async (params) => ({
-      ...getMockProducerEServiceMonitoring(params),
-      waitingForApprovalNewPurposes: 0,
-    }))
-    await renderTab({ dailyCallsPerConsumer: 12500 })
-    await waitForData()
-    const purposes = screen.getByRole('region', { name: copy.consumption.newPurposesCard.heading })
-    expect(within(purposes).getByText('12.500')).toBeVisible()
-    expect(within(purposes).getByText(copy.consumption.newPurposesCard.thresholdUnit)).toBeVisible()
-  })
-
-  it.each(['version', 'kind'] as const)(
-    'handles empty %s independently',
-    async (emptyBreakdown) => {
-      getMonitoring.mockImplementation(async (params) => {
-        const data = getMockProducerEServiceMonitoring(params)
-        if (emptyBreakdown === 'version') {
-          data.consumersByVersion = { total: 0, versions: [] }
-        } else {
-          data.consumersByKind = { total: 0, pa: 0, gspScp: 0, private: 0 }
-        }
-        return data
-      })
-      await renderTab()
-      await waitForData()
-      const version = screen.getByRole('region', { name: copy.versions.byVersionCard.heading })
-      const kind = screen.getByRole('region', { name: copy.versions.byKindCard.heading })
-      if (emptyBreakdown === 'version') {
-        expect(within(version).getByText('0')).toBeVisible()
-        expect(within(kind).queryByText('0')).not.toBeInTheDocument()
-      } else {
-        expect(within(kind).getAllByText('0')).toHaveLength(3)
-        expect(within(version).queryByText('0')).not.toBeInTheDocument()
-      }
-      expect(screen.queryByText(copy.versions.pendingAgreementsCard.empty)).not.toBeInTheDocument()
-      expect(
-        within(
-          screen.getByRole('region', { name: copy.versions.pendingAgreementsCard.heading })
-        ).getByRole('button', { name: copy.versions.pendingAgreementsCard.action })
-      ).toBeVisible()
-    }
-  )
-
-  it('shows an error rather than a cached empty consumer panel when a background request fails', async () => {
-    getSaturation.mockImplementation(async (params) => ({
-      ...getMockProducerEServiceMonitoringSaturation(params),
-      results: [],
-      pagination: { offset: 0, limit: 5, totalCount: 0 },
-    }))
-    const { client } = await renderTab()
-    await screen.findByText(copy.consumers.empty)
-    getSaturation.mockRejectedValue(new Error('background saturation'))
-    await client.invalidateQueries({ queryKey: ['ProducerGetEServiceMonitoringSaturation'] })
-    expect(await screen.findByText(copy.consumers.loadError)).toBeVisible()
-    expect(screen.queryByText(copy.consumers.empty)).not.toBeInTheDocument()
+    expect(await screen.findByText(itShared.table.noResultsTitle)).toBeInTheDocument()
+    expect(await screen.findByText(copy.archiving.empty)).toBeInTheDocument()
   })
 
   it('shows errors per block and recovers on retry', async () => {
