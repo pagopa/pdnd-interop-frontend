@@ -36,9 +36,13 @@ vi.mock('../../react-hook-form-inputs', () => ({
     mocks.autoMultiple(props)
     return <div data-testid="autocomplete-multiple" />
   },
-  RHFTenantAutoCompleteField: (props: unknown) => {
+  RHFTenantAutoCompleteField: (props: { multiple?: boolean }) => {
     mocks.tenantAutoMultiple(props)
-    return <div data-testid="autocomplete-tenant-multiple" />
+    return (
+      <div
+        data-testid={props.multiple ? 'autocomplete-tenant-multiple' : 'autocomplete-tenant-single'}
+      />
+    )
   },
 }))
 
@@ -183,13 +187,26 @@ describe('FilterField', () => {
     expect(onTextInputChange).toHaveBeenCalledWith('Milano')
   })
 
-  it('renders tenant autocomplete single with multiple disabled', () => {
+  it('renders tenant autocomplete single and forwards text input changes', () => {
+    const onTextInputChange = vi.fn()
     const tenantOptions = [{ id: 'tenant-id', name: 'Comune di Milano' }]
 
-    renderField({ type: 'autocomplete-tenant-single', options: tenantOptions })
+    renderField({
+      type: 'autocomplete-tenant-single',
+      options: tenantOptions,
+      onTextInputChange,
+    })
 
+    expect(screen.getByTestId('autocomplete-tenant-single')).toBeInTheDocument()
     const props = mocks.tenantAutoMultiple.mock.calls[0][0]
-    expect(props).toMatchObject({ name: 'f', options: tenantOptions, multiple: false })
+    expect(props).toMatchObject({
+      name: 'f',
+      label: 'Label',
+      options: tenantOptions,
+      multiple: false,
+    })
+    props.onInputChange('Milano')
+    expect(onTextInputChange).toHaveBeenCalledWith('Milano')
   })
 
   it('does not throw when onTextInputChange is missing', () => {
