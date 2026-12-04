@@ -183,6 +183,15 @@ describe('FilterField', () => {
     expect(onTextInputChange).toHaveBeenCalledWith('Milano')
   })
 
+  it('renders tenant autocomplete single with multiple disabled', () => {
+    const tenantOptions = [{ id: 'tenant-id', name: 'Comune di Milano' }]
+
+    renderField({ type: 'autocomplete-tenant-single', options: tenantOptions })
+
+    const props = mocks.tenantAutoMultiple.mock.calls[0][0]
+    expect(props).toMatchObject({ name: 'f', options: tenantOptions, multiple: false })
+  })
+
   it('does not throw when onTextInputChange is missing', () => {
     renderField({ type: 'autocomplete-single', options })
     const props = mocks.autoSingle.mock.calls[0][0]

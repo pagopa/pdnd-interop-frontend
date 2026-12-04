@@ -24,6 +24,9 @@ const getDefaultValue = (type: string) => {
     .with('autocomplete-tenant-multiple', () => {
       return []
     })
+    .with('autocomplete-tenant-single', () => {
+      return ''
+    })
     .with('numeric', () => {
       return ''
     })

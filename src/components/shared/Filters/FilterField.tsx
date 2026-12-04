@@ -140,5 +140,23 @@ export const FilterField: React.FC<FilterFieldProps> = ({ field }) => {
         />
       )
     })
+    .with('autocomplete-tenant-single', () => {
+      return (
+        <RHFTenantAutoCompleteMultipleField
+          sx={{
+            '& .MuiOutlinedInput-root': {
+              backgroundColor: `${theme.palette.background.paper} !important`,
+            },
+          }}
+          multiple={false}
+          name={field.name}
+          label={field.label}
+          options={(field as TenantAutocompleteFilterFieldOptions).options}
+          onInputChange={(value) => {
+            ;(field as TenantAutocompleteFilterFieldOptions).onTextInputChange?.(value)
+          }}
+        />
+      )
+    })
     .exhaustive()
 }

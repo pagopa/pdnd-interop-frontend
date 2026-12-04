@@ -13,6 +13,7 @@ export type FilterFieldsValues = Record<string, FilterFieldValue>
 export type FilterFieldType =
   | 'autocomplete-multiple'
   | 'autocomplete-tenant-multiple'
+  | 'autocomplete-tenant-single'
   | 'autocomplete-single'
   | 'numeric'
   | 'freetext'
@@ -95,7 +96,7 @@ export type AutocompleteFilterFieldOptions<TName extends string = string> =
 
 export type TenantAutocompleteFilterFieldOptions<TName extends string = string> =
   FilterFieldCommon<TName> & {
-    type: 'autocomplete-tenant-multiple'
+    type: 'autocomplete-tenant-multiple' | 'autocomplete-tenant-single'
     options: CompactTenant[]
     onTextInputChange?: (value: string) => void
   }

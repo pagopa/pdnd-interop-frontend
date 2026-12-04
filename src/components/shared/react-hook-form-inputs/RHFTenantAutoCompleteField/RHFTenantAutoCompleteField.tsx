@@ -15,16 +15,12 @@ import RHFNewAutocompleteBase, {
 import { MIAvatar } from '@pagopa/mui-italia'
 
 export type RHFTenantAutoCompleteMultipleFieldProps = Omit<
-  RHFNewAutocompleteBaseProps<CompactTenant, true>,
-  | 'options'
-  | 'onChange'
-  | 'value'
-  | 'multiple'
-  | 'getOptionLabel'
-  | 'renderOption'
-  | 'setInternalState'
+  RHFNewAutocompleteBaseProps<CompactTenant, boolean>,
+  'options' | 'onChange' | 'value' | 'getOptionLabel' | 'renderOption' | 'setInternalState'
 > & {
   options: CompactTenant[]
+  /** Defaults to true. When false, a single tenant can be selected and the form value is its id (or null). */
+  multiple?: boolean
 }
 
 const tenantLevelClampSx = {
@@ -90,37 +86,74 @@ function TenantOption({ tenant }: { tenant: CompactTenant }) {
 
 export function RHFTenantAutoCompleteMultipleField({
   options,
+  multiple = true,
   ...props
 }: RHFTenantAutoCompleteMultipleFieldProps) {
   const { watch } = useFormContext()
-  const watchedValues = watch(props.name) as Array<string> | undefined
+  const watchedValue = watch(props.name) as string[] | string | null | undefined
 
-  const [internalState, setInternalState] = React.useState<CompactTenant[]>([])
+  const [internalState, setInternalState] = React.useState<CompactTenant[] | CompactTenant | null>(
+    multiple ? [] : null
+  )
 
   React.useEffect(() => {
     setInternalState((currentState) => {
-      const nextState = (watchedValues ?? []).map((selectedValue) => {
-        const availableOption = options.find(({ id }) => id === selectedValue)
-        const previousOption = currentState.find(({ id }) => id === selectedValue)
+      const currentOptions = Array.isArray(currentState)
+        ? currentState
+        : currentState
+          ? [currentState]
+          : []
 
-        return availableOption ?? previousOption ?? { id: selectedValue, name: selectedValue }
-      })
+      const resolve = (selectedValue: string): CompactTenant =>
+        options.find(({ id }) => id === selectedValue) ??
+        currentOptions.find(({ id }) => id === selectedValue) ?? {
+          id: selectedValue,
+          name: selectedValue,
+        }
+
+      const selectedValues = Array.isArray(watchedValue)
+        ? watchedValue
+        : watchedValue
+          ? [watchedValue]
+          : []
+
+      const nextState = multiple
+        ? selectedValues.map(resolve)
+        : selectedValues[0]
+          ? resolve(selectedValues[0])
+          : null
 
       return isEqual(currentState, nextState) ? currentState : nextState
     })
-  }, [options, watchedValues])
+  }, [options, watchedValue, multiple])
+
+  // In single mode the library does not derive the input text from the value, so it is controlled here
+  const selectedLabel =
+    !multiple && internalState && !Array.isArray(internalState)
+      ? formatTenantHierarchy(internalState.name, internalState.parentTenants)
+      : ''
+  const [typedText, setTypedText] = React.useState<{ forLabel: string; text: string } | null>(null)
+  const inputValue = typedText?.forLabel === selectedLabel ? typedText.text : selectedLabel
 
   return (
     <RHFNewAutocompleteBase
-      multiple
       {...props}
+      {...(multiple
+        ? {}
+        : {
+            inputValue,
+            onInputChange: (text: string) => setTypedText({ forLabel: selectedLabel, text }),
+          })}
+      multiple={multiple}
       options={options}
       //a11y: accessibility label for the autocomplete field
       getOptionLabel={(tenant) => formatTenantHierarchy(tenant.name, tenant.parentTenants)}
       isOptionEqualToValue={(option, value) => option.id === value.id}
-      getOptionValue={(data) => data.map((tenant) => tenant.id)}
+      getOptionValue={(data) =>
+        Array.isArray(data) ? data.map((tenant) => tenant.id) : (data?.id ?? null)
+      }
       value={internalState}
-      showSelectionCountOnly
+      showSelectionCountOnly={multiple}
       setInternalState={setInternalState}
       renderOption={(tenant) => <TenantOption tenant={tenant} />}
     />

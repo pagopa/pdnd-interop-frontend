@@ -69,6 +69,9 @@ const getParsers = <T>(
       .with('autocomplete-tenant-multiple', () => {
         parsers[field.name] = parseAsArrayOf(parseAsString)
       })
+      .with('autocomplete-tenant-single', () => {
+        parsers[field.name] = parseAsString
+      })
 
       .with('select-single', () => {
         parsers[field.name] = parseAsStringLiteral(

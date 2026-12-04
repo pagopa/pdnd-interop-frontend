@@ -326,4 +326,68 @@ describe('RHFTenantAutoCompleteMultipleField', () => {
     await user.click(screen.getByRole('button', { name: 'Submit' }))
     await waitFor(() => expect(onSubmit.mock.calls.at(-1)?.[0]).toEqual({ tenantIds: [] }))
   })
+
+  describe('single selection', () => {
+    function SingleForm({
+      defaultValue = null,
+      onSubmit = vi.fn(),
+    }: {
+      defaultValue?: string | null
+      onSubmit?: (values: { tenantId: string | null }) => void
+    }) {
+      const form = useForm<{ tenantId: string | null }>({
+        defaultValues: { tenantId: defaultValue },
+      })
+      return (
+        <FormProvider {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
+            <RHFTenantAutoCompleteMultipleField
+              name="tenantId"
+              label="Cerca per erogatore"
+              options={tenants}
+              multiple={false}
+            />
+            <button type="submit">Submit</button>
+          </form>
+        </FormProvider>
+      )
+    }
+
+    it('selects a single tenant and submits its id', async () => {
+      const user = userEvent.setup()
+      const onSubmit = vi.fn()
+      renderWithApplicationContext(<SingleForm onSubmit={onSubmit} />, {})
+
+      await user.click(screen.getByRole('combobox', { name: 'Cerca per erogatore' }))
+      await user.click(screen.getByRole('option', { name: 'PagoPA S.p.A.' }))
+
+      expect(screen.getByRole('combobox', { name: 'Cerca per erogatore' })).toHaveValue(
+        'PagoPA S.p.A.'
+      )
+
+      await user.click(screen.getByRole('button', { name: 'Submit' }))
+      await waitFor(() => expect(onSubmit.mock.calls[0][0]).toEqual({ tenantId: 'pagopa-id' }))
+    })
+
+    it('replaces the previous selection instead of adding to it', async () => {
+      const user = userEvent.setup()
+      const onSubmit = vi.fn()
+      renderWithApplicationContext(<SingleForm defaultValue="pagopa-id" onSubmit={onSubmit} />, {})
+
+      await waitFor(() =>
+        expect(screen.getByRole('combobox', { name: 'Cerca per erogatore' })).toHaveValue(
+          'PagoPA S.p.A.'
+        )
+      )
+
+      await user.clear(screen.getByRole('combobox', { name: 'Cerca per erogatore' }))
+      await user.click(screen.getByRole('option', { name: 'Direzione Mobilità Comune di Milano' }))
+      expect(screen.queryByRole('button', { name: /Delete/ })).not.toBeInTheDocument()
+
+      await user.click(screen.getByRole('button', { name: 'Submit' }))
+      await waitFor(() =>
+        expect(onSubmit.mock.calls.at(-1)?.[0]).toEqual({ tenantId: 'direzione-mobilita-id' })
+      )
+    })
+  })
 })
