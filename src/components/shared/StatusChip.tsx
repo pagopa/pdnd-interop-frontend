@@ -93,6 +93,7 @@ const chipColors = {
   eservice: CHIP_COLORS_E_SERVICE,
   descriptor: CHIP_COLORS_DESCRIPTOR,
   agreement: CHIP_COLORS_AGREEMENT,
+  agreementState: CHIP_COLORS_AGREEMENT,
   purpose: CHIP_COLORS_PURPOSE,
   delegation: CHIP_COLORS_DELEGATION,
   eserviceTemplate: CHIP_COLORS_E_SERVICE_TEMPLATE,
@@ -121,8 +122,20 @@ type StatusChipProps = Omit<ChipProps, 'color' | 'label'> &
         agreement: Agreement | AgreementListEntry
       }
     | {
+        for: 'agreementState'
+        state: AgreementState
+        waitingForApprovalLabel?: string
+      }
+    | {
         for: 'purpose'
         purpose: Purpose
+      }
+    | {
+        for: 'purposeState'
+        state: PurposeVersionState
+        suspendedByConsumer?: boolean
+        suspendedByProducer?: boolean
+        waitingForApprovalLabel?: string
       }
     | {
         for: 'delegation'
@@ -191,9 +204,24 @@ export const StatusChip: React.FC<StatusChipProps> = (props) => {
     'isActiveDescriptor',
     'isDraftToCorrect',
     'attributeKey',
+    'suspendedByConsumer',
+    'suspendedByProducer',
+    'waitingForApprovalLabel',
   ])
 
   return match(props)
+    .with({ for: 'agreementState' }, ({ state, waitingForApprovalLabel }) => (
+      <Chip
+        size="small"
+        label={
+          state === 'PENDING' && waitingForApprovalLabel
+            ? waitingForApprovalLabel
+            : t(`status.agreement.${state}`)
+        }
+        color={chipColors.agreementState[state]}
+        {...chipProps}
+      />
+    ))
     .with({ for: 'agreement' }, ({ agreement }) => (
       <Stack direction="row" spacing={1}>
         {getAgreementChipState(agreement, t).map(({ label, color }, i) => (
@@ -202,6 +230,36 @@ export const StatusChip: React.FC<StatusChipProps> = (props) => {
       </Stack>
     ))
     .with({ for: 'purpose' }, ({ purpose }) => <PurposeStatusChip purpose={purpose} />)
+    .with(
+      { for: 'purposeState' },
+      ({ state, suspendedByConsumer, suspendedByProducer, waitingForApprovalLabel }) => {
+        const suspendedLabels =
+          state === 'SUSPENDED'
+            ? [
+                suspendedByProducer && t('status.agreement.frontendStatus.suspendedByProducer'),
+                suspendedByConsumer && t('status.agreement.frontendStatus.suspendedByConsumer'),
+              ].filter((label): label is string => Boolean(label))
+            : []
+        const defaultLabel =
+          state === 'WAITING_FOR_APPROVAL' && waitingForApprovalLabel
+            ? waitingForApprovalLabel
+            : t(`status.purpose.${state}`)
+        const labels = suspendedLabels.length > 0 ? suspendedLabels : [defaultLabel]
+        return (
+          <Stack component="span" direction="row" spacing={1}>
+            {labels.map((label) => (
+              <Chip
+                key={label}
+                size="small"
+                label={label}
+                color={chipColors.purpose[state]}
+                {...chipProps}
+              />
+            ))}
+          </Stack>
+        )
+      }
+    )
     .with({ for: 'eservice' }, (p) => {
       const remappedState: EServiceDescriptorState = match(p.state)
         .with('ARCHIVING', () => 'PUBLISHED' as const)

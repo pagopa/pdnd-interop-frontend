@@ -1,5 +1,6 @@
 import React from 'react'
 import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { vi, describe, it, expect, beforeEach } from 'vitest'
 import { mockUseJwt, renderWithApplicationContext } from '@/utils/testing.utils'
 import ProviderEServiceDetailsPage from '../ProviderEServiceDetails.page'
@@ -70,6 +71,22 @@ vi.mock('../components/ProviderEServiceKeychainsTab/ProviderEServiceKeychainsTab
   ProviderEserviceKeychainsTab: () => <div data-testid="eservice-keychains-tab" />,
 }))
 
+vi.mock('../components/ProviderEServiceMonitoringTab/ProviderEServiceMonitoringTab', () => ({
+  ProviderEServiceMonitoringTab: ({
+    eserviceName,
+    dailyCallsPerConsumer,
+  }: {
+    eserviceName?: string
+    dailyCallsPerConsumer?: number
+  }) => (
+    <div
+      data-testid="eservice-monitoring-tab"
+      data-eservice-name={eserviceName}
+      data-daily-calls-per-consumer={dailyCallsPerConsumer}
+    />
+  ),
+}))
+
 vi.mock('../components/ProviderEServiceDetailsTab/ProviderEServiceDetailsAlerts', () => ({
   ProviderEServiceDetailsAlerts: ({ onViewKeychains }: { onViewKeychains?: () => void }) => (
     <div data-testid="alerts" data-has-view-keychains={String(Boolean(onViewKeychains))} />
@@ -102,6 +119,7 @@ describe('ProviderEServiceDetailsPage', () => {
         id: 'descriptor-id',
         version: '1',
         state: 'PUBLISHED',
+        dailyCallsPerConsumer: 2000,
         eservice: {
           name: 'E-Service Name',
           descriptors: [{ id: 'descriptor-id', state: 'PUBLISHED', version: '1' }],
@@ -110,11 +128,28 @@ describe('ProviderEServiceDetailsPage', () => {
     })
   })
 
+  it('passes the loaded e-service name and configured threshold to monitoring', () => {
+    renderPage('?tab=monitoring')
+    expect(screen.getByTestId('eservice-monitoring-tab')).toHaveAttribute(
+      'data-eservice-name',
+      'E-Service Name'
+    )
+    expect(screen.getByTestId('eservice-monitoring-tab')).toHaveAttribute(
+      'data-daily-calls-per-consumer',
+      '2000'
+    )
+  })
+
   it('shows both tabs and wires the view-keychains action for admin users', () => {
     renderPage()
 
     expect(screen.getByRole('tab', { name: 'tabs.eserviceDetails' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'tabs.keychain' })).toBeInTheDocument()
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+      'tabs.eserviceDetails',
+      'tabs.keychain',
+      'tabs.monitoring',
+    ])
     expect(screen.getByTestId('alerts')).toHaveAttribute('data-has-view-keychains', 'true')
   })
 
@@ -136,6 +171,25 @@ describe('ProviderEServiceDetailsPage', () => {
     expect(screen.getByRole('tab', { name: 'tabs.eserviceDetails' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'tabs.keychain' })).toBeInTheDocument()
     expect(screen.getByTestId('alerts')).toHaveAttribute('data-has-view-keychains', 'true')
+  })
+
+  it.each([
+    ['admin', {}],
+    ['support', { isAdmin: false, isSupport: true }],
+    ['security operator', { isAdmin: false, isOperatorSecurity: true }],
+  ])('preserves an authorized keychains deep link for %s users', (_, jwt) => {
+    mockUseJwt(jwt)
+
+    const { onUrlUpdate } = renderPage('?tab=keychains&filter=active')
+
+    expect(screen.getByRole('tab', { name: 'tabs.keychain' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
+    expect(screen.getByRole('tabpanel', { name: 'tabs.keychain' })).toBeInTheDocument()
+    expect(screen.queryByRole('tabpanel', { name: 'tabs.eserviceDetails' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('tabpanel', { name: 'tabs.monitoring' })).not.toBeInTheDocument()
+    expect(onUrlUpdate).not.toHaveBeenCalled()
   })
 
   it('hides the keychain tab and view-keychains action from API operators', () => {
@@ -161,16 +215,117 @@ describe('ProviderEServiceDetailsPage', () => {
     )
   })
 
-  it('hides the tabs and the view-keychains action for viewer users', () => {
+  it('shows details and monitoring tabs but hides keychains for viewer users', () => {
     mockUseJwt({ isAdmin: false, isViewer: true })
 
     renderPage()
 
-    expect(screen.queryByRole('tab', { name: 'tabs.eserviceDetails' })).not.toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'tabs.eserviceDetails' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
+    expect(screen.getByRole('tab', { name: 'tabs.monitoring' })).toBeInTheDocument()
     expect(screen.queryByRole('tab', { name: 'tabs.keychain' })).not.toBeInTheDocument()
     expect(screen.queryByTestId('eservice-keychains-tab')).not.toBeInTheDocument()
     expect(screen.getByTestId('eservice-details-tab')).toBeInTheDocument()
+    expect(screen.queryByTestId('eservice-monitoring-tab')).not.toBeInTheDocument()
     expect(screen.getByTestId('alerts')).toHaveAttribute('data-has-view-keychains', 'false')
+  })
+
+  it.each([
+    ['admin', {}],
+    ['support', { isAdmin: false, isSupport: true }],
+    ['API operator', { isAdmin: false, isOperatorAPI: true }],
+    ['security operator', { isAdmin: false, isOperatorSecurity: true }],
+    ['viewer', { isAdmin: false, isViewer: true }],
+  ])('opens the monitoring tab from ?tab=monitoring for %s users', (_, jwt) => {
+    mockUseJwt(jwt)
+
+    const { onUrlUpdate } = renderPage('?tab=monitoring&filter=active')
+
+    expect(screen.getByRole('tab', { name: 'tabs.monitoring' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
+    expect(screen.getByTestId('eservice-monitoring-tab')).toBeInTheDocument()
+    expect(screen.queryByTestId('eservice-details-tab')).not.toBeInTheDocument()
+    // The testing adapter reads its own searchParams, not the unrelated memory router.
+    expect(onUrlUpdate).not.toHaveBeenCalled()
+  })
+
+  it('writes the selected tab, clears tab-specific filters and preserves unrelated query params', async () => {
+    const user = userEvent.setup()
+    const { onUrlUpdate } = renderPage(
+      '?offset=20&signingStates=signed&eservicesIds=service-1&filter=active'
+    )
+
+    await user.click(screen.getByRole('tab', { name: 'tabs.monitoring' }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('tab', { name: 'tabs.monitoring' })).toHaveAttribute(
+        'aria-selected',
+        'true'
+      )
+      expect(Object.fromEntries(onUrlUpdate.mock.lastCall?.[0].searchParams ?? [])).toEqual({
+        tab: 'monitoring',
+        filter: 'active',
+      })
+    })
+    expect(screen.getByTestId('eservice-monitoring-tab')).toBeInTheDocument()
+    expect(screen.queryByTestId('eservice-details-tab')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('tab', { name: 'tabs.eserviceDetails' }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('tab', { name: 'tabs.eserviceDetails' })).toHaveAttribute(
+        'aria-selected',
+        'true'
+      )
+      expect(Object.fromEntries(onUrlUpdate.mock.lastCall?.[0].searchParams ?? [])).toEqual({
+        tab: 'eserviceDetails',
+        filter: 'active',
+      })
+    })
+    expect(screen.getByTestId('eservice-details-tab')).toBeInTheDocument()
+  })
+
+  it.each(['unknown', ''])(
+    'normalizes invalid tab=%s to the e-service details tab',
+    async (tab) => {
+      const { onUrlUpdate } = renderPage(`?tab=${tab}&filter=active&offset=20`)
+
+      expect(screen.getByTestId('eservice-details-tab')).toBeInTheDocument()
+      expect(screen.queryByTestId('eservice-monitoring-tab')).not.toBeInTheDocument()
+      expect(screen.getByRole('tab', { name: 'tabs.eserviceDetails' })).toHaveAttribute(
+        'aria-selected',
+        'true'
+      )
+      await waitFor(() =>
+        expect(Object.fromEntries(onUrlUpdate.mock.lastCall?.[0].searchParams ?? [])).toEqual({
+          tab: 'eserviceDetails',
+          filter: 'active',
+        })
+      )
+    }
+  )
+
+  it('keeps normalizing the keychains tab for viewer users', async () => {
+    mockUseJwt({ isAdmin: false, isViewer: true })
+
+    const { onUrlUpdate } = renderPage('?tab=keychains&filter=active')
+
+    expect(screen.queryByTestId('eservice-keychains-tab')).not.toBeInTheDocument()
+    expect(screen.getByTestId('eservice-details-tab')).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'tabs.eserviceDetails' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
+    await waitFor(() =>
+      expect(Object.fromEntries(onUrlUpdate.mock.lastCall?.[0].searchParams ?? [])).toEqual({
+        tab: 'eserviceDetails',
+        filter: 'active',
+      })
+    )
   })
 
   it('does not show the delegator archiving alert when the descriptor is ARCHIVED and the request targets the current descriptor', () => {

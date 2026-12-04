@@ -5,6 +5,10 @@ import { Box } from '@mui/material'
 import {
   PartyRegistryPage,
   ConsumerEServiceCatalogPage,
+  ProviderDashboardPage,
+  ProviderDashboardConsumerList,
+  ProviderDashboardConsumerDetail,
+  ProviderDashboardConsumerEServiceDetail,
   ProviderEServiceListPage,
   ProviderAgreementsListPage,
   ConsumerAgreementsListPage,
@@ -83,6 +87,7 @@ import RiskAnalysisRejectThankYouPage from '@/pages/RiskAnalysisRejectThankYouPa
 
 import { z } from 'zod'
 import { AuthHooks } from '@/api/auth'
+import { ProviderSaturationRatePage } from '@/pages/ProviderSaturationRatePage'
 import { isLocalIdentitySelectionEnabled } from '@/config/local-development'
 
 const languages = ['it', 'en'] as const
@@ -187,6 +192,64 @@ export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new In
     key: 'PROVIDE_ESERVICE_MANAGE',
     path: '/erogazione/e-service/:eserviceId/:descriptorId',
     element: <ProviderEServiceDetailsPage />,
+    public: false,
+    hideSideNav: false,
+    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+  })
+  .addRoute({
+    // Monitoring-origin alias: nested under PROVIDE_ESERVICE_MANAGE so breadcrumbs derive from the URL.
+    key: 'PROVIDE_ESERVICE_MONITORING_CONSUMER_DETAIL',
+    path: '/erogazione/e-service/:eserviceId/:descriptorId/monitoraggio/fruitori/:consumerId',
+    element: <ProviderDashboardConsumerEServiceDetail origin="monitoring" />,
+    public: false,
+    hideSideNav: false,
+    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+  })
+  .addRoute({
+    key: 'PROVIDE_DASHBOARD',
+    path: '/erogazione/panoramica',
+    element: <ProviderDashboardPage />,
+    public: false,
+    hideSideNav: false,
+    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+  })
+  .addRoute({
+    key: 'PROVIDE_DASHBOARD_CONSUMERS',
+    path: '/erogazione/panoramica/fruitori',
+    element: <ProviderDashboardConsumerList />,
+    public: false,
+    hideSideNav: false,
+    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+  })
+  .addRoute({
+    key: 'PROVIDE_DASHBOARD_CONSUMER_DETAIL_LEGACY',
+    path: '/erogazione/panoramica/fruitori/dettaglio',
+    redirect: 'PROVIDE_DASHBOARD_CONSUMERS',
+    public: false,
+    hideSideNav: false,
+    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+  })
+  .addRoute({
+    key: 'PROVIDE_DASHBOARD_CONSUMER_DETAIL',
+    path: '/erogazione/panoramica/fruitori/:consumerId',
+    element: <ProviderDashboardConsumerDetail />,
+    public: false,
+    hideSideNav: false,
+    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+  })
+  .addRoute({
+    // Dashboard-origin alias: nested under PROVIDE_DASHBOARD_CONSUMER_DETAIL so breadcrumbs derive from the URL.
+    key: 'PROVIDE_DASHBOARD_CONSUMER_ESERVICE_DETAIL',
+    path: '/erogazione/panoramica/fruitori/:consumerId/e-service/:eserviceId/:descriptorId',
+    element: <ProviderDashboardConsumerEServiceDetail origin="dashboard" />,
+    public: false,
+    hideSideNav: false,
+    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+  })
+  .addRoute({
+    key: 'PROVIDE_SATURATION_RATE',
+    path: '/erogazione/panoramica/tasso-di-saturazione',
+    element: <ProviderSaturationRatePage />,
     public: false,
     hideSideNav: false,
     authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
