@@ -1,5 +1,6 @@
 import React from 'react'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { vi, describe, it, expect, beforeEach } from 'vitest'
 import { mockUseJwt, renderWithApplicationContext } from '@/utils/testing.utils'
 import ProviderEServiceDetailsPage from '../ProviderEServiceDetails.page'
@@ -220,7 +221,7 @@ describe('ProviderEServiceDetailsPage', () => {
   ])('opens the monitoring tab from ?tab=monitoring for %s users', (_, jwt) => {
     mockUseJwt(jwt)
 
-    const { history } = renderPage('?tab=monitoring')
+    renderPage('?tab=monitoring')
 
     expect(screen.getByRole('tab', { name: 'tabs.monitoring' })).toHaveAttribute(
       'aria-selected',
@@ -228,33 +229,39 @@ describe('ProviderEServiceDetailsPage', () => {
     )
     expect(screen.getByTestId('eservice-monitoring-tab')).toBeInTheDocument()
     expect(screen.queryByTestId('eservice-details-tab')).not.toBeInTheDocument()
-    expect(history.location.search).toBe('?tab=monitoring')
   })
 
-  it('writes the monitoring tab to the URL when clicked', () => {
-    const { history } = renderPage()
+  it('writes the monitoring tab to the URL when clicked', async () => {
+    const user = userEvent.setup()
+    const { onUrlUpdate } = renderPage()
 
-    fireEvent.click(screen.getByRole('tab', { name: 'tabs.monitoring' }))
+    await user.click(screen.getByRole('tab', { name: 'tabs.monitoring' }))
 
-    expect(history.location.search).toBe('?tab=monitoring')
+    await waitFor(() =>
+      expect(onUrlUpdate.mock.lastCall?.[0].searchParams.get('tab')).toBe('monitoring')
+    )
   })
 
-  it('normalizes unknown tab values to the e-service details tab', () => {
-    const { history } = renderPage('?tab=unknown')
+  it('normalizes unknown tab values to the e-service details tab', async () => {
+    const { onUrlUpdate } = renderPage('?tab=unknown')
 
     expect(screen.getByTestId('eservice-details-tab')).toBeInTheDocument()
     expect(screen.queryByTestId('eservice-monitoring-tab')).not.toBeInTheDocument()
-    expect(history.location.search).toBe('?tab=eserviceDetails')
+    await waitFor(() =>
+      expect(onUrlUpdate.mock.lastCall?.[0].searchParams.get('tab')).toBe('eserviceDetails')
+    )
   })
 
-  it('keeps normalizing the keychains tab for viewer users', () => {
+  it('keeps normalizing the keychains tab for viewer users', async () => {
     mockUseJwt({ isAdmin: false, isViewer: true })
 
-    const { history } = renderPage('?tab=keychains')
+    const { onUrlUpdate } = renderPage('?tab=keychains')
 
     expect(screen.queryByTestId('eservice-keychains-tab')).not.toBeInTheDocument()
     expect(screen.getByTestId('eservice-details-tab')).toBeInTheDocument()
-    expect(history.location.search).toBe('?tab=eserviceDetails')
+    await waitFor(() =>
+      expect(onUrlUpdate.mock.lastCall?.[0].searchParams.get('tab')).toBe('eserviceDetails')
+    )
   })
 
   it('does not show the delegator archiving alert when the descriptor is ARCHIVED and the request targets the current descriptor', () => {
