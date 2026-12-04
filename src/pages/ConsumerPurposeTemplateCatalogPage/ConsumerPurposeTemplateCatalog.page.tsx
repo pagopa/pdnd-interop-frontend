@@ -115,6 +115,7 @@ const ConsumerPurposeTemplateCatalogPage: React.FC = () => {
         filters={filters}
         {...filtersHandlers}
         results={data?.pagination.totalCount}
+        submitButtonVariant="outlined"
       />
       <Stack gap={3}>
         <PurposeTemplateCatalogWrapper params={queryParams} />

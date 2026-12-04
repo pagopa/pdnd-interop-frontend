@@ -190,6 +190,7 @@ export const ConsumerPurposeTemplateLinkedResourceTable: React.FC<
         filters={filters}
         {...filtersHandlers}
         results={linkableResources?.pagination.totalCount}
+        submitButtonVariant="outlined"
       />
       <MITable
         columns={columns}
