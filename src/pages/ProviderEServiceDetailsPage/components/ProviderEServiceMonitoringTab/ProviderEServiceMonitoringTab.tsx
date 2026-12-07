@@ -310,22 +310,24 @@ export function ProviderEServiceMonitoringTab({
             onRetry={() => refetch()}
             pagination={tablePagination}
           />
-          <Stack spacing={0.5} alignItems="flex-start" sx={{ mt: 2 }}>
-            <MIButton
-              type="button"
-              variant="text"
-              color="primary"
-              endIcon={<ArrowForward />}
-              aria-describedby={viewAllDescriptionId}
-              onClick={() =>
-                navigate('PROVIDE_ESERVICE_MONITORING_CONSUMERS', {
-                  params: { eserviceId, descriptorId },
-                })
-              }
-            >
-              {t('consumers.viewAll')}
-            </MIButton>
-          </Stack>
+          {data && data.pagination.totalCount !== 0 && (
+            <Stack spacing={0.5} alignItems="flex-start" sx={{ mt: 2 }}>
+              <MIButton
+                type="button"
+                variant="text"
+                color="primary"
+                endIcon={<ArrowForward />}
+                aria-describedby={viewAllDescriptionId}
+                onClick={() =>
+                  navigate('PROVIDE_ESERVICE_MONITORING_CONSUMERS', {
+                    params: { eserviceId, descriptorId },
+                  })
+                }
+              >
+                {t('consumers.viewAll')}
+              </MIButton>
+            </Stack>
+          )}
         </SectionContainer>
       </Box>
       <Box component="section" aria-labelledby={versionsTitleId} sx={{ mt: 6 }}>

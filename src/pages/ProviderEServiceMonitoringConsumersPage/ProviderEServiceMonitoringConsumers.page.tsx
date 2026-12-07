@@ -143,7 +143,8 @@ const ProviderEServiceMonitoringConsumersPage: React.FC = () => {
         }
       : undefined
 
-  const hasSingleVersion = !data?.otherVersions.length
+  const isSummaryLoading = isPending || (!data && isFetching)
+  const hasSingleVersion = !data?.otherVersions?.length
   const eserviceInformationContainerContent = hasSingleVersion ? (
     `${data?.eservice.name}, V${data?.version}`
   ) : (
@@ -194,7 +195,7 @@ const ProviderEServiceMonitoringConsumersPage: React.FC = () => {
           <InformationContainer
             label={t('monitoringConsumersPage.eservice')}
             content={
-              isFetching ? (
+              isSummaryLoading ? (
                 <Skeleton variant="text" sx={{ fontSize: '1rem', width: '200px' }} />
               ) : (
                 eserviceInformationContainerContent
@@ -204,7 +205,7 @@ const ProviderEServiceMonitoringConsumersPage: React.FC = () => {
           <InformationContainer
             label={t('monitoringConsumersPage.dailyCallsPerConsumer')}
             content={
-              isFetching ? (
+              isSummaryLoading ? (
                 <Skeleton variant="text" sx={{ fontSize: '1rem', width: '200px' }} />
               ) : (
                 dailyCallsPerConsumerInformationContainerContent
@@ -214,7 +215,7 @@ const ProviderEServiceMonitoringConsumersPage: React.FC = () => {
           <InformationContainer
             label={t('monitoringConsumersPage.customizedQuotaConsumersOnConsumers')}
             content={
-              isFetching ? (
+              isSummaryLoading ? (
                 <Skeleton variant="text" sx={{ fontSize: '1rem', width: '200px' }} />
               ) : (
                 `${data?.customizedQuotaConsumers.toString()}/${data?.activeConsumers}`
@@ -224,7 +225,7 @@ const ProviderEServiceMonitoringConsumersPage: React.FC = () => {
           <InformationContainer
             label={t('monitoringConsumersPage.dailyCallsTotal')}
             content={
-              isFetching ? (
+              isSummaryLoading ? (
                 <Skeleton variant="text" sx={{ fontSize: '1rem', width: '200px' }} />
               ) : (
                 dailyCallsTotalInformationContainerContent
