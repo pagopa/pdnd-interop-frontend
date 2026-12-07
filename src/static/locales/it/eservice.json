@@ -1228,7 +1228,8 @@
           "customizedQuotaConsumersOnConsumers": "Soglie personalizzate/numero totale di fruitori",
           "dailyCallsTotal": "Soglia totale",
           "goToAnotherVersion": "Vai a un’altra versione",
-          "editThreshold": "Modifica soglia"
+          "editThreshold": "Modifica soglia",
+          "callsForDay": "{{count}} chiamate/giorno"
         }
       },
       "versions": {

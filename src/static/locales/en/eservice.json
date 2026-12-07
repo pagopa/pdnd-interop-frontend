@@ -1228,7 +1228,8 @@
           "customizedQuotaConsumersOnConsumers": "Custom quotas/total number of consumers",
           "dailyCallsTotal": "Total threshold",
           "goToAnotherVersion": "Go to another version",
-          "editThreshold": "Edit threshold"
+          "editThreshold": "Edit threshold",
+          "callsForDay": "{{count}} calls/day"
         }
       },
       "versions": {

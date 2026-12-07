@@ -158,7 +158,7 @@ const ProviderEServiceMonitoringConsumersPage: React.FC = () => {
 
   const dailyCallsPerConsumerInformationContainerContent = (
     <Stack direction="row" alignItems="center">
-      {data?.dailyCallsPerConsumer.toString()}
+      {t('monitoringConsumersPage.callsForDay', { count: data?.dailyCallsPerConsumer })}
       {!isViewer && (
         <MIButton onClick={openUpdateDailyCallsDrawer} variant="text" sx={{ mx: 2 }}>
           {t('monitoringConsumersPage.editThreshold')}
@@ -169,7 +169,7 @@ const ProviderEServiceMonitoringConsumersPage: React.FC = () => {
 
   const dailyCallsTotalInformationContainerContent = (
     <Stack direction="row" alignItems="center">
-      {data?.dailyCallsTotal.toString()}
+      {t('monitoringConsumersPage.callsForDay', { count: data?.dailyCallsTotal })}
       {!isViewer && (
         <MIButton onClick={openUpdateDailyCallsDrawer} variant="text" sx={{ mx: 2 }}>
           {t('monitoringConsumersPage.editThreshold')}
@@ -244,7 +244,7 @@ const ProviderEServiceMonitoringConsumersPage: React.FC = () => {
             paginationProps.onPageChange(1)
           },
         }}
-        showResults={true}
+        results={data?.pagination.totalCount}
         submitButtonVariant="outlined"
       />
       <ProviderEServiceMonitoringConsumersTable
