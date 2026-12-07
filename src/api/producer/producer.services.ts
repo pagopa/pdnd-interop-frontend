@@ -1,12 +1,11 @@
 import axiosInstance from '@/config/axios'
-import { APP_MODE, BACKEND_FOR_FRONTEND_URL, MOCK_PRODUCER_DASHBOARD } from '@/config/env'
+import { BACKEND_FOR_FRONTEND_URL } from '@/config/env'
 import type {
   GetProducerDashboardConsumerParams,
   GetProducerDashboardConsumersParams,
   GetProducerDashboardSaturationParams,
   GetProducerEServiceMonitoringParams,
   GetProducerEServiceMonitoringArchivingParams,
-  GetProducerEServiceMonitoringSaturationParams,
   GetProducerEServiceMonitoringConsumerPurposesParams,
   MonitoringArchiving,
   ProducerDashboard,
@@ -17,15 +16,10 @@ import type {
   ProducerEServiceMonitoringSaturation,
 } from '../api.generatedTypes'
 import type { MonitoringConsumerPurposes } from './producer.types'
+import type { GetProducerEServiceMonitoringSaturationRequest } from '@/types/monitoring.types'
+import { withDefaultEServiceMonitoringSaturationParams } from '@/utils/monitoring.utils'
 
 async function getDashboard(): Promise<ProducerDashboard> {
-  // Dev-only offline mock. `import.meta.env.DEV` is statically false in production builds,
-  // so this branch and the fixture chunk are tree-shaken. No catch-fallback, no latency.
-  if (import.meta.env.DEV && APP_MODE === 'development' && MOCK_PRODUCER_DASHBOARD) {
-    const { mockProducerDashboard } = await import('../../../__mocks__/data/producer.mocks')
-    return structuredClone(mockProducerDashboard)
-  }
-
   const response = await axiosInstance.get<ProducerDashboard>(
     `${BACKEND_FOR_FRONTEND_URL}/producers/dashboard`
   )
@@ -36,12 +30,6 @@ async function getDashboard(): Promise<ProducerDashboard> {
 async function getDashboardConsumers(
   params: GetProducerDashboardConsumersParams
 ): Promise<ProducerDashboardConsumers> {
-  if (import.meta.env.DEV && APP_MODE === 'development' && MOCK_PRODUCER_DASHBOARD) {
-    const { getMockProducerDashboardConsumers } =
-      await import('../../../__mocks__/data/producer.mocks')
-    return getMockProducerDashboardConsumers(params)
-  }
-
   const response = await axiosInstance.get<ProducerDashboardConsumers>(
     `${BACKEND_FOR_FRONTEND_URL}/producers/dashboard/consumers`,
     { params }
@@ -54,12 +42,6 @@ async function getDashboardConsumer({
   consumerId,
   ...params
 }: GetProducerDashboardConsumerParams): Promise<ProducerDashboardConsumer> {
-  if (import.meta.env.DEV && APP_MODE === 'development' && MOCK_PRODUCER_DASHBOARD) {
-    const { getMockProducerDashboardConsumer } =
-      await import('../../../__mocks__/data/producer.mocks')
-    return getMockProducerDashboardConsumer({ consumerId, ...params })
-  }
-
   const response = await axiosInstance.get<ProducerDashboardConsumer>(
     `${BACKEND_FOR_FRONTEND_URL}/producers/dashboard/consumers/${consumerId}`,
     { params }
@@ -71,12 +53,6 @@ async function getDashboardConsumer({
 async function getDashboardSaturation(
   params: GetProducerDashboardSaturationParams
 ): Promise<ProducerDashboardSaturation> {
-  if (import.meta.env.DEV && APP_MODE === 'development' && MOCK_PRODUCER_DASHBOARD) {
-    const { getMockProducerDashboardSaturation } =
-      await import('../../../__mocks__/data/producer.mocks')
-    return getMockProducerDashboardSaturation(params)
-  }
-
   const response = await axiosInstance.get<ProducerDashboardSaturation>(
     `${BACKEND_FOR_FRONTEND_URL}/producers/dashboard/saturation`,
     { params }
@@ -86,12 +62,6 @@ async function getDashboardSaturation(
 }
 
 async function getDashboardArchiving(): Promise<MonitoringArchiving> {
-  if (import.meta.env.DEV && APP_MODE === 'development' && MOCK_PRODUCER_DASHBOARD) {
-    const { mockProducerDashboardArchiving } =
-      await import('../../../__mocks__/data/producer.mocks')
-    return structuredClone(mockProducerDashboardArchiving)
-  }
-
   const response = await axiosInstance.get<MonitoringArchiving>(
     `${BACKEND_FOR_FRONTEND_URL}/producers/dashboard/archiving`
   )
@@ -103,13 +73,6 @@ async function getEServiceMonitoring({
   eserviceId,
   descriptorId,
 }: GetProducerEServiceMonitoringParams): Promise<ProducerEServiceMonitoring> {
-  if (import.meta.env.DEV && APP_MODE === 'development' && MOCK_PRODUCER_DASHBOARD) {
-    const { getMockProducerEServiceMonitoring, getMockMonitoringDescriptor } =
-      await import('../../../__mocks__/data/producer-monitoring.mocks')
-    const params = { eserviceId, descriptorId }
-    return getMockProducerEServiceMonitoring(params, await getMockMonitoringDescriptor(params))
-  }
-
   const response = await axiosInstance.get<ProducerEServiceMonitoring>(
     `${BACKEND_FOR_FRONTEND_URL}/producers/eservices/${eserviceId}/descriptors/${descriptorId}/monitoring`
   )
@@ -119,12 +82,6 @@ async function getEServiceMonitoring({
 async function getEServiceMonitoringArchiving({
   eserviceId,
 }: GetProducerEServiceMonitoringArchivingParams): Promise<MonitoringArchiving> {
-  if (import.meta.env.DEV && APP_MODE === 'development' && MOCK_PRODUCER_DASHBOARD) {
-    const { loadMockProducerEServiceMonitoringArchiving } =
-      await import('../../../__mocks__/data/producer-monitoring.mocks')
-    return loadMockProducerEServiceMonitoringArchiving({ eserviceId })
-  }
-
   const response = await axiosInstance.get<MonitoringArchiving>(
     `${BACKEND_FOR_FRONTEND_URL}/producers/eservices/${eserviceId}/monitoring/archiving`
   )
@@ -135,19 +92,18 @@ async function getEServiceMonitoringSaturation({
   eserviceId,
   descriptorId,
   ...params
-}: GetProducerEServiceMonitoringSaturationParams): Promise<ProducerEServiceMonitoringSaturation> {
-  if (import.meta.env.DEV && APP_MODE === 'development' && MOCK_PRODUCER_DASHBOARD) {
-    const { getMockProducerEServiceMonitoringSaturation, getMockMonitoringDescriptor } =
-      await import('../../../__mocks__/data/producer-monitoring.mocks')
-    return getMockProducerEServiceMonitoringSaturation(
-      { eserviceId, descriptorId, ...params },
-      await getMockMonitoringDescriptor({ eserviceId, descriptorId })
-    )
-  }
+}: GetProducerEServiceMonitoringSaturationRequest): Promise<ProducerEServiceMonitoringSaturation> {
+  const resolvedParams = withDefaultEServiceMonitoringSaturationParams({
+    eserviceId,
+    descriptorId,
+    ...params,
+  })
+  const { offset, limit, sortBy, q } = resolvedParams
+  const requestParams = { offset, limit, sortBy, ...(q !== undefined ? { q } : {}) }
 
   const response = await axiosInstance.get<ProducerEServiceMonitoringSaturation>(
     `${BACKEND_FOR_FRONTEND_URL}/producers/eservices/${eserviceId}/descriptors/${descriptorId}/monitoring/saturation`,
-    { params }
+    { params: requestParams }
   )
   return response.data
 }
@@ -158,17 +114,6 @@ async function getEServiceMonitoringConsumerPurposes({
   consumerId,
   ...params
 }: GetProducerEServiceMonitoringConsumerPurposesParams): Promise<MonitoringConsumerPurposes> {
-  if (import.meta.env.DEV && APP_MODE === 'development' && MOCK_PRODUCER_DASHBOARD) {
-    const { loadMockProducerEServiceMonitoringConsumerPurposes } =
-      await import('../../../__mocks__/data/producer-monitoring.mocks')
-    return loadMockProducerEServiceMonitoringConsumerPurposes({
-      eserviceId,
-      descriptorId,
-      consumerId,
-      ...params,
-    })
-  }
-
   const response = await axiosInstance.get<MonitoringConsumerPurposes>(
     `${BACKEND_FOR_FRONTEND_URL}/producers/eservices/${eserviceId}/descriptors/${descriptorId}/monitoring/consumers/${consumerId}/purposes`,
     { params }
