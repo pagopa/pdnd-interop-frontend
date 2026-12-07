@@ -937,14 +937,18 @@ describe('ProviderDashboardPage tables', () => {
     )
     const [params] = vi.mocked(ProducerServices.getDashboardSaturation).mock.calls[0]
     expect(params).not.toHaveProperty('q')
-    expect(ProducerServices.getDashboardArchiving).toHaveBeenCalledExactlyOnceWith()
+    expect(ProducerServices.getDashboardArchiving).toHaveBeenCalledExactlyOnceWith({
+      offset: 0,
+      limit: 5,
+    })
 
     const saturationQuery = queryClient
       .getQueryCache()
       .find({ queryKey: ['ProducerGetDashboardSaturation', saturationParams], exact: true })
-    const archivingQuery = queryClient
-      .getQueryCache()
-      .find({ queryKey: ['ProducerGetDashboardArchiving'], exact: true })
+    const archivingQuery = queryClient.getQueryCache().find({
+      queryKey: ['ProducerGetDashboardArchiving', { offset: 0, limit: 5 }],
+      exact: true,
+    })
     expect(saturationQuery).toBeDefined()
     expect(archivingQuery).toBeDefined()
     expect(
@@ -1025,7 +1029,7 @@ describe('ProviderDashboardPage tables', () => {
         })
       )
       expect(navigateMock).toHaveBeenLastCalledWith('PROVIDE_ESERVICE_LIST')
-      expect(screen.getByRole('navigation')).toBeInTheDocument()
+      expect(screen.getAllByRole('navigation').length).toBeGreaterThan(0)
     } finally {
       vi.unstubAllGlobals()
     }
@@ -1081,7 +1085,7 @@ describe('ProviderDashboardPage tables', () => {
     })
     // Summary is not displayed on the dashboard.
     expect(screen.queryByText('999')).not.toBeInTheDocument()
-    expect(screen.getByRole('navigation')).toBeInTheDocument()
+    expect(screen.getAllByRole('navigation').length).toBeGreaterThan(0)
   })
 
   it('uses URL pagination and changes page and page size', async () => {
