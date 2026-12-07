@@ -42,6 +42,8 @@ const monitoringParams: GetProducerEServiceMonitoringParams = {
 }
 const monitoringArchivingParams: GetProducerEServiceMonitoringArchivingParams = {
   eserviceId: 'eservice-id',
+  limit: 10,
+  offset: 0,
 }
 const monitoringSaturationParams: GetProducerEServiceMonitoringSaturationRequest = {
   ...monitoringParams,

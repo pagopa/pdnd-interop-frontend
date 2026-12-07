@@ -124,7 +124,11 @@ describe('ProducerServices', () => {
   })
 
   it('gets e-service archiving by e-service ID', async () => {
-    const params: GetProducerEServiceMonitoringArchivingParams = { eserviceId: 'eservice-id' }
+    const params: GetProducerEServiceMonitoringArchivingParams = {
+      eserviceId: 'eservice-id',
+      limit: 10,
+      offset: 0,
+    }
     const response = { results: [] }
     respondWith(response)
 

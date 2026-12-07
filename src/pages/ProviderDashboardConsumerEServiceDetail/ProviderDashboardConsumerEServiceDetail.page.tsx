@@ -149,9 +149,6 @@ export default function ProviderDashboardConsumerEServiceDetail({
         }),
   }
 
-  const getVersionPath = (otherDescriptorId: string) =>
-    generatePath(routeKey, { ...identity, descriptorId: otherDescriptorId })
-
   const columns: MITableColumn<MonitoringConsumerPurposeItem>[] = [
     {
       id: 'title',
@@ -284,12 +281,8 @@ export default function ProviderDashboardConsumerEServiceDetail({
 
     return (
       <>
-        <ConsumerEServiceSummary
-          data={data}
-          consumerName={consumer.name}
-          origin={origin}
-          getVersionPath={getVersionPath}
-        />
+        <h1>TEST</h1>
+        <ConsumerEServiceSummary data={data} consumerName={consumer.name} origin={origin} />
 
         {(data.waitingForApprovalPurposes ?? 0) > 0 && (
           <MIAlert severity="warning" sx={{ mt: 4 }}>

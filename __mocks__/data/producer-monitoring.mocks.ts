@@ -314,7 +314,7 @@ function buildMockConsumerPurposes(
       dailyCalls: 1000 * (index + 1),
       state: 'ACTIVE',
       updatedAt: new Date(Date.UTC(2026, 10, 15 - index)).toISOString(),
-      ...(hasPendingQuotaChange && index === 0 ? { hasPendingQuotaChange: true } : {}),
+      hasPendingQuotaChange: hasPendingQuotaChange && index === 0,
     })
   )
 
@@ -326,6 +326,7 @@ function buildMockConsumerPurposes(
       dailyCalls: 0,
       state,
       updatedAt: new Date(Date.UTC(2026, 10, 12 - index)).toISOString(),
+      hasPendingQuotaChange: false,
     }))
   )
 
@@ -337,6 +338,7 @@ function buildMockConsumerPurposes(
       dailyCalls: waitingForApprovalDailyCalls,
       state: 'WAITING_FOR_APPROVAL',
       updatedAt: new Date(Date.UTC(2026, 10, 16)).toISOString(),
+      hasPendingQuotaChange: false,
     })
   }
 
@@ -442,7 +444,6 @@ export function getMockProducerEServiceMonitoringConsumerPurposes(
   return structuredClone({
     eservice: saturation.eservice,
     version: saturation.version,
-    otherVersions: saturation.otherVersions,
     ...(consumer ? { consumer } : {}),
     dailyCallsPerConsumer:
       consumerPurposeRow?.dailyCallsPerConsumer ?? saturation.dailyCallsPerConsumer,

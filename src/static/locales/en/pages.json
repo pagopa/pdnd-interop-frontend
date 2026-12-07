@@ -153,8 +153,6 @@
       "consumer": "Consumer",
       "version": "Version",
       "eserviceValue": "{{name}}, V{{version}}",
-      "otherVersionsLabel": "Other versions",
-      "otherVersionAriaLabel": "View version {{version}}",
       "versionShort": "V{{version}}",
       "threshold": "Threshold per consumer",
       "approvedCalls": "Estimated total requested calls",
