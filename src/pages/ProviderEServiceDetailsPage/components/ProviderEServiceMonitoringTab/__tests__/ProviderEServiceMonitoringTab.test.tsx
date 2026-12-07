@@ -68,7 +68,10 @@ const renderTab = async ({
         <ThemeProvider theme={theme}>
           <MemoryRouter>
             <NuqsAdapter>
-              <ProviderEServiceMonitoringTab eserviceName={eserviceName ?? undefined} />
+              <ProviderEServiceMonitoringTab
+                eserviceName={eserviceName ?? undefined}
+                dailyCallsPerConsumer={dailyCallsPerConsumer ?? undefined}
+              />
             </NuqsAdapter>
           </MemoryRouter>
         </ThemeProvider>
@@ -337,12 +340,18 @@ describe('ProviderEServiceMonitoringTab', () => {
         }
       )
 
-      for (const name of [
-        labels.consumption.export,
-        labels.consumption.newPurposesCard.action,
-        labels.consumption.quotaChangesCard.action,
-      ]) {
-        const button = screen.getByRole('button', { name })
+      const exportButton = screen.getByRole('button', { name: labels.consumption.export })
+      expect(exportButton).toBeDisabled()
+      expect(exportButton).not.toHaveAttribute('aria-describedby')
+      expect(exportButton).not.toHaveAccessibleDescription()
+      exportButton.click()
+
+      for (const [heading, name] of [
+        [labels.consumption.newPurposesCard.heading, labels.consumption.newPurposesCard.action],
+        [labels.consumption.quotaChangesCard.heading, labels.consumption.quotaChangesCard.action],
+      ] as const) {
+        const card = screen.getByRole('region', { name: heading })
+        const button = within(card).getByRole('button', { name })
         expect(button).toBeDisabled()
         expect(button).not.toHaveAttribute('aria-describedby')
         expect(button).not.toHaveAccessibleDescription()
@@ -362,8 +371,11 @@ describe('ProviderEServiceMonitoringTab', () => {
       await renderTab({ language })
       await waitForData(eservice.read.monitoring)
 
+      const pendingAgreementsCard = screen.getByRole('region', {
+        name: eservice.read.monitoring.versions.pendingAgreementsCard.heading,
+      })
       await user.click(
-        screen.getByRole('button', {
+        within(pendingAgreementsCard).getByRole('button', {
           name: eservice.read.monitoring.versions.pendingAgreementsCard.action,
         })
       )
@@ -569,6 +581,7 @@ describe('ProviderEServiceMonitoringTab', () => {
     ['en', enEservice],
   ] as const)('renders an empty consumer panel in %s', async (language, resource) => {
     const labels = resource.read.monitoring
+    const shared = language === 'en' ? enShared : itShared
     getSaturation.mockImplementation(async (params) => ({
       ...getMockProducerEServiceMonitoringSaturation(params),
       results: [],
@@ -577,21 +590,15 @@ describe('ProviderEServiceMonitoringTab', () => {
     getArchiving.mockResolvedValue({ results: [] })
     await renderTab({ language })
 
-    const message = await screen.findByText(labels.consumers.empty)
+    const message = await screen.findByText(shared.table.noResultsTitle)
     const section = screen.getByRole('region', { name: labels.consumers.title })
     expect(within(section).getByText(labels.consumers.description)).toBeInTheDocument()
     expect(within(section).queryByRole('table')).not.toBeInTheDocument()
     expect(within(section).queryByRole('columnheader')).not.toBeInTheDocument()
     expect(within(section).queryByRole('row')).not.toBeInTheDocument()
-    expect(within(section).queryByRole('button')).not.toBeInTheDocument()
     expect(within(section).queryByRole('navigation')).not.toBeInTheDocument()
-    const panel = message.closest('[role="status"]')
-    expect(panel?.parentElement).toHaveAttribute('aria-busy', 'false')
-    expect(panel).toHaveStyle({ minHeight: '200px', flexDirection: 'column', textAlign: 'center' })
-    expect(within(panel as HTMLElement).getByTestId('ErrorOutlineIcon')).toHaveAttribute(
-      'aria-hidden',
-      'true'
-    )
+    expect(message.closest('[role="status"]')).toBeInTheDocument()
+    expect(within(section).getByText(shared.table.noResultsDescription)).toBeInTheDocument()
     const archiveMessage = await screen.findByText(labels.archiving.empty)
     const archive = screen.getByRole('region', { name: labels.archiving.title })
     expect(archiveMessage.closest('[role="status"]')).toContainElement(
@@ -714,8 +721,9 @@ describe('ProviderEServiceMonitoringTab', () => {
     }))
     await renderTab()
 
-    expect(await screen.findByText(itShared.table.noResultsTitle)).toBeInTheDocument()
-    expect(await screen.findByText(copy.archiving.empty)).toBeInTheDocument()
+    const card = await screen.findByRole('region', { name: emptyCard.heading })
+    expect(within(card).getByText(emptyCard.empty)).toBeVisible()
+    expect(within(card).queryByRole('button')).not.toBeInTheDocument()
   })
 
   it('shows errors per block and recovers on retry', async () => {
