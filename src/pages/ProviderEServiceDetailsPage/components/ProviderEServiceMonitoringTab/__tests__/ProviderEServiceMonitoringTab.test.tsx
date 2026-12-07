@@ -117,7 +117,7 @@ describe('ProviderEServiceMonitoringTab', () => {
       limit: 5,
       sortBy: 'PERCENTAGE_DESC',
     }
-    const archivingParams = { eserviceId: ESERVICE_ID, offset: 0, limit: 10 }
+    const archivingParams = { eserviceId: ESERVICE_ID, offset: 0, limit: 50 }
     expect(getMonitoring).toHaveBeenCalledExactlyOnceWith(monitoringParams)
     expect(getSaturation).toHaveBeenCalledExactlyOnceWith(saturationParams)
     expect(getArchiving).toHaveBeenCalledExactlyOnceWith(archivingParams)
