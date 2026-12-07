@@ -70,6 +70,17 @@ const archiving: MonitoringArchiving = {
       archivableOn: '2027-01-15T09:00:00Z',
     },
   ],
+  pagination: { offset: 0, limit: 10, totalCount: 2 },
+}
+
+function archivingEserviceResults(
+  results: MonitoringArchiving['results'],
+  { offset, limit }: Pick<GetProducerEServiceMonitoringArchivingParams, 'offset' | 'limit'>
+): MonitoringArchiving {
+  return {
+    results: structuredClone(results.slice(offset, offset + limit)),
+    pagination: { offset, limit, totalCount: results.length },
+  }
 }
 
 const saturation: ProducerEServiceMonitoringSaturation = {
@@ -211,28 +222,32 @@ export async function loadMockProducerEServiceMonitoringArchiving(
   if (params.eserviceId === eservice.id) return getMockProducerEServiceMonitoringArchiving(params)
   const { EServiceServices } = await import('@/api/eservice/eservice.services')
   const resource = await EServiceServices.getSingle(params.eserviceId)
-  if (!resource.latestActiveDescriptorId) return { results: [] }
+  if (!resource.latestActiveDescriptorId) return archivingEserviceResults([], params)
   const descriptor = await EServiceServices.getDescriptorProvider(
     params.eserviceId,
     resource.latestActiveDescriptorId
   )
   // Simulated schedules must never link to synthetic descriptors on a real e-service.
-  return {
-    results: descriptor.eservice.descriptors.map((version, index) => ({
-      eservice: { id: resource.id, name: resource.name },
-      descriptorId: version.id,
-      version: version.version,
-      consumersCount: 25,
-      archivableOn:
-        version.archivableOn ?? archiving.results[index % archiving.results.length].archivableOn,
-    })),
-  }
+  const results = descriptor.eservice.descriptors.map((version, index) => ({
+    eservice: { id: resource.id, name: resource.name },
+    descriptorId: version.id,
+    version: version.version,
+    consumersCount: 25,
+    archivableOn:
+      version.archivableOn ?? archiving.results[index % archiving.results.length].archivableOn,
+  }))
+  return archivingEserviceResults(results, params)
 }
 
 export function getMockProducerEServiceMonitoringArchiving({
   eserviceId,
+  offset,
+  limit,
 }: GetProducerEServiceMonitoringArchivingParams): MonitoringArchiving {
-  return structuredClone(eserviceId === eservice.id ? archiving : { results: [] })
+  return archivingEserviceResults(eserviceId === eservice.id ? archiving.results : [], {
+    offset,
+    limit,
+  })
 }
 
 export function getMockProducerEServiceMonitoringSaturation(

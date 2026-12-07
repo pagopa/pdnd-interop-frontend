@@ -118,15 +118,17 @@ async function getEServiceMonitoring({
 
 async function getEServiceMonitoringArchiving({
   eserviceId,
+  ...params
 }: GetProducerEServiceMonitoringArchivingParams): Promise<MonitoringArchiving> {
   if (import.meta.env.DEV && APP_MODE === 'development' && MOCK_PRODUCER_DASHBOARD) {
     const { loadMockProducerEServiceMonitoringArchiving } =
       await import('../../../__mocks__/data/producer-monitoring.mocks')
-    return loadMockProducerEServiceMonitoringArchiving({ eserviceId })
+    return loadMockProducerEServiceMonitoringArchiving({ eserviceId, ...params })
   }
 
   const response = await axiosInstance.get<MonitoringArchiving>(
-    `${BACKEND_FOR_FRONTEND_URL}/producers/eservices/${eserviceId}/monitoring/archiving`
+    `${BACKEND_FOR_FRONTEND_URL}/producers/eservices/${eserviceId}/monitoring/archiving`,
+    { params }
   )
   return response.data
 }

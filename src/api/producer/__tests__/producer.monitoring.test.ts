@@ -17,6 +17,7 @@ import {
 const row = mockProducerDashboardConsumerEServices[mockProducerDashboardConsumers[0].consumer.id][0]
 const ids = { eserviceId: row.eservice.id, descriptorId: row.descriptorId }
 const preview = { ...ids, offset: 0, limit: 5, sortBy: 'PERCENTAGE_DESC' } as const
+const archivingParams = { eserviceId: ids.eserviceId, offset: 0, limit: 10 } as const
 const adapter = vi.fn<AxiosAdapter>()
 const originalFlag = process.env.REACT_APP_MOCK_PRODUCER_DASHBOARD
 const originalStorage = Object.getOwnPropertyDescriptor(window, 'localStorage')!
@@ -52,7 +53,12 @@ describe('e-service monitoring fixtures', () => {
   it('uses the selected resource and coherent generated counters and preview', () => {
     const data = getMockProducerEServiceMonitoring(ids)
     const page = getMockProducerEServiceMonitoringSaturation(preview)
-    const archived = getMockProducerEServiceMonitoringArchiving(ids)
+    const archived = getMockProducerEServiceMonitoringArchiving(archivingParams)
+    const archivedPage = getMockProducerEServiceMonitoringArchiving({
+      ...archivingParams,
+      offset: 1,
+      limit: 1,
+    })
     expect(data).toMatchObject({
       approvedDailyCalls: 38500,
       dailyCallsTotal: 50000,
@@ -78,6 +84,8 @@ describe('e-service monitoring fixtures', () => {
     expect(selectedConsumer.approvedDailyCalls).toBe(row.approvedDailyCalls)
     expect(selectedConsumer.activePurposesCount).toBe(row.activePurposesCount)
     expect(archived.results).toHaveLength(2)
+    expect(archivedPage.results).toHaveLength(1)
+    expect(archivedPage.pagination).toEqual({ offset: 1, limit: 1, totalCount: 2 })
     expect(archived.results.every((item) => item.eservice.id === ids.eserviceId)).toBe(true)
     expect(archived.results.map((item) => item.archivableOn)).toEqual(
       archived.results.map((item) => item.archivableOn).sort()
@@ -119,19 +127,26 @@ describe('e-service monitoring fixtures', () => {
     expect(getMockProducerEServiceMonitoringSaturation(preview).results[0].consumer.name).not.toBe(
       'changed'
     )
-    const archiving = getMockProducerEServiceMonitoringArchiving(ids)
+    const archiving = getMockProducerEServiceMonitoringArchiving(archivingParams)
     archiving.results[0].eservice.name = 'changed'
-    expect(getMockProducerEServiceMonitoringArchiving(ids).results[0].eservice.name).not.toBe(
-      'changed'
-    )
+    expect(
+      getMockProducerEServiceMonitoringArchiving(archivingParams).results[0].eservice.name
+    ).not.toBe('changed')
     expect(() => getMockProducerEServiceMonitoring({ ...ids, descriptorId: 'unknown' })).toThrow(
       NotFoundError
     )
     expect(() =>
       getMockProducerEServiceMonitoringSaturation({ ...preview, eserviceId: 'unknown' })
     ).toThrow(NotFoundError)
-    expect(getMockProducerEServiceMonitoringArchiving({ eserviceId: 'unknown' })).toEqual({
+    expect(
+      getMockProducerEServiceMonitoringArchiving({
+        eserviceId: 'unknown',
+        offset: 0,
+        limit: 10,
+      })
+    ).toEqual({
       results: [],
+      pagination: { offset: 0, limit: 10, totalCount: 0 },
     })
   })
 
@@ -147,7 +162,7 @@ describe('e-service monitoring fixtures', () => {
   })
 
   it('serves a populated fixture for every archiving row that carries a descriptor', () => {
-    const { results } = getMockProducerEServiceMonitoringArchiving(ids)
+    const { results } = getMockProducerEServiceMonitoringArchiving(archivingParams)
     const archivedDescriptorIds = results.flatMap((item) =>
       item.descriptorId ? [item.descriptorId] : []
     )
@@ -232,7 +247,11 @@ describe('monitoring service and query options', () => {
     expect(saturation.results).toHaveLength(2)
     expect(saturation.pagination).toEqual({ offset: 1, limit: 2, totalCount: 25 })
 
-    const archiving = await ProducerServices.getEServiceMonitoringArchiving(realIds)
+    const archiving = await ProducerServices.getEServiceMonitoringArchiving({
+      eserviceId: realIds.eserviceId,
+      offset: 0,
+      limit: 10,
+    })
     expect(archiving.results.map(({ descriptorId }) => descriptorId)).toEqual([
       descriptor.id,
       'real-older-descriptor',
@@ -271,7 +290,13 @@ describe('monitoring service and query options', () => {
         limit: 5,
       })
     ).rejects.toBe(error)
-    await expect(ProducerServices.getEServiceMonitoringArchiving(realIds)).rejects.toBe(error)
+    await expect(
+      ProducerServices.getEServiceMonitoringArchiving({
+        eserviceId: realIds.eserviceId,
+        offset: 0,
+        limit: 10,
+      })
+    ).rejects.toBe(error)
   })
 
   it('has no synthetic archiving destinations when the real service has no active descriptor', async () => {
@@ -286,8 +311,13 @@ describe('monitoring service and query options', () => {
     await expect(
       ProducerServices.getEServiceMonitoringArchiving({
         eserviceId: 'real-eservice',
+        offset: 0,
+        limit: 10,
       })
-    ).resolves.toEqual({ results: [] })
+    ).resolves.toEqual({
+      results: [],
+      pagination: { offset: 0, limit: 10, totalCount: 0 },
+    })
     expect(adapter).toHaveBeenCalledTimes(1)
   })
 
@@ -302,7 +332,9 @@ describe('monitoring service and query options', () => {
         getMockProducerEServiceMonitoringSaturation(params)
       )
     }
-    await expect(ProducerServices.getEServiceMonitoringArchiving(ids)).resolves.toMatchObject({
+    await expect(
+      ProducerServices.getEServiceMonitoringArchiving(archivingParams)
+    ).resolves.toMatchObject({
       results: expect.arrayContaining([expect.objectContaining({ eservice: row.eservice })]),
     })
     await expect(
@@ -339,6 +371,7 @@ describe('monitoring service and query options', () => {
             archivableOn: '2027-01-03T00:00:00Z',
           },
         ],
+        pagination: { offset: 0, limit: 10, totalCount: 3 },
       }
       const saturationBody = getMockProducerEServiceMonitoringSaturation(preview)
       adapter.mockImplementation(async (config) => ({
@@ -356,14 +389,16 @@ describe('monitoring service and query options', () => {
         await ProducerServices.getEServiceMonitoring(ids)
       expect(aggregate).toBe(body)
       expect(aggregate.consumersByVersion).not.toHaveProperty('medianUpgradeDays')
-      expect(await ProducerServices.getEServiceMonitoringArchiving(ids)).toBe(optionalArchiving)
+      expect(await ProducerServices.getEServiceMonitoringArchiving(archivingParams)).toBe(
+        optionalArchiving
+      )
       expect(await ProducerServices.getEServiceMonitoringSaturation(preview)).toBe(saturationBody)
       const search = { ...preview, offset: 5, limit: 3, q: 'Comune', sortBy: 'NAME_ASC' } as const
       await ProducerServices.getEServiceMonitoringSaturation(search)
       const base = `${BACKEND_FOR_FRONTEND_URL}/producers/eservices/${ids.eserviceId}`
       expect(adapter.mock.calls.map(([config]) => [config.url, config.params])).toEqual([
         [`${base}/descriptors/${ids.descriptorId}/monitoring`, undefined],
-        [`${base}/monitoring/archiving`, undefined],
+        [`${base}/monitoring/archiving`, { offset: 0, limit: 10 }],
         [
           `${base}/descriptors/${ids.descriptorId}/monitoring/saturation`,
           {
@@ -380,7 +415,9 @@ describe('monitoring service and query options', () => {
       const error = new AxiosError('network failure', AxiosError.ERR_NETWORK)
       adapter.mockRejectedValue(error)
       await expect(ProducerServices.getEServiceMonitoring(ids)).rejects.toBe(error)
-      await expect(ProducerServices.getEServiceMonitoringArchiving(ids)).rejects.toBe(error)
+      await expect(ProducerServices.getEServiceMonitoringArchiving(archivingParams)).rejects.toBe(
+        error
+      )
       await expect(ProducerServices.getEServiceMonitoringSaturation(preview)).rejects.toBe(error)
       const notFound = new AxiosError('not found', AxiosError.ERR_BAD_RESPONSE)
       adapter.mockImplementation(async (config) => {
@@ -404,13 +441,16 @@ describe('monitoring service and query options', () => {
   it('keys queries by resource and all saturation request parameters', async () => {
     const { ProducerQueries } = await load(true, 'development', 'true')
     const counter = ProducerQueries.getEServiceMonitoring(ids)
-    const archiving = ProducerQueries.getEServiceMonitoringArchiving({ eserviceId: ids.eserviceId })
+    const archiving = ProducerQueries.getEServiceMonitoringArchiving(archivingParams)
     const saturation = ProducerQueries.getEServiceMonitoringSaturation(preview)
     expect(counter.queryKey).not.toEqual(
       ProducerQueries.getEServiceMonitoring({ ...ids, descriptorId: 'other' }).queryKey
     )
     expect(archiving.queryKey).not.toEqual(
-      ProducerQueries.getEServiceMonitoringArchiving({ eserviceId: 'other' }).queryKey
+      ProducerQueries.getEServiceMonitoringArchiving({
+        ...archivingParams,
+        eserviceId: 'other',
+      }).queryKey
     )
     expect(saturation.queryKey).not.toEqual(
       ProducerQueries.getEServiceMonitoringSaturation({ ...preview, offset: 5 }).queryKey

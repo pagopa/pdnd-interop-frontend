@@ -6,6 +6,8 @@ import { I18nextProvider } from 'react-i18next'
 import { ThemeProvider } from '@mui/material'
 import { theme } from '@pagopa/interop-fe-commons'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { MemoryRouter } from 'react-router-dom'
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing'
 import * as router from '@/router'
 import { ProducerServices } from '@/api/producer'
 import type { ProducerEServiceMonitoring } from '@/api/api.generatedTypes'
@@ -59,16 +61,20 @@ const renderTab = async ({
   })
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })
   const view = () => (
-    <QueryClientProvider client={client}>
-      <I18nextProvider i18n={i18n}>
-        <ThemeProvider theme={theme}>
-          <ProviderEServiceMonitoringTab
-            eserviceName={eserviceName ?? undefined}
-            dailyCallsPerConsumer={dailyCallsPerConsumer ?? undefined}
-          />
-        </ThemeProvider>
-      </I18nextProvider>
-    </QueryClientProvider>
+    <MemoryRouter initialEntries={['/?limit=10']}>
+      <NuqsTestingAdapter searchParams="limit=10" hasMemory>
+        <QueryClientProvider client={client}>
+          <I18nextProvider i18n={i18n}>
+            <ThemeProvider theme={theme}>
+              <ProviderEServiceMonitoringTab
+                eserviceName={eserviceName ?? undefined}
+                dailyCallsPerConsumer={dailyCallsPerConsumer ?? undefined}
+              />
+            </ThemeProvider>
+          </I18nextProvider>
+        </QueryClientProvider>
+      </NuqsTestingAdapter>
+    </MemoryRouter>
   )
   const result = render(view())
   return { ...result, client, rerenderTab: () => result.rerender(view()) }
@@ -109,9 +115,10 @@ describe('ProviderEServiceMonitoringTab', () => {
       limit: 5,
       sortBy: 'PERCENTAGE_DESC',
     }
+    const archivingParams = { eserviceId: ESERVICE_ID, offset: 0, limit: 10 }
     expect(getMonitoring).toHaveBeenCalledExactlyOnceWith(monitoringParams)
     expect(getSaturation).toHaveBeenCalledExactlyOnceWith(saturationParams)
-    expect(getArchiving).toHaveBeenCalledExactlyOnceWith({ eserviceId: ESERVICE_ID })
+    expect(getArchiving).toHaveBeenCalledExactlyOnceWith(archivingParams)
     expect(
       client
         .getQueryCache()
@@ -121,7 +128,7 @@ describe('ProviderEServiceMonitoringTab', () => {
       expect.arrayContaining([
         ['ProducerGetEServiceMonitoring', monitoringParams],
         ['ProducerGetEServiceMonitoringSaturation', saturationParams],
-        ['ProducerGetEServiceMonitoringArchiving', { eserviceId: ESERVICE_ID }],
+        ['ProducerGetEServiceMonitoringArchiving', archivingParams],
       ])
     )
   })
@@ -442,6 +449,7 @@ describe('ProviderEServiceMonitoringTab', () => {
             archivableOn: '2027-03-01T00:00:00Z',
           },
         ],
+        pagination: { offset: 0, limit: 10, totalCount: 1 },
       })
       await renderTab({ language })
 
@@ -488,6 +496,7 @@ describe('ProviderEServiceMonitoringTab', () => {
           consumersCount: 0,
           archivableOn: new Date(2026, 10, day, 0, 5).toISOString(),
         })),
+        pagination: { offset: 0, limit: 10, totalCount: days.length },
       })
       await renderTab({ language })
       const table = await screen.findByRole(viewport === 'mobile' ? 'group' : 'table', {
@@ -569,7 +578,10 @@ describe('ProviderEServiceMonitoringTab', () => {
       results: [],
       pagination: { offset: 0, limit: 5, totalCount: 0 },
     }))
-    getArchiving.mockResolvedValue({ results: [] })
+    getArchiving.mockResolvedValue({
+      results: [],
+      pagination: { offset: 0, limit: 10, totalCount: 0 },
+    })
     await renderTab({ language })
 
     const message = await screen.findByText(labels.consumers.empty)
