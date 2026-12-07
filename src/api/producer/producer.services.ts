@@ -15,11 +15,9 @@ import type {
   ProducerEServiceMonitoring,
   ProducerEServiceMonitoringSaturation,
 } from '../api.generatedTypes'
-import {
-  withDefaultEServiceMonitoringSaturationParams,
-  type GetProducerEServiceMonitoringSaturationRequest,
-} from './producer.monitoring'
 import type { MonitoringConsumerPurposes } from './producer.types'
+import type { GetProducerEServiceMonitoringSaturationRequest } from '@/types/monitoring.types'
+import { withDefaultEServiceMonitoringSaturationParams } from '@/utils/monitoring.utils'
 
 async function getDashboard(): Promise<ProducerDashboard> {
   const response = await axiosInstance.get<ProducerDashboard>(

@@ -8,10 +8,8 @@ import type {
   GetProducerEServiceMonitoringConsumerPurposesParams,
 } from '../api.generatedTypes'
 import { ProducerServices } from './producer.services'
-import {
-  withDefaultEServiceMonitoringSaturationParams,
-  type GetProducerEServiceMonitoringSaturationRequest,
-} from './producer.monitoring'
+import type { GetProducerEServiceMonitoringSaturationRequest } from '@/types/monitoring.types'
+import { withDefaultEServiceMonitoringSaturationParams } from '@/utils/monitoring.utils'
 
 function getDashboard() {
   return queryOptions({

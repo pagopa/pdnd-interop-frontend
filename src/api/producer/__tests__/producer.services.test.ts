@@ -9,8 +9,8 @@ import type {
   GetProducerEServiceMonitoringParams,
   GetProducerEServiceMonitoringArchivingParams,
 } from '@/api/api.generatedTypes'
-import type { GetProducerEServiceMonitoringSaturationRequest } from '../producer.monitoring'
 import { ProducerServices } from '../producer.services'
+import type { GetProducerEServiceMonitoringSaturationRequest } from '@/types/monitoring.types'
 
 vi.mock('@/config/axios', () => ({
   default: {

@@ -13,15 +13,14 @@ import type {
   MonitoringConsumerPurposeItem,
   MonitoringConsumerPurposes,
 } from '@/api/producer/producer.types'
-import {
-  type GetProducerEServiceMonitoringSaturationRequest,
-  withDefaultEServiceMonitoringSaturationParams,
-} from '@/api/producer/producer.monitoring'
+
 import { NotFoundError } from '@/utils/errors.utils'
 import {
   mockProducerDashboardConsumerEServices,
   mockProducerDashboardConsumers,
 } from './producer.mocks'
+import type { GetProducerEServiceMonitoringSaturationRequest } from '@/types/monitoring.types'
+import { withDefaultEServiceMonitoringSaturationParams } from '@/utils/monitoring.utils'
 
 // The first consumer-detail link is a real fixture pair, not a wildcard for arbitrary IDs.
 const selected =
