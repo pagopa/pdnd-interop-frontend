@@ -1,5 +1,6 @@
 import React from 'react'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { vi, describe, it, expect, beforeEach } from 'vitest'
 import { mockUseJwt, renderWithApplicationContext } from '@/utils/testing.utils'
 import ProviderEServiceDetailsPage from '../ProviderEServiceDetails.page'
@@ -172,6 +173,25 @@ describe('ProviderEServiceDetailsPage', () => {
     expect(screen.getByTestId('alerts')).toHaveAttribute('data-has-view-keychains', 'true')
   })
 
+  it.each([
+    ['admin', {}],
+    ['support', { isAdmin: false, isSupport: true }],
+    ['security operator', { isAdmin: false, isOperatorSecurity: true }],
+  ])('preserves an authorized keychains deep link for %s users', (_, jwt) => {
+    mockUseJwt(jwt)
+
+    const { onUrlUpdate } = renderPage('?tab=keychains&filter=active')
+
+    expect(screen.getByRole('tab', { name: 'tabs.keychain' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
+    expect(screen.getByRole('tabpanel', { name: 'tabs.keychain' })).toBeInTheDocument()
+    expect(screen.queryByRole('tabpanel', { name: 'tabs.eserviceDetails' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('tabpanel', { name: 'tabs.monitoring' })).not.toBeInTheDocument()
+    expect(onUrlUpdate).not.toHaveBeenCalled()
+  })
+
   it('hides the keychain tab and view-keychains action from API operators', () => {
     mockUseJwt({ isAdmin: false, isOperatorAPI: true })
 
@@ -214,13 +234,14 @@ describe('ProviderEServiceDetailsPage', () => {
 
   it.each([
     ['admin', {}],
+    ['support', { isAdmin: false, isSupport: true }],
     ['API operator', { isAdmin: false, isOperatorAPI: true }],
     ['security operator', { isAdmin: false, isOperatorSecurity: true }],
     ['viewer', { isAdmin: false, isViewer: true }],
   ])('opens the monitoring tab from ?tab=monitoring for %s users', (_, jwt) => {
     mockUseJwt(jwt)
 
-    const { history } = renderPage('?tab=monitoring')
+    const { onUrlUpdate } = renderPage('?tab=monitoring&filter=active')
 
     expect(screen.getByRole('tab', { name: 'tabs.monitoring' })).toHaveAttribute(
       'aria-selected',
@@ -228,33 +249,83 @@ describe('ProviderEServiceDetailsPage', () => {
     )
     expect(screen.getByTestId('eservice-monitoring-tab')).toBeInTheDocument()
     expect(screen.queryByTestId('eservice-details-tab')).not.toBeInTheDocument()
-    expect(history.location.search).toBe('?tab=monitoring')
+    // The testing adapter reads its own searchParams, not the unrelated memory router.
+    expect(onUrlUpdate).not.toHaveBeenCalled()
   })
 
-  it('writes the monitoring tab to the URL when clicked', () => {
-    const { history } = renderPage()
+  it('writes the selected tab, clears tab-specific filters and preserves unrelated query params', async () => {
+    const user = userEvent.setup()
+    const { onUrlUpdate } = renderPage(
+      '?offset=20&signingStates=signed&eservicesIds=service-1&filter=active'
+    )
 
-    fireEvent.click(screen.getByRole('tab', { name: 'tabs.monitoring' }))
+    await user.click(screen.getByRole('tab', { name: 'tabs.monitoring' }))
 
-    expect(history.location.search).toBe('?tab=monitoring')
-  })
+    await waitFor(() => {
+      expect(screen.getByRole('tab', { name: 'tabs.monitoring' })).toHaveAttribute(
+        'aria-selected',
+        'true'
+      )
+      expect(Object.fromEntries(onUrlUpdate.mock.lastCall?.[0].searchParams ?? [])).toEqual({
+        tab: 'monitoring',
+        filter: 'active',
+      })
+    })
+    expect(screen.getByTestId('eservice-monitoring-tab')).toBeInTheDocument()
+    expect(screen.queryByTestId('eservice-details-tab')).not.toBeInTheDocument()
 
-  it('normalizes unknown tab values to the e-service details tab', () => {
-    const { history } = renderPage('?tab=unknown')
+    await user.click(screen.getByRole('tab', { name: 'tabs.eserviceDetails' }))
 
+    await waitFor(() => {
+      expect(screen.getByRole('tab', { name: 'tabs.eserviceDetails' })).toHaveAttribute(
+        'aria-selected',
+        'true'
+      )
+      expect(Object.fromEntries(onUrlUpdate.mock.lastCall?.[0].searchParams ?? [])).toEqual({
+        tab: 'eserviceDetails',
+        filter: 'active',
+      })
+    })
     expect(screen.getByTestId('eservice-details-tab')).toBeInTheDocument()
-    expect(screen.queryByTestId('eservice-monitoring-tab')).not.toBeInTheDocument()
-    expect(history.location.search).toBe('?tab=eserviceDetails')
   })
 
-  it('keeps normalizing the keychains tab for viewer users', () => {
+  it.each(['unknown', ''])(
+    'normalizes invalid tab=%s to the e-service details tab',
+    async (tab) => {
+      const { onUrlUpdate } = renderPage(`?tab=${tab}&filter=active&offset=20`)
+
+      expect(screen.getByTestId('eservice-details-tab')).toBeInTheDocument()
+      expect(screen.queryByTestId('eservice-monitoring-tab')).not.toBeInTheDocument()
+      expect(screen.getByRole('tab', { name: 'tabs.eserviceDetails' })).toHaveAttribute(
+        'aria-selected',
+        'true'
+      )
+      await waitFor(() =>
+        expect(Object.fromEntries(onUrlUpdate.mock.lastCall?.[0].searchParams ?? [])).toEqual({
+          tab: 'eserviceDetails',
+          filter: 'active',
+        })
+      )
+    }
+  )
+
+  it('keeps normalizing the keychains tab for viewer users', async () => {
     mockUseJwt({ isAdmin: false, isViewer: true })
 
-    const { history } = renderPage('?tab=keychains')
+    const { onUrlUpdate } = renderPage('?tab=keychains&filter=active')
 
     expect(screen.queryByTestId('eservice-keychains-tab')).not.toBeInTheDocument()
     expect(screen.getByTestId('eservice-details-tab')).toBeInTheDocument()
-    expect(history.location.search).toBe('?tab=eserviceDetails')
+    expect(screen.getByRole('tab', { name: 'tabs.eserviceDetails' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
+    await waitFor(() =>
+      expect(Object.fromEntries(onUrlUpdate.mock.lastCall?.[0].searchParams ?? [])).toEqual({
+        tab: 'eserviceDetails',
+        filter: 'active',
+      })
+    )
   })
 
   it('does not show the delegator archiving alert when the descriptor is ARCHIVED and the request targets the current descriptor', () => {
