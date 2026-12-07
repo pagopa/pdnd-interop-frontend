@@ -20,7 +20,6 @@ import type {
 import { ProducerServices } from '@/api/producer'
 import axiosInstance from '@/config/axios'
 import type * as Env from '@/config/env'
-import type * as ProducerServicesModule from '@/api/producer/producer.services'
 import { mockUseJwt } from '@/utils/testing.utils'
 import ProviderDashboardConsumerEServiceDetail from '../ProviderDashboardConsumerEServiceDetail.page'
 import ProviderDashboardConsumerDetail from '@/pages/ProviderDashboardConsumerDetail/ProviderDashboardConsumerDetail.page'
@@ -285,11 +284,6 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
   describe('entry points and breadcrumbs', () => {
     it('opens a different dashboard fixture through the real DEV services without a shell request', async () => {
       vi.stubEnv('DEV', true)
-      const actual = await vi.importActual<typeof ProducerServicesModule>(
-        '@/api/producer/producer.services'
-      )
-      getDashboardConsumer.mockImplementation(actual.ProducerServices.getDashboardConsumer)
-      getPurposes.mockImplementation(actual.ProducerServices.getEServiceMonitoringConsumerPurposes)
       const http = vi.spyOn(axiosInstance, 'get').mockRejectedValue(new Error('Unexpected HTTP'))
       const consumer = mockProducerDashboardConsumers[12].consumer
       // This row is neither the shared first monitoring fixture nor a real descriptor.
