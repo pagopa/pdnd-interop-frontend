@@ -46,7 +46,6 @@ vi.unmock('react-i18next')
 vi.mock('@/config/env', async (importOriginal) => ({
   ...(await importOriginal<typeof Env>()),
   APP_MODE: 'development',
-  MOCK_PRODUCER_DASHBOARD: true,
 }))
 vi.mock('@/api/producer/producer.services', () => ({
   ProducerServices: {

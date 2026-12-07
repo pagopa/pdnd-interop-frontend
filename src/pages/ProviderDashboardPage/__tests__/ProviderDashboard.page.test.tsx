@@ -26,6 +26,8 @@ import itPurpose from '@/static/locales/it/purpose.json'
 import enPurpose from '@/static/locales/en/purpose.json'
 import itEservice from '@/static/locales/it/eservice.json'
 import enEservice from '@/static/locales/en/eservice.json'
+import itAgreement from '@/static/locales/it/agreement.json'
+import enAgreement from '@/static/locales/en/agreement.json'
 import { ProducerServices } from '@/api/producer'
 import type {
   MonitoringArchiving,
@@ -131,8 +133,20 @@ const renderDashboard = async (
     lng: language,
     fallbackLng: false,
     resources: {
-      it: { pages: itPages, dashboard: itDashboard, purpose: itPurpose, eservice: itEservice },
-      en: { pages: enPages, dashboard: enDashboard, purpose: enPurpose, eservice: enEservice },
+      it: {
+        pages: itPages,
+        dashboard: itDashboard,
+        purpose: itPurpose,
+        eservice: itEservice,
+        agreement: itAgreement,
+      },
+      en: {
+        pages: enPages,
+        dashboard: enDashboard,
+        purpose: enPurpose,
+        eservice: enEservice,
+        agreement: enAgreement,
+      },
     },
   })
 
@@ -483,7 +497,11 @@ describe('ProviderDashboardPage', () => {
           heading: itPages.dashboard.headings.pendingAgreements,
           text: itPages.dashboard.actions.agreements,
           destination: 'PROVIDE_AGREEMENT_LIST',
-          options: undefined,
+          options: {
+            states: JSON.stringify([
+              [itAgreement.list.filters.statusField.optionLabels.PENDING, 'PENDING'],
+            ]),
+          },
         },
         {
           heading: itPages.dashboard.headings.purposesAwaitingApproval,
