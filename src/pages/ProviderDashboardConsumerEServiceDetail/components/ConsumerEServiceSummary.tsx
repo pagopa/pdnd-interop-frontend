@@ -28,6 +28,8 @@ export function ConsumerEServiceSummary({
     keyPrefix: 'providerDashboardConsumerEServiceDetail.summary',
   })
   const attribute = data.customizedByAttribute
+  // The BFF may omit this list when the e-service has a single version.
+  const otherVersions = data.otherVersions ?? []
 
   return (
     <Box
@@ -62,7 +64,7 @@ export function ConsumerEServiceSummary({
             <Typography component="span" variant="body2" fontWeight={600}>
               {t('eserviceValue', { name: data.eservice.name, version: data.version })}
             </Typography>
-            {data.otherVersions.length > 0 && (
+            {otherVersions.length > 0 && (
               <Stack
                 component="span"
                 direction="row"
@@ -74,7 +76,7 @@ export function ConsumerEServiceSummary({
                 <Typography component="span" variant="caption" color="text.secondary">
                   {t('otherVersionsLabel')}
                 </Typography>
-                {data.otherVersions.map(({ descriptorId, version }) => (
+                {otherVersions.map(({ descriptorId, version }) => (
                   <Link
                     key={descriptorId}
                     component={RouterLink}

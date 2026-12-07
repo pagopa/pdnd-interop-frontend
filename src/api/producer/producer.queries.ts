@@ -5,10 +5,11 @@ import type {
   GetProducerDashboardSaturationParams,
   GetProducerEServiceMonitoringParams,
   GetProducerEServiceMonitoringArchivingParams,
-  GetProducerEServiceMonitoringSaturationParams,
   GetProducerEServiceMonitoringConsumerPurposesParams,
 } from '../api.generatedTypes'
 import { ProducerServices } from './producer.services'
+import type { GetProducerEServiceMonitoringSaturationRequest } from '@/types/monitoring.types'
+import { withDefaultEServiceMonitoringSaturationParams } from '@/utils/monitoring.utils'
 
 function getDashboard() {
   return queryOptions({
@@ -60,10 +61,11 @@ function getEServiceMonitoringArchiving(params: GetProducerEServiceMonitoringArc
   })
 }
 
-function getEServiceMonitoringSaturation(params: GetProducerEServiceMonitoringSaturationParams) {
+function getEServiceMonitoringSaturation(params: GetProducerEServiceMonitoringSaturationRequest) {
+  const resolvedParams = withDefaultEServiceMonitoringSaturationParams(params)
   return queryOptions({
-    queryKey: ['ProducerGetEServiceMonitoringSaturation', params],
-    queryFn: () => ProducerServices.getEServiceMonitoringSaturation(params),
+    queryKey: ['ProducerGetEServiceMonitoringSaturation', resolvedParams],
+    queryFn: () => ProducerServices.getEServiceMonitoringSaturation(resolvedParams),
   })
 }
 
