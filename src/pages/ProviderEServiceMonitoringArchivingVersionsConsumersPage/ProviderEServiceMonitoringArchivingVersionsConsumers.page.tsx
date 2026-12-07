@@ -102,8 +102,6 @@ const ProviderEServiceMonitoringArchivingVersionsConsumersPage: React.FC = () =>
     </Stack>
   )
 
-  console.log('isOpen', isOpen)
-
   return (
     <PageContainer
       title={t('title')}
