@@ -3,7 +3,9 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { FormProvider, useForm, useFormContext } from 'react-hook-form'
 import { describe, expect, it, vi } from 'vitest'
-import type { CompactTenant } from '@/api/api.generatedTypes'
+import type { CompactOrganization, CompactTenant } from '@/api/api.generatedTypes'
+import type { TenantAutocompleteFilterFieldOptions } from '@/types/filters.types'
+import { FilterField } from '@/components/shared/Filters/FilterField'
 import { renderWithApplicationContext } from '@/utils/testing.utils'
 import { RHFTenantAutoCompleteField } from '..'
 
@@ -37,6 +39,17 @@ const tenants: CompactTenant[] = [
     name: 'PagoPA S.p.A.',
   },
 ]
+
+const organization: CompactOrganization = {
+  id: 'organization-id',
+  name: 'Ufficio cultura',
+  kind: 'PA',
+  subUnitType: 'UO',
+  parentTenants: [
+    { id: 'area-id', name: 'Direzione cultura', subUnitType: 'AOO' },
+    { id: 'root-id', name: 'Comune di Milano' },
+  ],
+}
 
 function TestForm({
   children,
@@ -198,6 +211,37 @@ describe('RHFTenantAutoCompleteField', () => {
     })
   })
 
+  it('accepts organizations and tenants together in filter fields', async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn()
+    const field: TenantAutocompleteFilterFieldOptions = {
+      type: 'autocomplete-tenant-multiple',
+      name: 'tenantIds',
+      label: 'Cerca per erogatore',
+      options: [organization, tenants[2]],
+    }
+
+    renderWithApplicationContext(
+      <TestForm onSubmit={onSubmit}>
+        <FilterField field={field} />
+      </TestForm>,
+      {}
+    )
+
+    await user.click(screen.getByRole('combobox', { name: field.label }))
+    await user.click(
+      screen.getByRole('option', { name: 'Ufficio cultura - Direzione cultura Comune di Milano' })
+    )
+    await user.keyboard('{ArrowDown}')
+    await user.click(screen.getByRole('option', { name: 'PagoPA S.p.A.' }))
+    await user.click(screen.getByRole('button', { name: 'Submit' }))
+    await waitFor(() =>
+      expect(onSubmit.mock.calls[0][0]).toEqual({
+        tenantIds: ['organization-id', 'pagopa-id'],
+      })
+    )
+  })
+
   it('reconciles a preselected tenant when its option arrives asynchronously', async () => {
     const user = userEvent.setup()
     const onSubmit = vi.fn()
@@ -341,9 +385,15 @@ describe('RHFTenantAutoCompleteField', () => {
     function SingleForm({
       defaultValue = null,
       onSubmit = vi.fn(),
+      handleFiltering,
+      options = tenants,
+      onValueChange,
     }: {
       defaultValue?: string | null
       onSubmit?: (values: { tenantId: string | null }) => void
+      handleFiltering?: React.ComponentProps<typeof RHFTenantAutoCompleteField>['handleFiltering']
+      options?: Array<CompactTenant | CompactOrganization>
+      onValueChange?: React.ComponentProps<typeof RHFTenantAutoCompleteField>['onValueChange']
     }) {
       const form = useForm<{ tenantId: string | null }>({
         defaultValues: { tenantId: defaultValue },
@@ -354,10 +404,15 @@ describe('RHFTenantAutoCompleteField', () => {
             <RHFTenantAutoCompleteField
               name="tenantId"
               label="Cerca per erogatore"
-              options={tenants}
+              options={options}
               multiple={false}
+              handleFiltering={handleFiltering}
+              onValueChange={onValueChange}
             />
             <button type="submit">Submit</button>
+            <button type="button" onClick={() => form.reset({ tenantId: 'direzione-mobilita-id' })}>
+              Reset tenant
+            </button>
           </form>
         </FormProvider>
       )
@@ -379,6 +434,47 @@ describe('RHFTenantAutoCompleteField', () => {
       await waitFor(() => expect(onSubmit.mock.calls[0][0]).toEqual({ tenantId: 'pagopa-id' }))
     })
 
+    it('selects a compact organization and preserves its data', async () => {
+      const user = userEvent.setup()
+      const onSubmit = vi.fn()
+      const onValueChange = vi.fn()
+      renderWithApplicationContext(
+        <SingleForm options={[organization]} onSubmit={onSubmit} onValueChange={onValueChange} />,
+        {}
+      )
+
+      const input = screen.getByRole('combobox', { name: 'Cerca per erogatore' })
+      await user.click(input)
+      await user.click(
+        screen.getByRole('option', { name: 'Ufficio cultura - Direzione cultura Comune di Milano' })
+      )
+      expect(input).toHaveValue('Ufficio cultura - Direzione cultura - Comune di Milano')
+      expect(onValueChange).toHaveBeenCalledWith(organization)
+
+      await user.click(screen.getByRole('button', { name: 'Submit' }))
+      await waitFor(() =>
+        expect(onSubmit.mock.calls[0][0]).toEqual({ tenantId: 'organization-id' })
+      )
+    })
+
+    it('displays an organization logo when provided', async () => {
+      const user = userEvent.setup()
+      const organizationWithLogo = {
+        ...organization,
+        logoUrl: 'https://example.test/organization.png',
+      }
+      renderWithApplicationContext(<SingleForm options={[organizationWithLogo]} />, {})
+
+      await user.click(screen.getByRole('combobox', { name: 'Cerca per erogatore' }))
+      const option = screen.getByRole('option', {
+        name: 'Ufficio cultura - Direzione cultura Comune di Milano',
+      })
+      expect(within(option).getByRole('img', { hidden: true })).toHaveAttribute(
+        'src',
+        organizationWithLogo.logoUrl
+      )
+    })
+
     it('replaces the previous selection instead of adding to it', async () => {
       const user = userEvent.setup()
       const onSubmit = vi.fn()
@@ -398,6 +494,67 @@ describe('RHFTenantAutoCompleteField', () => {
       await waitFor(() =>
         expect(onSubmit.mock.calls.at(-1)?.[0]).toEqual({ tenantId: 'direzione-mobilita-id' })
       )
+    })
+
+    it('shows all options after selection but filters text typed by the user', async () => {
+      const user = userEvent.setup()
+      renderWithApplicationContext(<SingleForm />, {})
+
+      const input = screen.getByRole('combobox', { name: 'Cerca per erogatore' })
+      await user.click(input)
+      await user.click(screen.getByRole('option', { name: 'PagoPA S.p.A.' }))
+      await user.click(input)
+      expect(screen.getAllByRole('option')).toHaveLength(3)
+
+      await user.clear(input)
+      await user.type(input, 'PagoPA S.p.A.')
+      expect(screen.getAllByRole('option')).toHaveLength(1)
+      expect(screen.getByRole('option', { name: 'PagoPA S.p.A.' })).toBeVisible()
+
+      await user.clear(input)
+      await user.type(input, 'MOBILITA')
+      expect(screen.queryAllByRole('option')).toHaveLength(0)
+
+      await user.clear(input)
+      await user.type(input, 'MOBILITÀ')
+      expect(screen.getAllByRole('option')).toHaveLength(2)
+      expect(
+        screen.getByRole('option', { name: 'Direzione Mobilità Comune di Milano' })
+      ).toBeVisible()
+      expect(
+        screen.getByRole('option', {
+          name: 'Ufficio permessi ZTL - Direzione Mobilità Comune di Milano',
+        })
+      ).toBeVisible()
+
+      await user.clear(input)
+      await user.type(input, 'nessun risultato')
+      expect(screen.queryAllByRole('option')).toHaveLength(0)
+    })
+
+    it('shows all options after a form reset selects another tenant', async () => {
+      const user = userEvent.setup()
+      renderWithApplicationContext(<SingleForm defaultValue="pagopa-id" />, {})
+
+      await user.click(screen.getByRole('button', { name: 'Reset tenant' }))
+      const input = screen.getByRole('combobox', { name: 'Cerca per erogatore' })
+      await waitFor(() => expect(input).toHaveValue('Direzione Mobilità - Comune di Milano'))
+      await user.click(input)
+      expect(screen.getAllByRole('option')).toHaveLength(3)
+    })
+
+    it('respects a caller-provided filtering function', async () => {
+      const user = userEvent.setup()
+      renderWithApplicationContext(
+        <SingleForm
+          handleFiltering={(options) => options.filter((tenant) => tenant.id === 'pagopa-id')}
+        />,
+        {}
+      )
+
+      await user.click(screen.getByRole('combobox', { name: 'Cerca per erogatore' }))
+      expect(screen.getAllByRole('option')).toHaveLength(1)
+      expect(screen.getByRole('option', { name: 'PagoPA S.p.A.' })).toBeVisible()
     })
   })
 })

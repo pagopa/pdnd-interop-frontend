@@ -3,7 +3,7 @@ import { Typography } from '@mui/material'
 import { useFormContext } from 'react-hook-form'
 import isEqual from 'lodash/isEqual'
 import { MISingleDropdownItem } from '@pagopa/mui-italia/components/MISingleDropdownItem'
-import type { CompactTenant } from '@/api/api.generatedTypes'
+import type { CompactOrganization, CompactTenant } from '@/api/api.generatedTypes'
 import {
   formatHierarchyWithoutParentRoot,
   formatTenantHierarchy,
@@ -13,12 +13,13 @@ import RHFNewAutocompleteBase, {
   type RHFNewAutocompleteBaseProps,
 } from '../RHFNewAutocomplete/RHFNewAutocompleteBase'
 import { MIAvatar } from '@pagopa/mui-italia'
+import type { InputChangeReason } from '@pagopa/mui-italia/components/Autocomplete/Autocomplete.types'
 
 export type RHFTenantAutoCompleteFieldProps = Omit<
-  RHFNewAutocompleteBaseProps<CompactTenant, boolean>,
+  RHFNewAutocompleteBaseProps<CompactTenant | CompactOrganization, boolean>,
   'options' | 'onChange' | 'value' | 'getOptionLabel' | 'renderOption' | 'setInternalState'
 > & {
-  options: CompactTenant[]
+  options: Array<CompactTenant | CompactOrganization>
   /** Defaults to false. When true, multiple tenants can be selected and the form value is an array of ids. */
   multiple?: boolean
 }
@@ -31,14 +32,16 @@ const tenantLevelClampSx = {
   WebkitLineClamp: 2,
 } as const
 
-function TenantOption({ tenant }: { tenant: CompactTenant }) {
+function TenantOption({ tenant }: { tenant: CompactTenant | CompactOrganization }) {
   const title = formatHierarchyWithoutParentRoot(tenant, tenant.parentTenants)
   const tenantRoot = getRootTenantFromHierarchy(tenant.parentTenants)
+  const logoUrl =
+    'logoUrl' in tenant && typeof tenant.logoUrl === 'string' ? tenant.logoUrl : undefined
 
   return (
     <MISingleDropdownItem
       value={tenant.id}
-      leftSlot={<MIAvatar size="small" alt={title} src={tenant.logoUrl} />}
+      leftSlot={<MIAvatar size="small" alt={title} src={logoUrl} />}
       sx={(theme) => ({
         width: `calc(100% + ${theme.spacing(4)})`,
         marginLeft: theme.spacing(-2),
@@ -92,9 +95,9 @@ export function RHFTenantAutoCompleteField({
   const { watch } = useFormContext()
   const watchedValue = watch(props.name) as string[] | string | null | undefined
 
-  const [internalState, setInternalState] = React.useState<CompactTenant[] | CompactTenant | null>(
-    multiple ? [] : null
-  )
+  const [internalState, setInternalState] = React.useState<
+    Array<CompactTenant | CompactOrganization> | CompactTenant | CompactOrganization | null
+  >(multiple ? [] : null)
 
   React.useEffect(() => {
     setInternalState((currentState) => {
@@ -104,7 +107,7 @@ export function RHFTenantAutoCompleteField({
           ? [currentState]
           : []
 
-      const resolve = (selectedValue: string): CompactTenant =>
+      const resolve = (selectedValue: string): CompactTenant | CompactOrganization =>
         options.find(({ id }) => id === selectedValue) ??
         currentOptions.find(({ id }) => id === selectedValue) ?? {
           id: selectedValue,
@@ -132,17 +135,39 @@ export function RHFTenantAutoCompleteField({
     !multiple && internalState && !Array.isArray(internalState)
       ? formatTenantHierarchy(internalState.name, internalState.parentTenants)
       : ''
-  const [typedText, setTypedText] = React.useState<{ forLabel: string; text: string } | null>(null)
+  const [typedText, setTypedText] = React.useState<{
+    forLabel: string
+    text: string
+    reason: InputChangeReason
+  } | null>(null)
   const inputValue = typedText?.forLabel === selectedLabel ? typedText.text : selectedLabel
 
   return (
-    <RHFNewAutocompleteBase
+    <RHFNewAutocompleteBase<CompactTenant | CompactOrganization, boolean>
       {...props}
       {...(multiple
         ? {}
         : {
             inputValue,
-            onInputChange: (text: string) => setTypedText({ forLabel: selectedLabel, text }),
+            handleFiltering:
+              props.handleFiltering ??
+              ((availableOptions, state) => {
+                const isSelectedLabel =
+                  selectedLabel !== '' &&
+                  state.inputValue === selectedLabel &&
+                  (typedText?.forLabel !== selectedLabel || typedText.reason === 'selectOption')
+
+                if (isSelectedLabel || !state.inputValue) return availableOptions
+
+                const search = state.inputValue.toLowerCase()
+                return availableOptions.filter((option) =>
+                  state.getOptionLabel(option).toLowerCase().includes(search)
+                )
+              }),
+            onInputChange: (text, reason) => {
+              setTypedText({ forLabel: selectedLabel, text, reason })
+              props.onInputChange?.(text, reason)
+            },
           })}
       multiple={multiple}
       options={options}
