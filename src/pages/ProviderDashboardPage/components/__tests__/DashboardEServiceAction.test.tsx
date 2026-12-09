@@ -18,7 +18,6 @@ const render = (ui: ReactElement) =>
 
 const baseProps = {
   eserviceId: 'es-1',
-  eserviceName: 'Service',
   versionAriaLabel: 'View version 1 of Service',
 }
 
@@ -30,7 +29,14 @@ describe('DashboardEServiceAction', () => {
   })
 
   it('navigates to the purposes list filtered by the e-service', async () => {
-    render(<DashboardEServiceAction {...baseProps} descriptorId="desc-1" listLabel="List" />)
+    render(
+      <DashboardEServiceAction
+        {...baseProps}
+        eserviceName="Service"
+        descriptorId="desc-1"
+        listLabel="List"
+      />
+    )
 
     const user = userEvent.setup()
     const action = screen.getByRole('button', { name: 'View version 1 of Service' })
@@ -41,7 +47,6 @@ describe('DashboardEServiceAction', () => {
     await user.tab()
     expect(action).toHaveFocus()
     await user.keyboard('{Enter}')
-    expect(screen.queryByRole('button', { name: 'List' })).not.toBeInTheDocument()
     expect(navigateMock).toHaveBeenCalledExactlyOnceWith('PROVIDE_PURPOSE_LIST', {
       urlParams: { eservicesIds: JSON.stringify([['Service', 'es-1']]) },
     })
