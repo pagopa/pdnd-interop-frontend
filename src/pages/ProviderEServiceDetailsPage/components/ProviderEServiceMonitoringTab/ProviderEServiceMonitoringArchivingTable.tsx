@@ -18,9 +18,10 @@ export function ProviderEServiceMonitoringArchivingTable({
   eserviceId,
 }: Readonly<ProviderEServiceMonitoringArchivingTableProps>) {
   const { t } = useTranslation('eservice', { keyPrefix: 'read.monitoring.archiving' })
-  const { data, isPending, isError, isFetching, refetch } = useQuery(
-    ProducerQueries.getEServiceMonitoringArchiving({ eserviceId })
-  )
+  const { data, isPending, isError, isFetching, refetch } = useQuery({
+    ...ProducerQueries.getEServiceMonitoringArchiving({ eserviceId }),
+    refetchInterval: 60_000,
+  })
 
   const getVersionLabel = (row: MonitoringArchivingRow) =>
     row.version ? t('version', { version: row.version }) : ''

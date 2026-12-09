@@ -12,9 +12,10 @@ import { DashboardEServiceAction } from './DashboardEServiceAction'
 /** Preserve backend order and independently optional descriptor and version fields. */
 export function ProviderDashboardArchivingTable() {
   const { t } = useTranslation('pages', { keyPrefix: 'dashboard.sections.archiving' })
-  const { data, isPending, isError, isFetching, refetch } = useQuery(
-    ProducerQueries.getDashboardArchiving()
-  )
+  const { data, isPending, isError, isFetching, refetch } = useQuery({
+    ...ProducerQueries.getDashboardArchiving(),
+    refetchInterval: 60_000,
+  })
 
   const columns: MITableColumn<MonitoringArchivingRow>[] = [
     {
