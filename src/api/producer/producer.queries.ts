@@ -71,15 +71,6 @@ function getProducerEServiceMonitoringArchivingAgreements(
   })
 }
 
-function getProducerEServiceMonitoringArchivingAgreements(
-  params: GetProducerEServiceMonitoringArchivingAgreementsParams
-) {
-  return queryOptions({
-    queryKey: ['ProducerGetProducerEServiceMonitoringArchivingAgreements', params],
-    queryFn: () => ProducerServices.getProducerEServiceMonitoringArchivingAgreements(params),
-  })
-}
-
 function getEServiceMonitoringSaturation(params: GetProducerEServiceMonitoringSaturationRequest) {
   const resolvedParams = withDefaultEServiceMonitoringSaturationParams(params)
   return queryOptions({

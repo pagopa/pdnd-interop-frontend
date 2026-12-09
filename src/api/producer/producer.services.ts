@@ -75,12 +75,6 @@ async function getDashboardArchiving(): Promise<MonitoringArchiving> {
 async function getProducerEServiceMonitoringArchivingAgreements(
   params: GetProducerEServiceMonitoringArchivingAgreementsParams
 ): Promise<ProducerEServiceMonitoringArchivingAgreements> {
-  if (import.meta.env.DEV && APP_MODE === 'development' && MOCK_PRODUCER_DASHBOARD) {
-    const { loadMockProducerEServiceMonitoringArchivingAgreements } =
-      await import('../../../__mocks__/data/producer-monitoring.mocks')
-    return loadMockProducerEServiceMonitoringArchivingAgreements(params)
-  }
-
   const response = await axiosInstance.get<ProducerEServiceMonitoringArchivingAgreements>(
     `${BACKEND_FOR_FRONTEND_URL}/producers/eservices/${params.eserviceId}/descriptors/${params.descriptorId}/monitoring/archivingAgreements`,
     { params }
