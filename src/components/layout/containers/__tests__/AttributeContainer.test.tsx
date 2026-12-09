@@ -182,7 +182,7 @@ describe('AttributeContainer', () => {
       <AttributeContainer attribute={baseAttribute} chipLabel="My Chip" />,
       { withReactQueryContext: true }
     )
-    expect(screen.getByText('My Chip')).toBeInTheDocument()
+    expect(screen.getByText('My Chip')).toBeVisible()
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
   })
 

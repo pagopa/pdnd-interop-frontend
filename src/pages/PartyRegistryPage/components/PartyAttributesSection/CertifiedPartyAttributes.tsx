@@ -45,21 +45,17 @@ const CertifiedAttributesList: React.FC = () => {
         const isRevoked = isAttributeRevoked('certified', attribute)
 
         const chip = match({
-          isRevoked,
           isPropagationEnabled: attribute.subunitPropagationEnabled,
           isTenantRoot: !activeTenant.subUnitType,
         })
           .returnType<{ label: string; tooltip?: string } | undefined>()
-          .with({ isRevoked: true }, () => ({
-            label: t('revokedByCertifier'),
-          }))
-          .with({ isRevoked: false, isPropagationEnabled: false }, () => undefined)
-          .with({ isRevoked: false, isPropagationEnabled: undefined }, () => undefined)
-          .with({ isRevoked: false, isPropagationEnabled: true, isTenantRoot: true }, () => ({
+          .with({ isPropagationEnabled: false }, () => undefined)
+          .with({ isPropagationEnabled: undefined }, () => undefined)
+          .with({ isPropagationEnabled: true, isTenantRoot: true }, () => ({
             label: t('propagated'),
             tooltip: t('propagationEnabledRootTooltip'),
           }))
-          .with({ isRevoked: false, isPropagationEnabled: true, isTenantRoot: false }, () => ({
+          .with({ isPropagationEnabled: true, isTenantRoot: false }, () => ({
             label: t('propagated'),
             tooltip: t('propagationEnabledSubUnitTooltip'),
           }))

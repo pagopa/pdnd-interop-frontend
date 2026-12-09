@@ -66,7 +66,6 @@
         "provider": "The consumer does not possess any of the following attributes",
         "consumer": "You do not currently possess any of the following attributes"
       },
-      "revokedByCertifier": "Attribute revoked by the certifying authority",
       "revokedByProducer": "Attribute revoked by a producer",
       "revokedByOwnParty": "Attribute revoked by your party",
       "propagated": "Extended attribute",

@@ -37,7 +37,8 @@ describe('CertifiedAttributes', () => {
     return renderWithApplicationContext(<CertifiedAttributes />, { withReactQueryContext: true })
   }
 
-  it('shows the revoked label regardless of propagation settings', () => {
+  it('shows the propagation label for a revoked attribute when propagation is enabled', async () => {
+    const user = userEvent.setup()
     renderAttribute(
       {
         ...certifiedAttribute,
@@ -47,8 +48,10 @@ describe('CertifiedAttributes', () => {
       undefined
     )
 
-    expect(screen.getByText('revokedByCertifier')).toBeVisible()
-    expect(screen.queryByText('propagated')).not.toBeInTheDocument()
+    const chip = screen.getByText('propagated')
+    expect(chip).toBeVisible()
+    await user.hover(chip)
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('propagationEnabledRootTooltip')
   })
 
   it.each([false, undefined])(
@@ -56,7 +59,6 @@ describe('CertifiedAttributes', () => {
     (subunitPropagationEnabled) => {
       renderAttribute({ ...certifiedAttribute, subunitPropagationEnabled })
 
-      expect(screen.queryByText('revokedByCertifier')).not.toBeInTheDocument()
       expect(screen.queryByText('propagated')).not.toBeInTheDocument()
     }
   )

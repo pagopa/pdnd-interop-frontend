@@ -3,14 +3,13 @@ import {
   Box,
   Card,
   CardActions,
-  Chip,
   IconButton,
   Skeleton,
   Stack,
   Tooltip,
   Typography,
 } from '@mui/material'
-import { ButtonNaked } from '@pagopa/mui-italia'
+import { ButtonNaked, MIChip } from '@pagopa/mui-italia'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline'
 import { AttributeQueries } from '@/api/attribute'
@@ -212,10 +211,10 @@ export const AttributeContainer = <
                 {chipLabel &&
                   (chipTooltip ? (
                     <Tooltip title={chipTooltip} arrow describeChild placement="top">
-                      <Chip label={chipLabel} />
+                      <MIChip label={chipLabel} />
                     </Tooltip>
                   ) : (
-                    <Chip label={chipLabel} />
+                    <MIChip label={chipLabel} />
                   ))}
               </Box>
               <CardActions disableSpacing sx={{ p: 0 }}>
