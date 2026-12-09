@@ -951,12 +951,8 @@ describe('ProviderDashboardPage tables', () => {
     })
     expect(saturationQuery).toBeDefined()
     expect(archivingQuery).toBeDefined()
-    expect(
-      (saturationQuery?.options as { refetchInterval?: unknown }).refetchInterval
-    ).toBeUndefined()
-    expect(
-      (archivingQuery?.options as { refetchInterval?: unknown }).refetchInterval
-    ).toBeUndefined()
+    expect(saturationQuery?.options).toMatchObject({ refetchInterval: 60_000 })
+    expect(archivingQuery?.options).toMatchObject({ refetchInterval: 60_000 })
   })
 
   it('should retain mobile label associations and both descriptor and purpose-list route actions', async () => {

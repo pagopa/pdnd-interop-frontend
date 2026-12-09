@@ -41,9 +41,10 @@ export function ProviderEServiceMonitoringTab({
   const viewAllDescriptionId = useId()
   const locale = i18n.language === 'en' ? 'en-US' : 'it-IT'
 
-  const monitoringQuery = useQuery(
-    ProducerQueries.getEServiceMonitoring({ eserviceId, descriptorId })
-  )
+  const monitoringQuery = useQuery({
+    ...ProducerQueries.getEServiceMonitoring({ eserviceId, descriptorId }),
+    refetchInterval: 60_000,
+  })
   const monitoring = monitoringQuery.data
 
   const { paginationProps, getTotalPageCount } = usePagination({
@@ -56,6 +57,7 @@ export function ProviderEServiceMonitoringTab({
       eserviceId,
       descriptorId,
     }),
+    refetchInterval: 60_000,
     placeholderData: keepPreviousData,
     // Handled inline below with an explicit retry instead of the route-level error boundary.
     throwOnError: false,

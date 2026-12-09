@@ -20,6 +20,7 @@ export function ProviderDashboardArchivingTable() {
   const { data, isPending, isError, isFetching, refetch } = useQuery({
     ...ProducerQueries.getDashboardArchiving({ offset: (page - 1) * limit, limit }),
     placeholderData: keepPreviousData,
+    refetchInterval: 60_000,
   })
   const totalCount = data?.pagination.totalCount ?? 0
   const pagination =

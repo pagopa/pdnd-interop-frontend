@@ -44,6 +44,7 @@ export default function ProviderDashboardPage() {
       ...paginationParams,
       sortBy: 'PERCENTAGE_DESC',
     }),
+    refetchInterval: 60_000,
     placeholderData: keepPreviousData,
     throwOnError: false,
   })

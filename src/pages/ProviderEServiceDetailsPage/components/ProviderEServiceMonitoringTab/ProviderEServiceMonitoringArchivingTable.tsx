@@ -29,6 +29,7 @@ export function ProviderEServiceMonitoringArchivingTable({
   const { data, isPending, isError, isFetching, refetch } = useQuery({
     ...ProducerQueries.getEServiceMonitoringArchiving({ eserviceId, ...paginationParams }),
     placeholderData: keepPreviousData,
+    refetchInterval: 60_000,
   })
 
   const getVersionLabel = (row: MonitoringArchivingRow) =>
