@@ -1,10 +1,10 @@
-import type { CompactTenant, DelegationKind } from '@/api/api.generatedTypes'
+import type { DelegationKind } from '@/api/api.generatedTypes'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAutocompleteTextInput } from '@pagopa/interop-fe-commons'
 import { TenantQueries } from '@/api/tenant'
 import { useQuery } from '@tanstack/react-query'
-import { RHFAutocompleteSingle } from '@/components/shared/react-hook-form-inputs'
+import { RHFTenantAutoCompleteField } from '@/components/shared/react-hook-form-inputs'
 import { AuthHooks } from '@/api/auth'
 
 type DelegationCreateTenantAutocompleteProps = {
@@ -17,44 +17,21 @@ export const DelegationCreateTenantAutocomplete: React.FC<
   const { t } = useTranslation('party')
   const { jwt } = AuthHooks.useJwt()
 
-  const selectedTenantRef = React.useRef<CompactTenant | undefined>(undefined)
-
   const currentUserOrganizationId = jwt?.organizationId
 
   const [tenantAutocompleteTextInput, setTenantAutocompleteTextInput] = useAutocompleteTextInput()
 
-  /**
-   * TEMP: This is a workaround to avoid the "q" param in the query to be equal to the selected eservice name.
-   */
-  function getQ() {
-    let result = tenantAutocompleteTextInput
-
-    if (
-      selectedTenantRef.current &&
-      tenantAutocompleteTextInput === selectedTenantRef.current.name
-    ) {
-      result = ''
-    }
-
-    return result
-  }
-
   const { data: delegates = [], isLoading: isLoadingDelegates } = useQuery({
     ...TenantQueries.getTenants({
-      name: getQ(),
+      name: tenantAutocompleteTextInput,
       limit: 50,
       features: [delegationKind],
     }),
     select: (d) => (d.results ?? []).filter((d) => d.id !== currentUserOrganizationId),
   })
 
-  const autocompleteOptions = delegates.map((delegate) => ({
-    label: delegate.name,
-    value: delegate.id,
-  }))
-
   return (
-    <RHFAutocompleteSingle
+    <RHFTenantAutoCompleteField
       sx={{ my: 0 }}
       loading={isLoadingDelegates}
       name="delegateId"
@@ -68,11 +45,11 @@ export const DelegationCreateTenantAutocomplete: React.FC<
           ? t('delegations.create.delegateField.consumer.infoLabel')
           : t('delegations.create.delegateField.provider.infoLabel')
       }
-      options={autocompleteOptions}
-      onValueChange={(value) => {
-        selectedTenantRef.current = delegates.find((delegate) => delegate.id === value?.value)
+      options={delegates}
+      multiple={false}
+      onInputChange={(value, reason) => {
+        setTenantAutocompleteTextInput(reason === 'selectOption' ? '' : value)
       }}
-      onInputChange={(_, value) => setTenantAutocompleteTextInput(value)}
       rules={{ required: true }}
     />
   )

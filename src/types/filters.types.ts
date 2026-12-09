@@ -1,4 +1,4 @@
-import type { CompactTenant } from '@/api/api.generatedTypes'
+import type { CompactOrganization, CompactTenant } from '@/api/api.generatedTypes'
 
 export type ActiveFilters = Array<FilterOption & { type: FilterFieldType; filterKey: string }>
 export type FilterFieldValue =
@@ -97,7 +97,7 @@ export type AutocompleteFilterFieldOptions<TName extends string = string> =
 export type TenantAutocompleteFilterFieldOptions<TName extends string = string> =
   FilterFieldCommon<TName> & {
     type: 'autocomplete-tenant-multiple' | 'autocomplete-tenant-single'
-    options: CompactTenant[]
+    options: Array<CompactTenant | CompactOrganization>
     onTextInputChange?: (value: string) => void
   }
 
