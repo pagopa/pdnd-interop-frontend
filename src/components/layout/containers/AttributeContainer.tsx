@@ -7,6 +7,7 @@ import {
   IconButton,
   Skeleton,
   Stack,
+  Tooltip,
   Typography,
 } from '@mui/material'
 import { ButtonNaked } from '@pagopa/mui-italia'
@@ -44,6 +45,7 @@ type AttributeContainerProps<
     color?: 'primary' | 'error'
   }>
   chipLabel?: string
+  chipTooltip?: string
   checked?: boolean
   onRemove?: (id: string, name: string) => void
   onCustomizeThreshold?: VoidFunction
@@ -65,6 +67,7 @@ export const AttributeContainer = <
   attribute,
   actions,
   chipLabel,
+  chipTooltip,
   checked,
   onRemove,
   onCustomizeThreshold,
@@ -205,7 +208,16 @@ export const AttributeContainer = <
               alignItems="center"
               justifyContent="space-between"
             >
-              <Box>{chipLabel && <Chip label={chipLabel} />}</Box>
+              <Box>
+                {chipLabel &&
+                  (chipTooltip ? (
+                    <Tooltip title={chipTooltip} arrow describeChild placement="top">
+                      <Chip label={chipLabel} />
+                    </Tooltip>
+                  ) : (
+                    <Chip label={chipLabel} />
+                  ))}
+              </Box>
               <CardActions disableSpacing sx={{ p: 0 }}>
                 <Stack direction="row" spacing={2}>
                   {actions?.map(({ action, label, color = 'primary' }, i) => (

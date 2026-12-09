@@ -69,6 +69,9 @@
       "revokedByCertifier": "Attributo revocato dal certificatore",
       "revokedByProducer": "Attributo revocato da un erogatore",
       "revokedByOwnParty": "Attributo revocato dal tuo ente",
+      "propagated": "Attributo esteso",
+      "propagationEnabledRootTooltip": "Questo attributo è esteso automaticamente alle AOO e UO del tuo ente",
+      "propagationEnabledSubUnitTooltip": "Questo attributo è disponibile perché esteso automaticamente dal tuo ente di appartenenza",
       "expirationDate": "Scadenza verifica: {{expirationDate}}"
     },
     "title": "Requisito {{number}} | {{attributeLabel}}",

@@ -183,6 +183,23 @@ describe('AttributeContainer', () => {
       { withReactQueryContext: true }
     )
     expect(screen.getByText('My Chip')).toBeInTheDocument()
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+  })
+
+  it('should show the chip tooltip on hover when chipTooltip is provided', async () => {
+    const user = userEvent.setup()
+    renderWithApplicationContext(
+      <AttributeContainer
+        attribute={baseAttribute}
+        chipLabel="My Chip"
+        chipTooltip="Propagation tooltip"
+      />,
+      { withReactQueryContext: true }
+    )
+
+    await user.hover(screen.getByText('My Chip'))
+
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Propagation tooltip')
   })
 
   it('should show "modifyCertifiedDiscreteAttribute" inside the action menu when onOpenConfigDrawer is provided and attribute kind is CERTIFIED_DISCRETE', async () => {

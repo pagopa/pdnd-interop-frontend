@@ -7,6 +7,7 @@ import { AttributeContainer, AttributeContainerSkeleton } from '@/components/lay
 import { attributesHelpLink } from '@/config/constants'
 import { isAttributeRevoked } from '@/utils/attribute.utils'
 import { TenantHooks } from '@/api/tenant'
+import { match } from 'ts-pattern'
 
 export const CertifiedAttributes = () => {
   const { t: tAttribute } = useTranslation('attribute', { keyPrefix: 'certified' })
@@ -32,8 +33,8 @@ export const CertifiedAttributes = () => {
 const CertifiedAttributesList: React.FC = () => {
   const { t } = useTranslation('attribute', { keyPrefix: 'group.manage' })
 
-  const { data } = TenantHooks.useGetActiveUserParty()
-  const certifiedAttributes = data.attributes.certified
+  const { data: activeTenant } = TenantHooks.useGetActiveUserParty()
+  const certifiedAttributes = activeTenant.attributes.certified
   if (certifiedAttributes.length === 0) {
     return <EmptyAttributesAlert type="certified" />
   }
@@ -42,10 +43,36 @@ const CertifiedAttributesList: React.FC = () => {
     <Stack sx={{ listStyleType: 'none', pl: 0 }} component="ul" spacing={1}>
       {certifiedAttributes.map((attribute) => {
         const isRevoked = isAttributeRevoked('certified', attribute)
-        const chipLabel = isRevoked ? t('revokedByCertifier') : undefined
+
+        const chip = match({
+          isRevoked,
+          isPropagationEnabled: attribute.subunitPropagationEnabled,
+          isTenantRoot: !activeTenant.subUnitType,
+        })
+          .returnType<{ label: string; tooltip?: string } | undefined>()
+          .with({ isRevoked: true }, () => ({
+            label: t('revokedByCertifier'),
+          }))
+          .with({ isRevoked: false, isPropagationEnabled: false }, () => undefined)
+          .with({ isRevoked: false, isPropagationEnabled: undefined }, () => undefined)
+          .with({ isRevoked: false, isPropagationEnabled: true, isTenantRoot: true }, () => ({
+            label: t('propagated'),
+            tooltip: t('propagationEnabledRootTooltip'),
+          }))
+          .with({ isRevoked: false, isPropagationEnabled: true, isTenantRoot: false }, () => ({
+            label: t('propagated'),
+            tooltip: t('propagationEnabledSubUnitTooltip'),
+          }))
+          .exhaustive()
+
         return (
           <li key={attribute.id}>
-            <AttributeContainer checked={!isRevoked} attribute={attribute} chipLabel={chipLabel} />
+            <AttributeContainer
+              checked={!isRevoked}
+              attribute={attribute}
+              chipLabel={chip?.label}
+              chipTooltip={chip?.tooltip}
+            />
           </li>
         )
       })}
