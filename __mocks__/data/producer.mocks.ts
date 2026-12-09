@@ -157,6 +157,7 @@ export const mockProducerDashboardArchiving: MonitoringArchiving = {
       archivableOn: '2026-12-01T09:00:00Z',
     },
   ],
+  pagination: { offset: 0, limit: 10, totalCount: 2 },
 }
 
 export const mockProducerDashboardConsumers: ProducerDashboardConsumerItem[] = [

@@ -117,9 +117,10 @@ describe('ProviderEServiceMonitoringTab', () => {
       limit: 5,
       sortBy: 'PERCENTAGE_DESC',
     }
+    const archivingParams = { eserviceId: ESERVICE_ID, offset: 0, limit: 50 }
     expect(getMonitoring).toHaveBeenCalledExactlyOnceWith(monitoringParams)
     expect(getSaturation).toHaveBeenCalledExactlyOnceWith(saturationParams)
-    expect(getArchiving).toHaveBeenCalledExactlyOnceWith({ eserviceId: ESERVICE_ID })
+    expect(getArchiving).toHaveBeenCalledExactlyOnceWith(archivingParams)
     expect(
       client
         .getQueryCache()
@@ -129,7 +130,7 @@ describe('ProviderEServiceMonitoringTab', () => {
       expect.arrayContaining([
         ['ProducerGetEServiceMonitoring', monitoringParams],
         ['ProducerGetEServiceMonitoringSaturation', saturationParams],
-        ['ProducerGetEServiceMonitoringArchiving', { eserviceId: ESERVICE_ID }],
+        ['ProducerGetEServiceMonitoringArchiving', archivingParams],
       ])
     )
   })
@@ -459,6 +460,7 @@ describe('ProviderEServiceMonitoringTab', () => {
             archivableOn: '2027-03-01T00:00:00Z',
           },
         ],
+        pagination: { offset: 0, limit: 10, totalCount: 1 },
       })
       await renderTab({ language })
 
@@ -505,6 +507,7 @@ describe('ProviderEServiceMonitoringTab', () => {
           consumersCount: 0,
           archivableOn: new Date(2026, 10, day, 0, 5).toISOString(),
         })),
+        pagination: { offset: 0, limit: 10, totalCount: days.length },
       })
       await renderTab({ language })
       const table = await screen.findByRole(viewport === 'mobile' ? 'group' : 'table', {
@@ -587,7 +590,10 @@ describe('ProviderEServiceMonitoringTab', () => {
       results: [],
       pagination: { offset: 0, limit: 5, totalCount: 0 },
     }))
-    getArchiving.mockResolvedValue({ results: [] })
+    getArchiving.mockResolvedValue({
+      results: [],
+      pagination: { offset: 0, limit: 10, totalCount: 0 },
+    })
     await renderTab({ language })
 
     const message = await screen.findByText(shared.table.noResultsTitle)

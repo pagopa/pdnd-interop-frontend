@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type {
   GetProducerDashboardConsumerParams,
   GetProducerDashboardConsumersParams,
+  GetProducerDashboardArchivingParams,
   GetProducerDashboardSaturationParams,
   GetProducerEServiceMonitoringConsumerPurposesParams,
   GetProducerEServiceMonitoringParams,
@@ -31,6 +32,7 @@ const consumerParams: GetProducerDashboardConsumerParams = {
   offset: 0,
   limit: 10,
 }
+const dashboardArchivingParams: GetProducerDashboardArchivingParams = { offset: 0, limit: 5 }
 const dashboardSaturationParams: GetProducerDashboardSaturationParams = {
   offset: 0,
   limit: 5,
@@ -42,6 +44,8 @@ const monitoringParams: GetProducerEServiceMonitoringParams = {
 }
 const monitoringArchivingParams: GetProducerEServiceMonitoringArchivingParams = {
   eserviceId: 'eservice-id',
+  limit: 10,
+  offset: 0,
 }
 const monitoringSaturationParams: GetProducerEServiceMonitoringSaturationRequest = {
   ...monitoringParams,
@@ -79,8 +83,9 @@ describe('ProducerQueries', () => {
       'ProducerGetDashboardSaturation',
       dashboardSaturationParams,
     ])
-    expect(ProducerQueries.getDashboardArchiving().queryKey).toEqual([
+    expect(ProducerQueries.getDashboardArchiving(dashboardArchivingParams).queryKey).toEqual([
       'ProducerGetDashboardArchiving',
+      dashboardArchivingParams,
     ])
     expect(ProducerQueries.getEServiceMonitoring(monitoringParams).queryKey).toEqual([
       'ProducerGetEServiceMonitoring',
@@ -107,7 +112,7 @@ describe('ProducerQueries', () => {
       ProducerQueries.getDashboardConsumers(consumersParams),
       ProducerQueries.getDashboardConsumer(consumerParams),
       ProducerQueries.getDashboardSaturation(dashboardSaturationParams),
-      ProducerQueries.getDashboardArchiving(),
+      ProducerQueries.getDashboardArchiving(dashboardArchivingParams),
       ProducerQueries.getEServiceMonitoring(monitoringParams),
       ProducerQueries.getEServiceMonitoringArchiving(monitoringArchivingParams),
       ProducerQueries.getEServiceMonitoringSaturation(monitoringSaturationParams),
@@ -149,8 +154,10 @@ describe('ProducerQueries', () => {
     ).toBe(response)
     expect(ProducerServices.getDashboardSaturation).toHaveBeenCalledWith(dashboardSaturationParams)
 
-    expect(await executeQuery(ProducerQueries.getDashboardArchiving().queryFn)).toBe(response)
-    expect(ProducerServices.getDashboardArchiving).toHaveBeenCalledWith()
+    expect(
+      await executeQuery(ProducerQueries.getDashboardArchiving(dashboardArchivingParams).queryFn)
+    ).toBe(response)
+    expect(ProducerServices.getDashboardArchiving).toHaveBeenCalledWith(dashboardArchivingParams)
 
     expect(
       await executeQuery(ProducerQueries.getEServiceMonitoring(monitoringParams).queryFn)

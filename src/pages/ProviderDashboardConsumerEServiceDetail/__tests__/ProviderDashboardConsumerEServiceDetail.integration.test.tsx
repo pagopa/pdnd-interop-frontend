@@ -241,11 +241,11 @@ const buildPagedResponse = (
     dailyCalls: 100,
     state: (index % 3 === 0 ? 'SUSPENDED' : 'ACTIVE') as 'SUSPENDED' | 'ACTIVE',
     updatedAt: '2026-01-01T00:00:00Z',
+    hasPendingQuotaChange: false,
   })).filter((purpose) => !params.states?.length || params.states.includes(purpose.state))
   return {
     eservice: ESERVICE,
     version: resource.version,
-    otherVersions: [],
     consumer: FIRST_CONSUMER,
     dailyCallsPerConsumer: 10000,
     approvedDailyCalls: 1000,
@@ -412,7 +412,7 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
         const labels = pages.providerDashboardConsumerEServiceDetail
         const route = origin === 'dashboard' ? dashboardPath : monitoringPath
         const path = route(LAZIO.id).replace('/it/', `/${language}/`)
-        const { user, unmount } = await renderApp(path)
+        const { unmount } = await renderApp(path)
         const title = origin === 'dashboard' ? ESERVICE.name : LAZIO.name
         const heading = origin === 'dashboard' ? `${title}, V${resource.version}` : title
         expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeVisible()
@@ -438,9 +438,7 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
             LAZIO.name,
             labels.summary.threshold,
           ])
-          expect(
-            within(summary).queryByText(labels.summary.otherVersionsLabel)
-          ).not.toBeInTheDocument()
+          expect(within(summary).queryByRole('link')).not.toBeInTheDocument()
         } else {
           expect(entries[1]).toHaveTextContent(
             labels.summary.eserviceValue
@@ -449,16 +447,8 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
           )
         }
         const versionPath = route(LAZIO.id, OLDEST_DESCRIPTOR_ID).replace('/it/', `/${language}/`)
-        const link = within(summary).queryByRole('link', {
-          name: labels.summary.otherVersionAriaLabel.replace('{{version}}', '0'),
-        })
-        if (origin === 'dashboard') {
-          expect(link).not.toBeInTheDocument()
-          navigateDirectly(versionPath)
-        } else {
-          expect(link).toHaveAttribute('href', versionPath)
-          await user.click(link!)
-        }
+        expect(within(summary).queryByRole('link')).not.toBeInTheDocument()
+        navigateDirectly(versionPath)
         expect(location()).toBe(versionPath)
         expect(await screen.findByText(labels.noRelationship)).toBeInTheDocument()
         expect(mainCalls().at(-1)).toEqual(
@@ -1043,21 +1033,13 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
           : Promise.resolve(getMockProducerEServiceMonitoringConsumerPurposes(params))
       )
       const path = origin === 'dashboard' ? dashboardPath : monitoringPath
-      const { user } = await renderApp(path(LAZIO.id))
+      await renderApp(path(LAZIO.id))
       const table = await screen.findByRole('table')
       const firstTitle = within(within(table).getAllByRole('row')[1]).getAllByRole('cell')[0]
         .textContent!
       expect(screen.getByText(copy.waitingApproval.title)).toBeInTheDocument()
 
-      if (origin === 'dashboard') {
-        navigateDirectly(path(LAZIO.id, OLDEST_DESCRIPTOR_ID))
-      } else {
-        await user.click(
-          screen.getByRole('link', {
-            name: copy.summary.otherVersionAriaLabel.replace('{{version}}', '0'),
-          })
-        )
-      }
+      navigateDirectly(path(LAZIO.id, OLDEST_DESCRIPTOR_ID))
       expect(location()).toBe(path(LAZIO.id, OLDEST_DESCRIPTOR_ID))
       await waitFor(() => expect(screen.queryByText(firstTitle)).not.toBeInTheDocument())
       // No stale heading is rendered while the new version loads (title omitted while pending).

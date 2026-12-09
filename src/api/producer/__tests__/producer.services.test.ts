@@ -99,13 +99,16 @@ describe('ProducerServices', () => {
     )
   })
 
-  it('gets dashboard archiving without adding request params', async () => {
+  it('gets dashboard archiving with pagination params', async () => {
     const response = { results: [] }
     respondWith(response)
 
-    await expect(ProducerServices.getDashboardArchiving()).resolves.toBe(response)
+    const params = { offset: 5, limit: 5 }
+
+    await expect(ProducerServices.getDashboardArchiving(params)).resolves.toBe(response)
     expect(axiosInstance.get).toHaveBeenCalledWith(
-      `${BACKEND_FOR_FRONTEND_URL}/producers/dashboard/archiving`
+      `${BACKEND_FOR_FRONTEND_URL}/producers/dashboard/archiving`,
+      { params }
     )
   })
 
@@ -124,13 +127,18 @@ describe('ProducerServices', () => {
   })
 
   it('gets e-service archiving by e-service ID', async () => {
-    const params: GetProducerEServiceMonitoringArchivingParams = { eserviceId: 'eservice-id' }
+    const params: GetProducerEServiceMonitoringArchivingParams = {
+      eserviceId: 'eservice-id',
+      limit: 10,
+      offset: 0,
+    }
     const response = { results: [] }
     respondWith(response)
 
     await expect(ProducerServices.getEServiceMonitoringArchiving(params)).resolves.toBe(response)
     expect(axiosInstance.get).toHaveBeenCalledWith(
-      `${BACKEND_FOR_FRONTEND_URL}/producers/eservices/${params.eserviceId}/monitoring/archiving`
+      `${BACKEND_FOR_FRONTEND_URL}/producers/eservices/${params.eserviceId}/monitoring/archiving`,
+      { params: { limit: 10, offset: 0 } }
     )
   })
 

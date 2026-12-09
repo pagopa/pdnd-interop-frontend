@@ -1,6 +1,7 @@
 import React from 'react'
 import type { SxProps } from '@mui/material'
-import { Box, Button, Skeleton, Stack, Tooltip, Typography } from '@mui/material'
+import { Box, Skeleton, Stack, Tooltip, Typography } from '@mui/material'
+import { MIButton } from '@pagopa/mui-italia'
 import { PageContainerFormDirtyStateContext } from '@/hooks/usePageContainerFormDirtyState'
 import type { ActionItemButton } from '@/types/common.types'
 import { StatusChip } from '@/components/shared/StatusChip'
@@ -249,7 +250,7 @@ const PageContainerActions: React.FC<Pick<PageContainerActionsProps, 'topSideAct
       gap={1}
       sx={{ ml: 'auto' }}
     >
-      {topSideActions.map(({ action, label, color, icon: Icon, tooltip, ...props }, i) => {
+      {topSideActions.map(({ action, label, color, variant, icon: Icon, tooltip, ...props }, i) => {
         const Wrapper = tooltip
           ? ({ children }: { children: React.ReactElement }) => (
               <Tooltip arrow title={tooltip}>
@@ -260,16 +261,16 @@ const PageContainerActions: React.FC<Pick<PageContainerActionsProps, 'topSideAct
 
         return (
           <Wrapper key={i}>
-            <Button
+            <MIButton
               onClick={action}
-              variant="text"
+              variant={variant ?? 'text'}
               size="small"
               color={color}
               startIcon={Icon && <Icon />}
               {...props}
             >
               {label}
-            </Button>
+            </MIButton>
           </Wrapper>
         )
       })}

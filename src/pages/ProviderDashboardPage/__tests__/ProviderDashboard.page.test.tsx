@@ -221,7 +221,12 @@ const saturationResponse = (
   pagination: { offset: 0, limit: 5, totalCount: results.length },
 })
 
-const emptyArchiving: MonitoringArchiving = { results: [] }
+const archivingResponse = (results: MonitoringArchivingRow[]): MonitoringArchiving => ({
+  results,
+  pagination: { offset: 0, limit: 10, totalCount: results.length },
+})
+
+const emptyArchiving = archivingResponse([])
 
 const getSectionTable = async (section: 'thresholds' | 'archiving') => {
   const region = document.querySelector<HTMLElement>(
@@ -868,15 +873,15 @@ describe('ProviderDashboardPage tables', () => {
     vi.mocked(ProducerServices.getDashboardSaturation).mockResolvedValue(
       saturationResponse([saturationRow(1)])
     )
-    vi.mocked(ProducerServices.getDashboardArchiving).mockResolvedValue({
-      results: [
+    vi.mocked(ProducerServices.getDashboardArchiving).mockResolvedValue(
+      archivingResponse([
         {
           eservice: { id: 'es', name: 'E-service' },
           consumersCount: 1,
           archivableOn: '2026-12-01T09:00:00Z',
         },
-      ],
-    })
+      ])
+    )
     await renderDashboard()
     const saturation = await getSectionTable('thresholds')
     const archive = await getSectionTable('archiving')
@@ -932,14 +937,18 @@ describe('ProviderDashboardPage tables', () => {
     )
     const [params] = vi.mocked(ProducerServices.getDashboardSaturation).mock.calls[0]
     expect(params).not.toHaveProperty('q')
-    expect(ProducerServices.getDashboardArchiving).toHaveBeenCalledExactlyOnceWith()
+    expect(ProducerServices.getDashboardArchiving).toHaveBeenCalledExactlyOnceWith({
+      offset: 0,
+      limit: 5,
+    })
 
     const saturationQuery = queryClient
       .getQueryCache()
       .find({ queryKey: ['ProducerGetDashboardSaturation', saturationParams], exact: true })
-    const archivingQuery = queryClient
-      .getQueryCache()
-      .find({ queryKey: ['ProducerGetDashboardArchiving'], exact: true })
+    const archivingQuery = queryClient.getQueryCache().find({
+      queryKey: ['ProducerGetDashboardArchiving', { offset: 0, limit: 5 }],
+      exact: true,
+    })
     expect(saturationQuery).toBeDefined()
     expect(archivingQuery).toBeDefined()
     expect(saturationQuery?.options).toMatchObject({ refetchInterval: 60_000 })
@@ -962,15 +971,15 @@ describe('ProviderDashboardPage tables', () => {
       vi.mocked(ProducerServices.getDashboardSaturation).mockResolvedValue(
         saturationResponse([saturationRow(1, { percentage: 125 })])
       )
-      vi.mocked(ProducerServices.getDashboardArchiving).mockResolvedValue({
-        results: [
+      vi.mocked(ProducerServices.getDashboardArchiving).mockResolvedValue(
+        archivingResponse([
           {
             eservice: { id: 'whole-eservice', name: 'Whole e-service' },
             consumersCount: 0,
             archivableOn: '2026-12-01',
           },
-        ],
-      })
+        ])
+      )
       await renderDashboard()
       const saturation = (await screen.findByText('E-service 1')).closest('dl')!.parentElement!
       const archive = (await screen.findByText('Whole e-service')).closest('dl')!.parentElement!
@@ -1016,7 +1025,7 @@ describe('ProviderDashboardPage tables', () => {
         })
       )
       expect(navigateMock).toHaveBeenLastCalledWith('PROVIDE_ESERVICE_LIST')
-      expect(screen.getByRole('navigation')).toBeInTheDocument()
+      expect(screen.getAllByRole('navigation').length).toBeGreaterThan(0)
     } finally {
       vi.unstubAllGlobals()
     }
@@ -1072,7 +1081,7 @@ describe('ProviderDashboardPage tables', () => {
     })
     // Summary is not displayed on the dashboard.
     expect(screen.queryByText('999')).not.toBeInTheDocument()
-    expect(screen.getByRole('navigation')).toBeInTheDocument()
+    expect(screen.getAllByRole('navigation').length).toBeGreaterThan(0)
   })
 
   it('uses URL pagination and changes page and page size', async () => {
@@ -1246,7 +1255,7 @@ describe('ProviderDashboardPage tables', () => {
         archivableOn: `2027-01-1${index}T09:00:00Z`,
       })),
     ]
-    vi.mocked(ProducerServices.getDashboardArchiving).mockResolvedValue({ results })
+    vi.mocked(ProducerServices.getDashboardArchiving).mockResolvedValue(archivingResponse(results))
 
     await renderDashboard()
     await screen.findByText('Whole service')
@@ -1320,13 +1329,15 @@ describe('ProviderDashboardPage tables', () => {
           ? ['archiviata', 'oggi', 'tra 1 giorno', 'tra 10 giorni', 'tra 11 giorni']
           : ['archived', 'today', 'in 1 day', 'in 10 days', 'in 11 days']
       const days = [11, 12, 13, 22, 23]
-      vi.mocked(ProducerServices.getDashboardArchiving).mockResolvedValue({
-        results: days.map((day, index) => ({
-          eservice: { id: `es-${index}`, name: `Service ${index}` },
-          consumersCount: 0,
-          archivableOn: new Date(2026, 10, day, 0, 5).toISOString(),
-        })),
-      })
+      vi.mocked(ProducerServices.getDashboardArchiving).mockResolvedValue(
+        archivingResponse(
+          days.map((day, index) => ({
+            eservice: { id: `es-${index}`, name: `Service ${index}` },
+            consumersCount: 0,
+            archivableOn: new Date(2026, 10, day, 0, 5).toISOString(),
+          }))
+        )
+      )
       await renderDashboard(language)
       const table = await screen.findByRole(viewport === 'mobile' ? 'group' : 'table', {
         name: columns.eservice,
@@ -1433,15 +1444,15 @@ describe('ProviderDashboardPage tables', () => {
     vi.mocked(ProducerServices.getDashboardSaturation).mockResolvedValue(
       saturationResponse([saturationRow(1)])
     )
-    vi.mocked(ProducerServices.getDashboardArchiving).mockResolvedValue({
-      results: [
+    vi.mocked(ProducerServices.getDashboardArchiving).mockResolvedValue(
+      archivingResponse([
         {
           eservice: { id: 'es-b', name: 'Whole service' },
           consumersCount: 1,
           archivableOn: '2026-12-01T09:00:00Z',
         },
-      ],
-    })
+      ])
+    )
 
     await renderDashboard()
     await screen.findByText('E-service 1')
@@ -1486,16 +1497,16 @@ describe('ProviderDashboardPage tables', () => {
 
   it('should navigate a descriptor-only archiving row by descriptorId without inventing a version', async () => {
     const user = userEvent.setup()
-    vi.mocked(ProducerServices.getDashboardArchiving).mockResolvedValue({
-      results: [
+    vi.mocked(ProducerServices.getDashboardArchiving).mockResolvedValue(
+      archivingResponse([
         {
           eservice: { id: 'es-d', name: 'Descriptor only' },
           descriptorId: 'desc-d',
           consumersCount: 4,
           archivableOn: '2026-11-20T09:00:00Z',
         },
-      ],
-    })
+      ])
+    )
 
     await renderDashboard()
     await screen.findByText('Descriptor only')
@@ -1520,16 +1531,16 @@ describe('ProviderDashboardPage tables', () => {
 
   it('should show the version of a version-only archiving row and fall back honestly to the list', async () => {
     const user = userEvent.setup()
-    vi.mocked(ProducerServices.getDashboardArchiving).mockResolvedValue({
-      results: [
+    vi.mocked(ProducerServices.getDashboardArchiving).mockResolvedValue(
+      archivingResponse([
         {
           eservice: { id: 'es-v', name: 'Version only' },
           version: '7',
           consumersCount: 2,
           archivableOn: '2026-11-21T09:00:00Z',
         },
-      ],
-    })
+      ])
+    )
 
     await renderDashboard()
     await screen.findByText('Version only')
@@ -1549,8 +1560,8 @@ describe('ProviderDashboardPage tables', () => {
   })
 
   it('should render descriptor-only/version-only labels in English', async () => {
-    vi.mocked(ProducerServices.getDashboardArchiving).mockResolvedValue({
-      results: [
+    vi.mocked(ProducerServices.getDashboardArchiving).mockResolvedValue(
+      archivingResponse([
         {
           eservice: { id: 'es-d', name: 'Descriptor only' },
           descriptorId: 'desc-d',
@@ -1563,8 +1574,8 @@ describe('ProviderDashboardPage tables', () => {
           consumersCount: 1,
           archivableOn: '2026-11-21T09:00:00Z',
         },
-      ],
-    })
+      ])
+    )
 
     await renderDashboard('en')
     expect(
@@ -1579,8 +1590,8 @@ describe('ProviderDashboardPage tables', () => {
     vi.mocked(ProducerServices.getDashboardSaturation).mockResolvedValue(
       saturationResponse([saturationRow(1)])
     )
-    vi.mocked(ProducerServices.getDashboardArchiving).mockResolvedValue({
-      results: [
+    vi.mocked(ProducerServices.getDashboardArchiving).mockResolvedValue(
+      archivingResponse([
         {
           eservice: { id: 'es-d', name: 'Descriptor only' },
           descriptorId: 'desc-d',
@@ -1592,8 +1603,8 @@ describe('ProviderDashboardPage tables', () => {
           consumersCount: 1,
           archivableOn: '2026-12-01T09:00:00Z',
         },
-      ],
-    })
+      ])
+    )
 
     await renderDashboard()
     await user.click(

@@ -153,8 +153,6 @@
       "consumer": "Fruitore",
       "version": "Versione",
       "eserviceValue": "{{name}}, V{{version}}",
-      "otherVersionsLabel": "Altre versioni",
-      "otherVersionAriaLabel": "Vedi la versione {{version}}",
       "versionShort": "V{{version}}",
       "threshold": "Soglia per fruitore",
       "approvedCalls": "Stima totale chiamate richieste",
