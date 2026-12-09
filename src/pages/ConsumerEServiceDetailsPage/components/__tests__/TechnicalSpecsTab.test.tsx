@@ -54,6 +54,15 @@ describe('TechnicalSpecsTab', () => {
     )
   })
 
+  it('renders the empty documents text when no document is provided', () => {
+    descriptor = createMockEServiceDescriptorCatalog({ docs: [] })
+
+    renderWithApplicationContext(<TechnicalSpecsTab />, { withRouterContext: true })
+
+    expect(screen.getByText('fields.noDocuments')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Documentation' })).not.toBeInTheDocument()
+  })
+
   it('renders asynchronous exchange details only for async e-services', () => {
     descriptor = createMockEServiceDescriptorCatalogAsync()
 

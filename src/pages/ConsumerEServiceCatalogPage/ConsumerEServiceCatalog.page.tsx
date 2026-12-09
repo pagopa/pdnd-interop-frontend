@@ -1,8 +1,8 @@
 import React from 'react'
 import { PageContainer } from '@/components/layout/containers'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { ProductUpdatesBanner } from '@/components/shared/banners/ProductUpdatesBanner'
-import { Tab, useTheme } from '@mui/material'
+import { Link, Tab, useTheme } from '@mui/material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import { useActiveTab } from '@/hooks/useActiveTab'
 import FeaturedTab from './FeaturedTab'
@@ -15,7 +15,27 @@ const ConsumerEServiceCatalogPage: React.FC = () => {
   const { activeTab, updateActiveTab } = useActiveTab('featured')
 
   return (
-    <PageContainer title={t('title')} description={t('description')}>
+    <PageContainer
+      title={t('title')}
+      description={
+        <Trans
+          components={{
+            1: (
+              <Link
+                component="button"
+                type="button"
+                variant="inherit"
+                underline="always"
+                sx={{ verticalAlign: 'baseline' }}
+                onClick={() => updateActiveTab(null, 'allEServices')}
+              />
+            ),
+          }}
+        >
+          {t('description')}
+        </Trans>
+      }
+    >
       <ProductUpdatesBanner />
       <TabContext value={activeTab}>
         <TabList

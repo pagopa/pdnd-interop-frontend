@@ -4,7 +4,6 @@ import type { GracePeriodDays } from '@/api/api.generatedTypes'
 
 export const DEFAULT_LANG = 'it'
 export const STORAGE_KEY_SESSION_TOKEN = 'token'
-export const SIDENAV_WIDTH = 340
 export const MOCK_TOKEN = import.meta.env.REACT_APP_MOCK_TOKEN
 
 export const LANGUAGES = {
@@ -22,6 +21,8 @@ export const assistanceLink = `https://selfcare.pagopa.it/assistenza?productId=$
 export const attributesHelpLink = `${DOCUMENTATION_URL}/riferimenti-tecnici/attributi`
 export const certifiedAttributesHelpLink = `${DOCUMENTATION_URL}/riferimenti-tecnici/attributi/gli-attributi-piu-utilizzati`
 export const verifyVoucherGuideLink = `${DOCUMENTATION_URL}/riferimenti-tecnici/utilizzare-i-voucher`
+export const getUseCaseLink = (lang: 'it' | 'en', slug: string) =>
+  `https://api.gov.it/${lang}/${lang === 'it' ? 'esempi-pratici' : 'use-cases'}/${slug}`
 export const manageEServiceGuideLink = `${DOCUMENTATION_URL}/tutorial/tutorial-per-lerogatore/come-integrare-unapi`
 export const importExportEServiceGuideLink = `${DOCUMENTATION_URL}/riferimenti-tecnici/e-service/e-service`
 export const implementAndManageEServiceGuideLink = `${DOCUMENTATION_URL}/riferimenti-tecnici/e-service/operazioni-e-ciclo-di-vita`
@@ -47,7 +48,8 @@ export const updateEserviceInstanceLink = `${DOCUMENTATION_URL}/riferimenti-tecn
 export const purposeTemplateGuideLink = `${DOCUMENTATION_URL}/riferimenti-tecnici/template-finalita/relazione-tra-template-e-finalita`
 export const archiveEserviceGuideLink = `${DOCUMENTATION_URL}/riferimenti-tecnici/e-service/operazioni-e-ciclo-di-vita`
 export const archivingGuideLink = `${DOCUMENTATION_URL}/riferimenti-tecnici/e-service/archiviazione`
-export const eserviceIntegrationGuideLink = `${DOCUMENTATION_URL}`
+export const eserviceIntegrationGuideLink =
+  'https://docs.pagopa.it/interoperabilita-1/manuale-operativo/e-service'
 
 export const GRACE_PERIOD_DAYS_OPTIONS = [
   30, 60, 90, 120,

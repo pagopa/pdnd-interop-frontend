@@ -19,12 +19,12 @@ const offsetParser = createParser({
   serialize: (data) => String(data),
 })
 
-export const useOffset = () => {
+export const useOffset = (options?: { scroll?: boolean }) => {
   return useQueryState(
     'offset',
     offsetParser.withDefault(offsetSchema.parse(0)).withOptions({
       history: 'push',
-      scroll: true,
+      scroll: options?.scroll ?? true,
     })
   )
 }
@@ -33,6 +33,7 @@ export const useOffset = () => {
  * @description
  * This hook is used to manage the pagination state keeping it in sync with the url params.
  * @param options - An object with a `limit` property used to calculate the current page number. If options has not passed by default limit will be "10".
+ * Set `scrollOnPageChange` to false to keep the scroll position when the page changes.
  * @returns The pagination params, pagination props to be passed to the `Pagination` component and a function to get the total page count.
  * @example
  * const {
@@ -53,7 +54,11 @@ export const useOffset = () => {
  * )
  *
  */
-export function usePagination(options?: { limit: number; limitOptions?: number[] }) {
+export function usePagination(options?: {
+  limit: number
+  limitOptions?: number[]
+  scrollOnPageChange?: boolean
+}) {
   const location = useLocation()
   const defaultLimit = limitSchema.parse(options?.limit)
 
@@ -65,7 +70,7 @@ export function usePagination(options?: { limit: number; limitOptions?: number[]
     })
   )
 
-  const [offsetParam, setOffset] = useOffset()
+  const [offsetParam, setOffset] = useOffset({ scroll: options?.scrollOnPageChange })
 
   React.useEffect(() => {
     const searchParams = new URLSearchParams(location.search)
