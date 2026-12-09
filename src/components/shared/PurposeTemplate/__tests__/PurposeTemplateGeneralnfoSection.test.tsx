@@ -27,12 +27,13 @@ const purposeTemplate = createMockPurposeTemplate()
 const renderSection = (
   routeKey: 'SUBSCRIBE_PURPOSE_TEMPLATE_DETAILS' | 'SUBSCRIBE_PURPOSE_TEMPLATE_CATALOG_DETAILS',
   isAdmin = true,
-  organizationId = purposeTemplate.creator.id
+  organizationId = purposeTemplate.creator.id,
+  template = purposeTemplate
 ) => {
   mockUseCurrentRoute({ routeKey })
   mockUseJwt({ isAdmin, jwt: { organizationId } })
   return renderWithApplicationContext(
-    <PurposeTemplateGeneralInfoSection purposeTemplate={purposeTemplate} />,
+    <PurposeTemplateGeneralInfoSection purposeTemplate={template} />,
     { withReactQueryContext: true }
   )
 }
