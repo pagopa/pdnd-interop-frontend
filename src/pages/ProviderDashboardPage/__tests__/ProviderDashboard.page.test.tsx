@@ -950,7 +950,7 @@ describe('ProviderDashboardPage tables', () => {
     ).toBeUndefined()
   })
 
-  it('should retain mobile label associations and both descriptor and fallback route actions', async () => {
+  it('should retain mobile label associations and both descriptor and purpose-list route actions', async () => {
     vi.stubGlobal('matchMedia', (query: string) => ({
       matches: true,
       media: query,
@@ -1016,10 +1016,12 @@ describe('ProviderDashboardPage tables', () => {
       })
       await user.click(
         within(archive).getByRole('button', {
-          name: archiving.viewEServicesAriaLabel.replace('{{name}}', 'Whole e-service'),
+          name: archiving.viewUnnumberedVersionAriaLabel.replace('{{name}}', 'Whole e-service'),
         })
       )
-      expect(navigateMock).toHaveBeenLastCalledWith('PROVIDE_ESERVICE_LIST')
+      expect(navigateMock).toHaveBeenLastCalledWith('PROVIDE_PURPOSE_LIST', {
+        urlParams: { eservicesIds: JSON.stringify([['Whole e-service', 'whole-eservice']]) },
+      })
       expect(screen.getByRole('navigation')).toBeInTheDocument()
     } finally {
       vi.unstubAllGlobals()
@@ -1281,13 +1283,15 @@ describe('ProviderDashboardPage tables', () => {
       urlParams: { eservicesIds: JSON.stringify([['Versioned service', 'es-a']]) },
     })
     const listButton = within(rows[1]).getByRole('button', {
-      name: 'Vai alla lista e-service per trovare Whole service',
+      name: 'Vedi la versione di Whole service',
     })
     expect(listButton).toHaveTextContent(/^$/)
     expect(within(listButton).getByTestId('ChevronRightIcon')).toBeInTheDocument()
     expect(listButton.children).toHaveLength(1)
     await user.click(listButton)
-    expect(navigateMock).toHaveBeenLastCalledWith('PROVIDE_ESERVICE_LIST')
+    expect(navigateMock).toHaveBeenLastCalledWith('PROVIDE_PURPOSE_LIST', {
+      urlParams: { eservicesIds: JSON.stringify([['Whole service', 'es-b']]) },
+    })
     await user.click(
       within(rows[2]).getByRole('button', {
         name: 'Vedi la versione di Unnumbered version service',
@@ -1522,7 +1526,7 @@ describe('ProviderDashboardPage tables', () => {
     })
   })
 
-  it('should show the version of a version-only archiving row and fall back honestly to the list', async () => {
+  it('should navigate from a version-only archiving row to the purpose list', async () => {
     const user = userEvent.setup()
     vi.mocked(ProducerServices.getDashboardArchiving).mockResolvedValue({
       results: [
@@ -1542,14 +1546,14 @@ describe('ProviderDashboardPage tables', () => {
     expect(within(row).getAllByRole('cell')[0].textContent).toBe('Version only')
     expect(within(row).getAllByRole('cell')[1]).toHaveTextContent('Versione 7')
     expect(row).not.toHaveTextContent(archiving.wholeEService)
-    expect(within(row).queryByRole('button', { name: /Vedi la versione/ })).not.toBeInTheDocument()
     await user.click(
       within(row).getByRole('button', {
-        name: 'Vai alla lista e-service per trovare Version only',
+        name: 'Vedi la versione 7 di Version only',
       })
     )
-    expect(navigateMock).toHaveBeenCalledExactlyOnceWith('PROVIDE_ESERVICE_LIST')
-    expect(navigateMock).not.toHaveBeenCalledWith('PROVIDE_ESERVICE_MANAGE', expect.anything())
+    expect(navigateMock).toHaveBeenCalledExactlyOnceWith('PROVIDE_PURPOSE_LIST', {
+      urlParams: { eservicesIds: JSON.stringify([['Version only', 'es-v']]) },
+    })
   })
 
   it('should render descriptor-only/version-only labels in English', async () => {
@@ -1577,9 +1581,8 @@ describe('ProviderDashboardPage tables', () => {
     expect(screen.getByText('Version 7')).toBeInTheDocument()
   })
 
-  it('should let security navigate only to the e-service list', async () => {
+  it('should not offer archiving row actions to security, which cannot open the purpose list', async () => {
     mockUseJwt({ currentRoles: ['security'] })
-    const user = userEvent.setup()
     vi.mocked(ProducerServices.getDashboardSaturation).mockResolvedValue(
       saturationResponse([saturationRow(1)])
     )
@@ -1600,13 +1603,11 @@ describe('ProviderDashboardPage tables', () => {
     })
 
     await renderDashboard()
-    await screen.findByRole('button', {
-      name: 'Vai alla lista e-service per trovare Whole service',
-    })
+    await screen.findByText('Whole service')
+    const rows = getBodyRows(await getSectionTable('archiving'))
+
+    expect(rows).toHaveLength(2)
+    rows.forEach((row) => expect(within(row).queryByRole('button')).not.toBeInTheDocument())
     expect(screen.queryByRole('button', { name: /Vedi la versione/ })).not.toBeInTheDocument()
-    await user.click(
-      screen.getByRole('button', { name: 'Vai alla lista e-service per trovare Whole service' })
-    )
-    expect(navigateMock).toHaveBeenLastCalledWith('PROVIDE_ESERVICE_LIST')
   })
 })
