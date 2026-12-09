@@ -3,7 +3,6 @@ import type {
   GetProducerEServiceMonitoringArchivingAgreementsParams,
   GetProducerEServiceMonitoringConsumerPurposesParams,
   GetProducerEServiceMonitoringParams,
-  GetProducerEServiceMonitoringSaturationParams,
   DateNameSortBy,
   MonitoringArchiving,
   ProducerEServiceMonitoring,
@@ -16,12 +15,15 @@ import type {
   MonitoringConsumerPurposeItem,
   MonitoringConsumerPurposes,
 } from '@/api/producer/producer.types'
+
 import { NotFoundError } from '@/utils/errors.utils'
 import { formatDateStringNumeric } from '@/utils/format.utils'
 import {
   mockProducerDashboardConsumerEServices,
   mockProducerDashboardConsumers,
 } from './producer.mocks'
+import type { GetProducerEServiceMonitoringSaturationRequest } from '@/types/monitoring.types'
+import { withDefaultEServiceMonitoringSaturationParams } from '@/utils/monitoring.utils'
 
 // The first consumer-detail link is a real fixture pair, not a wildcard for arbitrary IDs.
 const selected =
@@ -316,16 +318,17 @@ export async function loadMockProducerEServiceMonitoringArchivingAgreements({
 }
 
 export function getMockProducerEServiceMonitoringSaturation(
-  {
+  params: GetProducerEServiceMonitoringSaturationRequest,
+  descriptor?: ProducerEServiceDescriptor
+): ProducerEServiceMonitoringSaturation {
+  const {
     eserviceId,
     descriptorId: requestedDescriptorId,
     offset,
     limit,
     q,
     sortBy = 'PERCENTAGE_DESC',
-  }: GetProducerEServiceMonitoringSaturationParams,
-  descriptor?: ProducerEServiceDescriptor
-): ProducerEServiceMonitoringSaturation {
+  } = withDefaultEServiceMonitoringSaturationParams(params)
   const { saturation: fixture } = getKnownDescriptorFixture(
     {
       eserviceId,

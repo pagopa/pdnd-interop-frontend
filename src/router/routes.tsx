@@ -88,6 +88,7 @@ import RiskAnalysisRejectThankYouPage from '@/pages/RiskAnalysisRejectThankYouPa
 import { z } from 'zod'
 import { AuthHooks } from '@/api/auth'
 import { ProviderSaturationRatePage } from '@/pages/ProviderSaturationRatePage'
+import ProviderEServiceMonitoringConsumersPage from '@/pages/ProviderEServiceMonitoringConsumersPage/ProviderEServiceMonitoringConsumers.page'
 import { isLocalIdentitySelectionEnabled } from '@/config/local-development'
 import { ProviderEServiceMonitoringArchivingVersionsConsumersPage } from '@/pages/ProviderEServiceMonitoringArchivingVersionsConsumersPage'
 
@@ -205,6 +206,14 @@ export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new In
     public: false,
     hideSideNav: false,
     authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+  })
+  .addRoute({
+    key: 'PROVIDE_ESERVICE_MONITORING_CONSUMERS',
+    path: '/erogazione/e-service/:eserviceId/:descriptorId/monitoraggio/consumi-previsti',
+    element: <ProviderEServiceMonitoringConsumersPage />,
+    public: false,
+    hideSideNav: false,
+    authLevels: ['admin', 'support', 'api', 'viewer'],
   })
   .addRoute({
     key: 'PROVIDE_DASHBOARD',

@@ -1221,7 +1221,16 @@
         "loading": "Caricamento dei consumi previsti per fruitore",
         "loadError": "Non è stato possibile caricare i consumi previsti per fruitore.",
         "retry": "Riprova",
-        "empty": "Non ci sono fruitori con finalità attive per questo e-service"
+        "empty": "Non ci sono fruitori con finalità attive per questo e-service",
+        "monitoringConsumersPage": {
+          "eservice": "E-service",
+          "dailyCallsPerConsumer": "Soglia per fruitore",
+          "customizedQuotaConsumersOnConsumers": "Soglie personalizzate/numero totale di fruitori",
+          "dailyCallsTotal": "Soglia totale",
+          "goToAnotherVersion": "Vai a un’altra versione",
+          "editThreshold": "Modifica soglia",
+          "callsForDay": "{{count}} chiamate/giorno"
+        }
       },
       "versions": {
         "title": "Versioni dell’e-service e richieste di fruizione",

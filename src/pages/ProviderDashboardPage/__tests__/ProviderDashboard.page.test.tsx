@@ -22,8 +22,12 @@ import itPages from '@/static/locales/it/pages.json'
 import enPages from '@/static/locales/en/pages.json'
 import itDashboard from '@/static/locales/it/dashboard.json'
 import enDashboard from '@/static/locales/en/dashboard.json'
+import itPurpose from '@/static/locales/it/purpose.json'
+import enPurpose from '@/static/locales/en/purpose.json'
 import itEservice from '@/static/locales/it/eservice.json'
 import enEservice from '@/static/locales/en/eservice.json'
+import itAgreement from '@/static/locales/it/agreement.json'
+import enAgreement from '@/static/locales/en/agreement.json'
 import { ProducerServices } from '@/api/producer'
 import type {
   MonitoringArchiving,
@@ -129,8 +133,20 @@ const renderDashboard = async (
     lng: language,
     fallbackLng: false,
     resources: {
-      it: { pages: itPages, dashboard: itDashboard, eservice: itEservice },
-      en: { pages: enPages, dashboard: enDashboard, eservice: enEservice },
+      it: {
+        pages: itPages,
+        dashboard: itDashboard,
+        purpose: itPurpose,
+        eservice: itEservice,
+        agreement: itAgreement,
+      },
+      en: {
+        pages: enPages,
+        dashboard: enDashboard,
+        purpose: enPurpose,
+        eservice: enEservice,
+        agreement: enAgreement,
+      },
     },
   })
 
@@ -475,32 +491,52 @@ describe('ProviderDashboardPage', () => {
           heading: itPages.dashboard.headings.eservices,
           text: itPages.dashboard.actions.eservices,
           destination: 'PROVIDE_ESERVICE_LIST',
+          options: undefined,
         },
         {
           heading: itPages.dashboard.headings.pendingAgreements,
           text: itPages.dashboard.actions.agreements,
           destination: 'PROVIDE_AGREEMENT_LIST',
+          options: {
+            states: JSON.stringify([
+              [itAgreement.list.filters.statusField.optionLabels.PENDING, 'PENDING'],
+            ]),
+          },
         },
         {
           heading: itPages.dashboard.headings.purposesAwaitingApproval,
           text: itPages.dashboard.actions.purposesAwaitingApproval,
           destination: 'PROVIDE_PURPOSE_LIST',
+          options: {
+            states: JSON.stringify([
+              [
+                itPurpose.list.filters.statusField.optionLabels.WAITING_FOR_APPROVAL,
+                'WAITING_FOR_APPROVAL',
+              ],
+            ]),
+          },
         },
         {
           heading: itPages.dashboard.headings.activeAgreements,
           text: itPages.dashboard.actions.activeAgreements,
           destination: 'PROVIDE_DASHBOARD_CONSUMERS',
+          options: undefined,
         },
         {
           heading: itPages.dashboard.headings.average,
           text: itPages.dashboard.actions.purposesReceived,
           destination: 'PROVIDE_PURPOSE_LIST',
+          options: undefined,
         },
       ] as const
 
-      for (const { heading, text, destination } of expectedActions) {
+      for (const { heading, text, destination, options } of expectedActions) {
         await user.click(within(screen.getByLabelText(heading)).getByRole('button', { name: text }))
-        expect(navigateMock).toHaveBeenLastCalledWith(destination)
+        if (options) {
+          expect(navigateMock).toHaveBeenLastCalledWith(destination, { urlParams: options })
+        } else {
+          expect(navigateMock).toHaveBeenLastCalledWith(destination)
+        }
       }
       expect(navigateMock).toHaveBeenCalledTimes(5)
     }

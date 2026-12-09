@@ -20,7 +20,6 @@ import type {
 import { ProducerServices } from '@/api/producer'
 import axiosInstance from '@/config/axios'
 import type * as Env from '@/config/env'
-import type * as ProducerServicesModule from '@/api/producer/producer.services'
 import { mockUseJwt } from '@/utils/testing.utils'
 import ProviderDashboardConsumerEServiceDetail from '../ProviderDashboardConsumerEServiceDetail.page'
 import ProviderDashboardConsumerDetail from '@/pages/ProviderDashboardConsumerDetail/ProviderDashboardConsumerDetail.page'
@@ -46,7 +45,6 @@ vi.unmock('react-i18next')
 vi.mock('@/config/env', async (importOriginal) => ({
   ...(await importOriginal<typeof Env>()),
   APP_MODE: 'development',
-  MOCK_PRODUCER_DASHBOARD: true,
 }))
 vi.mock('@/api/producer/producer.services', () => ({
   ProducerServices: {
@@ -111,6 +109,10 @@ const MonitoringEntryPoint = () => {
     <ProviderEServiceMonitoringConsumersTable
       eserviceId={eserviceId!}
       descriptorId={descriptorId!}
+      consumersData={getMockProducerEServiceMonitoringSaturation({
+        eserviceId: eserviceId!,
+        descriptorId: descriptorId!,
+      })}
     />
   )
 }
@@ -282,11 +284,6 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
   describe('entry points and breadcrumbs', () => {
     it('opens a different dashboard fixture through the real DEV services without a shell request', async () => {
       vi.stubEnv('DEV', true)
-      const actual = await vi.importActual<typeof ProducerServicesModule>(
-        '@/api/producer/producer.services'
-      )
-      getDashboardConsumer.mockImplementation(actual.ProducerServices.getDashboardConsumer)
-      getPurposes.mockImplementation(actual.ProducerServices.getEServiceMonitoringConsumerPurposes)
       const http = vi.spyOn(axiosInstance, 'get').mockRejectedValue(new Error('Unexpected HTTP'))
       const consumer = mockProducerDashboardConsumers[12].consumer
       // This row is neither the shared first monitoring fixture nor a real descriptor.

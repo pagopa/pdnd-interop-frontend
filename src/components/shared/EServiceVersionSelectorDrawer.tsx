@@ -12,6 +12,7 @@ type EServiceVersionSelectorDrawerProps = {
   isOpen: boolean
   onClose: VoidFunction
   descriptor: CatalogEServiceDescriptor | ProducerEServiceDescriptor
+  targetRoute?: 'PROVIDE_ESERVICE_MONITORING_CONSUMERS'
   onVersionChange?: (descriptorId: string) => void
 }
 
@@ -19,6 +20,7 @@ export const EServiceVersionSelectorDrawer: React.FC<EServiceVersionSelectorDraw
   isOpen,
   onClose,
   descriptor,
+  targetRoute,
   onVersionChange,
 }) => {
   const { t } = useTranslation('eservice', { keyPrefix: 'read.drawers.versionSelectorDrawer' })
@@ -49,7 +51,8 @@ export const EServiceVersionSelectorDrawer: React.FC<EServiceVersionSelectorDraw
         onVersionChange(selectedDescriptor.id)
       } else {
         const path: RouteKey =
-          mode === 'provider' ? 'PROVIDE_ESERVICE_MANAGE' : 'SUBSCRIBE_CATALOG_VIEW'
+          targetRoute ??
+          (mode === 'provider' ? 'PROVIDE_ESERVICE_MANAGE' : 'SUBSCRIBE_CATALOG_VIEW')
         navigate(path, {
           params: { eserviceId: descriptor.eservice.id, descriptorId: selectedDescriptor.id },
         })
