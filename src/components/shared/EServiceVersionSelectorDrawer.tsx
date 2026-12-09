@@ -15,7 +15,7 @@ type EServiceVersionSelectorDrawerProps = {
   descriptor: CatalogEServiceDescriptor | ProducerEServiceDescriptor
   targetRoute?: 'PROVIDE_ESERVICE_MONITORING_CONSUMERS'
   onVersionChange?: (descriptorId: string) => void
-  otherVersions?:  MonitoringSelectableVersion[]
+  otherVersions?: MonitoringSelectableVersion[]
 }
 
 export const EServiceVersionSelectorDrawer: React.FC<EServiceVersionSelectorDrawerProps> = ({
@@ -33,12 +33,14 @@ export const EServiceVersionSelectorDrawer: React.FC<EServiceVersionSelectorDraw
   const navigate = useNavigate()
 
   const descriptorsWithoutDraftVersion = descriptor.eservice.descriptors.filter(
-    (d) => d.state !== 'DRAFT' 
+    (d) => d.state !== 'DRAFT'
   )
 
   const numVersions = descriptorsWithoutDraftVersion.length
 
-  const versionOptions = otherVersions ? otherVersions.map((v) => Number(v.version)) : Array.from({ length: numVersions }, (_, index) => index + 1)
+  const versionOptions = otherVersions
+    ? otherVersions.map((v) => Number(v.version))
+    : Array.from({ length: numVersions }, (_, index) => index + 1)
 
   const handleReset = () => {
     setSelectedVersion(Number(descriptor.version))
@@ -86,7 +88,6 @@ export const EServiceVersionSelectorDrawer: React.FC<EServiceVersionSelectorDraw
         value={selectedVersion}
         onChange={(event) => setSelectedVersion(Number(event.target.value))}
       >
-
         {versionOptions.map((version) => (
           <MenuItem key={version} value={version}>
             {version}

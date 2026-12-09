@@ -55,7 +55,7 @@ export function ProviderEServiceMonitoringArchivingVersionsConsumersTable({
       header: t('archivingVersionConsumersPage.table.submittedAt'),
       renderCell: (row) => (
         <Typography component="span" variant="body2">
-          { row.submittedAt ? formatDateStringNumeric(row.submittedAt) : '-' }
+          {row.submittedAt ? formatDateStringNumeric(row.submittedAt) : '-'}
         </Typography>
       ),
     },
