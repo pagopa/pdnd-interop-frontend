@@ -235,7 +235,7 @@ describe('ConsumerPurposeTemplateCatalogPage filters and pagination', () => {
     expect(await screen.findByText('Template 6/6')).toBeInTheDocument()
   })
 
-  it('offers 6, 12, 18, and 24 results per page and resets the page when changing size', async () => {
+  it('offers 6, 9, 12, 15, 18, and 21 results per page and resets the page when changing size', async () => {
     renderPage('offset=24')
     const user = userEvent.setup()
     expect(await screen.findByText('Template 24/6')).toBeInTheDocument()
@@ -243,15 +243,17 @@ describe('ConsumerPurposeTemplateCatalogPage filters and pagination', () => {
     await user.click(screen.getByRole('combobox', { name: 'Elementi per pagina' }))
     expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
       '6',
+      '9',
       '12',
+      '15',
       '18',
-      '24',
+      '21',
     ])
-    await user.click(screen.getByRole('option', { name: '24' }))
+    await user.click(screen.getByRole('option', { name: '15' }))
 
-    expect(await screen.findByText('Template 0/24')).toBeInTheDocument()
+    expect(await screen.findByText('Template 0/15')).toBeInTheDocument()
     expect(PurposeTemplateServices.getCatalogPurposeTemplates).toHaveBeenLastCalledWith({
-      limit: 24,
+      limit: 15,
       offset: 0,
     })
   })

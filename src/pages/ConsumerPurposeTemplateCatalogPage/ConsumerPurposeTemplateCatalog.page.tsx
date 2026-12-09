@@ -62,7 +62,7 @@ const ConsumerPurposeTemplateCatalogPage: React.FC = () => {
 
   const { paginationParams, paginationProps, getTotalPageCount } = usePagination({
     limit: 6,
-    limitOptions: [6, 12, 18, 24],
+    limitOptions: [6, 9, 12, 15, 18, 21],
   })
   const fields: FilterFields<keyof PurposeTemplateFilters> = [
     {
