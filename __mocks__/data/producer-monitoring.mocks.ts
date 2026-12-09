@@ -262,7 +262,7 @@ export async function loadMockProducerEServiceMonitoringArchivingAgreements({
   q,
   sortBy = 'DATE_DESC',
 }: GetProducerEServiceMonitoringArchivingAgreementsParams): Promise<ProducerEServiceMonitoringArchivingAgreements> {
-  const { results: versions } = await loadMockProducerEServiceMonitoringArchiving({ eserviceId })
+  const { results: versions } = await loadMockProducerEServiceMonitoringArchiving({ eserviceId, offset, limit })
   const version = versions.find((item) => item.descriptorId === requestedDescriptorId)
   if (!version || version.version === undefined) {
     throw new NotFoundError({
