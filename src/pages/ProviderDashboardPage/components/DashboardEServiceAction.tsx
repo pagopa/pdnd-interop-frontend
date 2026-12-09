@@ -29,24 +29,26 @@ export function DashboardEServiceAction({
   const navigate = useNavigate()
   const { currentRoles } = AuthHooks.useJwt()
 
-  const canAccess = (destination: 'PROVIDE_ESERVICE_MANAGE' | 'PROVIDE_ESERVICE_LIST' | 'PROVIDE_PURPOSE_LIST') =>
-    routes[destination].authLevels.some((role) => currentRoles.includes(role))
+  const canAccess = (
+    destination: 'PROVIDE_ESERVICE_MANAGE' | 'PROVIDE_ESERVICE_LIST' | 'PROVIDE_PURPOSE_LIST'
+  ) => routes[destination].authLevels.some((role) => currentRoles.includes(role))
 
-    if (eserviceName) { // Navigate to the purpose list if we are in archiving versions dashboard flow
-      if (!canAccess('PROVIDE_PURPOSE_LIST')) return null
-      return (
-        <MIIconButton
-          aria-label={versionAriaLabel}
-          onClick={() =>
-            navigate('PROVIDE_PURPOSE_LIST', {
-              urlParams: { eservicesIds: JSON.stringify([[eserviceName, eserviceId]]) },
-            })
-          }
-        >
-          <ChevronRightIcon />
-        </MIIconButton>
-      )
-    }
+  if (eserviceName) {
+    // Navigate to the purpose list if we are in archiving versions dashboard flow
+    if (!canAccess('PROVIDE_PURPOSE_LIST')) return null
+    return (
+      <MIIconButton
+        aria-label={versionAriaLabel}
+        onClick={() =>
+          navigate('PROVIDE_PURPOSE_LIST', {
+            urlParams: { eservicesIds: JSON.stringify([[eserviceName, eserviceId]]) },
+          })
+        }
+      >
+        <ChevronRightIcon />
+      </MIIconButton>
+    )
+  }
 
   if (descriptorId) {
     if (!canAccess('PROVIDE_ESERVICE_MANAGE')) return null
