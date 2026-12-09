@@ -281,7 +281,6 @@ export default function ProviderDashboardConsumerEServiceDetail({
 
     return (
       <>
-        <h1>TEST</h1>
         <ConsumerEServiceSummary data={data} consumerName={consumer.name} origin={origin} />
 
         {(data.waitingForApprovalPurposes ?? 0) > 0 && (
