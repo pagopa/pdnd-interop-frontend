@@ -31,11 +31,7 @@ const ConsumerPurposesListPage: React.FC = () => {
   const { data: producersOptions = [] } = useQuery({
     ...EServiceQueries.getProducers({ offset: 0, limit: 50, q: producersAutocompleteText }),
     placeholderData: keepPreviousData,
-    select: ({ results }) =>
-      results.map((o) => ({
-        label: o.name,
-        value: o.id,
-      })),
+    select: (data) => data.results,
   })
 
   const { data: eservicesOptions = [] } = useQuery({
@@ -63,7 +59,7 @@ const ConsumerPurposesListPage: React.FC = () => {
     {
       name: 'producersIds',
       label: tPurpose('filters.providerField.label'),
-      type: 'autocomplete-multiple',
+      type: 'autocomplete-tenant-multiple',
       options: producersOptions,
       onTextInputChange: setProducersAutocompleteInputChange,
     },

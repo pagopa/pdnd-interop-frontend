@@ -23,11 +23,7 @@ const ProviderAgreementsListPage: React.FC = () => {
   const { data: consumersOptions = [] } = useQuery({
     ...AgreementQueries.getConsumers({ offset: 0, limit: 50, q: consumersAutocompleteInput }),
     placeholderData: keepPreviousData,
-    select: ({ results }) =>
-      results.map((o) => ({
-        label: o.name,
-        value: o.id,
-      })),
+    select: (data) => data.results,
   })
 
   const { data: eservicesOptions = [] } = useQuery({
@@ -56,7 +52,7 @@ const ProviderAgreementsListPage: React.FC = () => {
     {
       name: 'consumersIds',
       label: tAgreement('consumerField.label'),
-      type: 'autocomplete-multiple',
+      type: 'autocomplete-tenant-multiple',
       options: consumersOptions,
       onTextInputChange: setConsumersAutocompleteInput,
     },
