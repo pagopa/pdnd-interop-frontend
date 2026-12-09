@@ -186,18 +186,36 @@ describe('AttributeContainer', () => {
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
   })
 
-  it('should show the chip tooltip on hover when chipTooltip is provided', async () => {
+  it('should show the propagation chip and tooltip when propagationInfo is a chip', async () => {
     const user = userEvent.setup()
     renderWithApplicationContext(
       <AttributeContainer
         attribute={baseAttribute}
-        chipLabel="My Chip"
-        chipTooltip="Propagation tooltip"
+        propagationInfo={{ isChip: true, tooltip: 'Propagation tooltip' }}
       />,
       { withReactQueryContext: true }
     )
 
-    await user.hover(screen.getByText('My Chip'))
+    const chip = screen.getByText('attributePropagatedLabel')
+    expect(chip).toBeVisible()
+    await user.hover(chip)
+
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Propagation tooltip')
+  })
+
+  it('should show the propagation info icon and tooltip when propagationInfo is not a chip', async () => {
+    const user = userEvent.setup()
+    renderWithApplicationContext(
+      <AttributeContainer
+        attribute={baseAttribute}
+        propagationInfo={{ isChip: false, tooltip: 'Propagation tooltip' }}
+      />,
+      { withReactQueryContext: true }
+    )
+
+    const infoIcon = screen.getByTestId('InfoOutlinedIcon')
+    expect(infoIcon).toBeVisible()
+    await user.hover(infoIcon)
 
     expect(await screen.findByRole('tooltip')).toHaveTextContent('Propagation tooltip')
   })

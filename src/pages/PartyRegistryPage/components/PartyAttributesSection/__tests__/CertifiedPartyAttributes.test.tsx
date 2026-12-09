@@ -37,7 +37,7 @@ describe('CertifiedAttributes', () => {
     return renderWithApplicationContext(<CertifiedAttributes />, { withReactQueryContext: true })
   }
 
-  it('shows the propagation label for a revoked attribute when propagation is enabled', async () => {
+  it('shows the revocation chip and root propagation info for a revoked attribute', async () => {
     const user = userEvent.setup()
     renderAttribute(
       {
@@ -48,9 +48,11 @@ describe('CertifiedAttributes', () => {
       undefined
     )
 
-    const chip = screen.getByText('propagated')
-    expect(chip).toBeVisible()
-    await user.hover(chip)
+    expect(screen.getByText('revokedByCertifier')).toBeVisible()
+    expect(screen.queryByText('attributePropagatedLabel')).not.toBeInTheDocument()
+    const infoIcon = screen.getByTestId('InfoOutlinedIcon')
+    expect(infoIcon).toBeVisible()
+    await user.hover(infoIcon)
     expect(await screen.findByRole('tooltip')).toHaveTextContent('propagationEnabledRootTooltip')
   })
 
@@ -59,17 +61,18 @@ describe('CertifiedAttributes', () => {
     (subunitPropagationEnabled) => {
       renderAttribute({ ...certifiedAttribute, subunitPropagationEnabled })
 
-      expect(screen.queryByText('propagated')).not.toBeInTheDocument()
+      expect(screen.queryByText('attributePropagatedLabel')).not.toBeInTheDocument()
+      expect(screen.queryByTestId('InfoOutlinedIcon')).not.toBeInTheDocument()
     }
   )
 
-  it('shows the root propagation label for a root tenant', async () => {
+  it('shows the propagation info icon and tooltip for a root tenant', async () => {
     const user = userEvent.setup()
     renderAttribute({ ...certifiedAttribute, subunitPropagationEnabled: true })
 
-    const chip = screen.getByText('propagated')
-    expect(chip).toBeVisible()
-    await user.hover(chip)
+    const infoIcon = screen.getByTestId('InfoOutlinedIcon')
+    expect(infoIcon).toBeVisible()
+    await user.hover(infoIcon)
     expect(await screen.findByRole('tooltip')).toHaveTextContent('propagationEnabledRootTooltip')
   })
 
@@ -79,7 +82,7 @@ describe('CertifiedAttributes', () => {
       const user = userEvent.setup()
       renderAttribute({ ...certifiedAttribute, subunitPropagationEnabled: true }, subUnitType)
 
-      const chip = screen.getByText('propagated')
+      const chip = screen.getByText('attributePropagatedLabel')
       expect(chip).toBeVisible()
       await user.hover(chip)
       expect(await screen.findByRole('tooltip')).toHaveTextContent(

@@ -26,6 +26,7 @@ import type {
 } from '@/api/api.generatedTypes'
 import { Drawer } from '@/components/shared/Drawer'
 import { formatThousands } from '@/utils/format.utils'
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
 
 type AttributeContainerProps<
   TAttribute extends {
@@ -44,7 +45,7 @@ type AttributeContainerProps<
     color?: 'primary' | 'error'
   }>
   chipLabel?: string
-  chipTooltip?: string
+  propagationInfo?: { isChip: boolean; tooltip: string }
   checked?: boolean
   onRemove?: (id: string, name: string) => void
   onCustomizeThreshold?: VoidFunction
@@ -66,7 +67,7 @@ export const AttributeContainer = <
   attribute,
   actions,
   chipLabel,
-  chipTooltip,
+  propagationInfo,
   checked,
   onRemove,
   onCustomizeThreshold,
@@ -192,13 +193,27 @@ export const AttributeContainer = <
                   </Stack>
                 )}
             </Stack>
-            <Box
-              alignSelf="center"
-              onPointerEnter={handlePrefetchAttribute}
-              onFocus={handlePrefetchAttribute}
-            >
-              <ActionMenu actions={menuActions} iconColor="action" />
-            </Box>
+            <Stack direction="row">
+              <Box alignSelf="center">
+                {propagationInfo && (
+                  <Tooltip title={propagationInfo.tooltip} arrow describeChild placement="top">
+                    {propagationInfo.isChip ? (
+                      <MIChip label={t('attributePropagatedLabel')} />
+                    ) : (
+                      <InfoOutlinedIcon color="secondary" />
+                    )}
+                  </Tooltip>
+                )}
+                {/* TODO new prop propagationChip */}
+              </Box>
+              <Box
+                alignSelf="center"
+                onPointerEnter={handlePrefetchAttribute}
+                onFocus={handlePrefetchAttribute}
+              >
+                <ActionMenu actions={menuActions} iconColor="action" />
+              </Box>
+            </Stack>
           </Stack>
           {(chipLabel || (actions && actions.length > 0)) && (
             <Stack
@@ -207,16 +222,7 @@ export const AttributeContainer = <
               alignItems="center"
               justifyContent="space-between"
             >
-              <Box>
-                {chipLabel &&
-                  (chipTooltip ? (
-                    <Tooltip title={chipTooltip} arrow describeChild placement="top">
-                      <MIChip label={chipLabel} />
-                    </Tooltip>
-                  ) : (
-                    <MIChip label={chipLabel} />
-                  ))}
-              </Box>
+              <Box>{chipLabel && <MIChip label={chipLabel} />}</Box>
               <CardActions disableSpacing sx={{ p: 0 }}>
                 <Stack direction="row" spacing={2}>
                   {actions?.map(({ action, label, color = 'primary' }, i) => (

@@ -66,11 +66,11 @@
         "provider": "Il fruitore non possiede nessuno dei seguenti attributi",
         "consumer": "Per ora non possiedi nessuno degli attributi indicati"
       },
+      "revokedByCertifier": "Attributo revocato dal certificatore",
       "revokedByProducer": "Attributo revocato da un erogatore",
       "revokedByOwnParty": "Attributo revocato dal tuo ente",
-      "propagated": "Attributo esteso",
-      "propagationEnabledRootTooltip": "Questo attributo è esteso automaticamente alle AOO e UO del tuo ente",
-      "propagationEnabledSubUnitTooltip": "Questo attributo è disponibile perché esteso automaticamente dal tuo ente di appartenenza",
+      "propagationEnabledRootTooltip": "Questo attributo è esteso alle AOO e UO del tuo ente in base ai dati IPA",
+      "propagationEnabledSubUnitTooltip": "Questo attributo identifica il tuo ente di appartenenza ed è assegnato in automatico in base ai dati IPA",
       "expirationDate": "Scadenza verifica: {{expirationDate}}"
     },
     "title": "Requisito {{number}} | {{attributeLabel}}",

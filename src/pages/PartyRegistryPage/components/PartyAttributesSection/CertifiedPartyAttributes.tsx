@@ -43,20 +43,21 @@ const CertifiedAttributesList: React.FC = () => {
     <Stack sx={{ listStyleType: 'none', pl: 0 }} component="ul" spacing={1}>
       {certifiedAttributes.map((attribute) => {
         const isRevoked = isAttributeRevoked('certified', attribute)
+        const revokedChipLabel = isRevoked ? t('revokedByCertifier') : undefined
 
-        const chip = match({
+        const propagationInfo = match({
           isPropagationEnabled: attribute.subunitPropagationEnabled,
           isTenantRoot: !activeTenant.subUnitType,
         })
-          .returnType<{ label: string; tooltip?: string } | undefined>()
+          .returnType<{ isChip: boolean; tooltip: string } | undefined>()
           .with({ isPropagationEnabled: false }, () => undefined)
           .with({ isPropagationEnabled: undefined }, () => undefined)
           .with({ isPropagationEnabled: true, isTenantRoot: true }, () => ({
-            label: t('propagated'),
+            isChip: false,
             tooltip: t('propagationEnabledRootTooltip'),
           }))
           .with({ isPropagationEnabled: true, isTenantRoot: false }, () => ({
-            label: t('propagated'),
+            isChip: true,
             tooltip: t('propagationEnabledSubUnitTooltip'),
           }))
           .exhaustive()
@@ -66,8 +67,8 @@ const CertifiedAttributesList: React.FC = () => {
             <AttributeContainer
               checked={!isRevoked}
               attribute={attribute}
-              chipLabel={chip?.label}
-              chipTooltip={chip?.tooltip}
+              chipLabel={revokedChipLabel}
+              propagationInfo={propagationInfo}
             />
           </li>
         )

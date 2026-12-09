@@ -66,11 +66,11 @@
         "provider": "The consumer does not possess any of the following attributes",
         "consumer": "You do not currently possess any of the following attributes"
       },
+      "revokedByCertifier": "Attribute revoked by the certifying authority",
       "revokedByProducer": "Attribute revoked by a producer",
       "revokedByOwnParty": "Attribute revoked by your party",
-      "propagated": "Extended attribute",
-      "propagationEnabledRootTooltip": "This attribute is automatically extended to the AOO and UO units of your organization.",
-      "propagationEnabledSubUnitTooltip": "This attribute is available because it is automatically extended by your parent organization.",
+      "propagationEnabledRootTooltip": "This attribute is extended to your organization's AOO and UO based on IPA data.",
+      "propagationEnabledSubUnitTooltip": "This attribute identifies the organization you belong to and is assigned automatically based on IPA data.",
       "expirationDate": "Verification expiration: {{expirationDate}}"
     },
     "title": "Requirement {{number}} | {{attributeLabel}}",
