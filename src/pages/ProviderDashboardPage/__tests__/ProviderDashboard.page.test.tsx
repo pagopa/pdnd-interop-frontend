@@ -1011,8 +1011,8 @@ describe('ProviderDashboardPage tables', () => {
       expect(versionAction.children).toHaveLength(1)
       expect(within(saturation).queryByText(thresholds.viewVersion)).not.toBeInTheDocument()
       await user.click(versionAction)
-      expect(navigateMock).toHaveBeenLastCalledWith('PROVIDE_ESERVICE_MANAGE', {
-        params: { eserviceId: 'eservice-1', descriptorId: 'descriptor-1' },
+      expect(navigateMock).toHaveBeenLastCalledWith('PROVIDE_PURPOSE_LIST', {
+        urlParams: { eservicesIds: JSON.stringify([['E-service 1', 'eservice-1']]) },
       })
       await user.click(
         within(archive).getByRole('button', {
@@ -1216,8 +1216,8 @@ describe('ProviderDashboardPage tables', () => {
       })
     )
 
-    expect(navigateMock).toHaveBeenCalledExactlyOnceWith('PROVIDE_ESERVICE_MANAGE', {
-      params: { eserviceId: 'eservice-1', descriptorId: 'descriptor-1' },
+    expect(navigateMock).toHaveBeenCalledExactlyOnceWith('PROVIDE_PURPOSE_LIST', {
+      urlParams: { eservicesIds: JSON.stringify([['E-service 1', 'eservice-1']]) },
     })
   })
 
@@ -1277,8 +1277,8 @@ describe('ProviderDashboardPage tables', () => {
     await user.click(
       within(rows[0]).getByRole('button', { name: 'Vedi la versione 2 di Versioned service' })
     )
-    expect(navigateMock).toHaveBeenLastCalledWith('PROVIDE_ESERVICE_MANAGE', {
-      params: { eserviceId: 'es-a', descriptorId: 'desc-a' },
+    expect(navigateMock).toHaveBeenLastCalledWith('PROVIDE_PURPOSE_LIST', {
+      urlParams: { eservicesIds: JSON.stringify([['Versioned service', 'es-a']]) },
     })
     const listButton = within(rows[1]).getByRole('button', {
       name: 'Vai alla lista e-service per trovare Whole service',
@@ -1293,8 +1293,8 @@ describe('ProviderDashboardPage tables', () => {
         name: 'Vedi la versione di Unnumbered version service',
       })
     )
-    expect(navigateMock).toHaveBeenLastCalledWith('PROVIDE_ESERVICE_MANAGE', {
-      params: { eserviceId: 'es-c', descriptorId: 'desc-c' },
+    expect(navigateMock).toHaveBeenLastCalledWith('PROVIDE_PURPOSE_LIST', {
+      urlParams: { eservicesIds: JSON.stringify([['Unnumbered version service', 'es-c']]) },
     })
   })
 
@@ -1517,8 +1517,8 @@ describe('ProviderDashboardPage tables', () => {
     expect(within(button).getByTestId('ChevronRightIcon')).toBeInTheDocument()
     expect(button.children).toHaveLength(1)
     await user.click(button)
-    expect(navigateMock).toHaveBeenCalledExactlyOnceWith('PROVIDE_ESERVICE_MANAGE', {
-      params: { eserviceId: 'es-d', descriptorId: 'desc-d' },
+    expect(navigateMock).toHaveBeenCalledExactlyOnceWith('PROVIDE_PURPOSE_LIST', {
+      urlParams: { eservicesIds: JSON.stringify([['Descriptor only', 'es-d']]) },
     })
   })
 
@@ -1577,7 +1577,7 @@ describe('ProviderDashboardPage tables', () => {
     expect(screen.getByText('Version 7')).toBeInTheDocument()
   })
 
-  it('should let security navigate from both tables to versions and the e-service list', async () => {
+  it('should let security navigate only to the e-service list', async () => {
     mockUseJwt({ currentRoles: ['security'] })
     const user = userEvent.setup()
     vi.mocked(ProducerServices.getDashboardSaturation).mockResolvedValue(
@@ -1600,18 +1600,10 @@ describe('ProviderDashboardPage tables', () => {
     })
 
     await renderDashboard()
-    await user.click(
-      await screen.findByRole('button', { name: 'Vedi la versione 1 di E-service 1' })
-    )
-    expect(navigateMock).toHaveBeenLastCalledWith('PROVIDE_ESERVICE_MANAGE', {
-      params: { eserviceId: 'eservice-1', descriptorId: 'descriptor-1' },
+    await screen.findByRole('button', {
+      name: 'Vai alla lista e-service per trovare Whole service',
     })
-    await user.click(
-      await screen.findByRole('button', { name: 'Vedi la versione di Descriptor only' })
-    )
-    expect(navigateMock).toHaveBeenLastCalledWith('PROVIDE_ESERVICE_MANAGE', {
-      params: { eserviceId: 'es-d', descriptorId: 'desc-d' },
-    })
+    expect(screen.queryByRole('button', { name: /Vedi la versione/ })).not.toBeInTheDocument()
     await user.click(
       screen.getByRole('button', { name: 'Vai alla lista e-service per trovare Whole service' })
     )

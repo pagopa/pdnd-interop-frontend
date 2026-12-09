@@ -17,7 +17,6 @@ import type {
 } from '@/api/producer/producer.types'
 
 import { NotFoundError } from '@/utils/errors.utils'
-import { formatDateStringNumeric } from '@/utils/format.utils'
 import {
   mockProducerDashboardConsumerEServices,
   mockProducerDashboardConsumers,
@@ -303,16 +302,13 @@ export async function loadMockProducerEServiceMonitoringArchivingAgreements({
   return structuredClone({
     eservice: version.eservice,
     version: version.version,
-    archivableOn: formatDateStringNumeric(version.archivableOn),
+    archivableOn: version.archivableOn,
     otherVersions: versions.flatMap((item) =>
       item.descriptorId && item.version !== undefined && item.descriptorId !== requestedDescriptorId
         ? [{ descriptorId: item.descriptorId, version: item.version }]
         : []
     ),
-    results: results.slice(offset, offset + limit).map((item) => ({
-      ...item,
-      submittedAt: formatDateStringNumeric(item.submittedAt),
-    })),
+    results: results.slice(offset, offset + limit),
     pagination: { offset, limit, totalCount: results.length },
   })
 }

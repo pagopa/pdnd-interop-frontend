@@ -52,6 +52,7 @@ export function ProviderDashboardArchivingTable() {
       isAction: true,
       renderCell: (row) => (
         <DashboardEServiceAction
+          eserviceName={row.eservice.name}
           eserviceId={row.eservice.id}
           descriptorId={row.descriptorId}
           versionAriaLabel={

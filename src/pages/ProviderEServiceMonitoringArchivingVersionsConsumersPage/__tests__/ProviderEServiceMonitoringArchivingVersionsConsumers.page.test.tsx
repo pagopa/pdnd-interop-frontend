@@ -13,6 +13,7 @@ import { EServiceServices } from '@/api/eservice'
 import * as router from '@/router'
 import { createMockEServiceDescriptorProvider } from '@/../__mocks__/data/eservice.mocks'
 import { loadMockProducerEServiceMonitoringArchivingAgreements } from '@/../__mocks__/data/producer-monitoring.mocks'
+import { formatDateStringNumeric } from '@/utils/format.utils'
 import itEservice from '@/static/locales/it/eservice.json'
 import itDashboard from '@/static/locales/it/dashboard.json'
 import ProviderEServiceMonitoringArchivingVersionsConsumersPage from '../ProviderEServiceMonitoringArchivingVersionsConsumers.page'
@@ -138,7 +139,7 @@ describe('ProviderEServiceMonitoringArchivingVersionsConsumersPage', () => {
     expect(screen.getByRole('heading', { level: 1, name: labels.title })).toBeInTheDocument()
     expect(screen.getByText(labels.description)).toBeInTheDocument()
     expect(screen.getByText(`${data.eservice.name}, V${data.version}`)).toBeInTheDocument()
-    expect(screen.getByText(data.archivableOn)).toBeInTheDocument()
+    expect(screen.getByText(formatDateStringNumeric(data.archivableOn))).toBeInTheDocument()
     expect(
       within(screen.getByRole('table')).getByRole('columnheader', {
         name: labels.table.consumer,

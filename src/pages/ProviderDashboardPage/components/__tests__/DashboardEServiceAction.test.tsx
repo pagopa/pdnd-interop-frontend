@@ -18,6 +18,7 @@ const render = (ui: ReactElement) =>
 
 const baseProps = {
   eserviceId: 'es-1',
+  eserviceName: 'Service',
   versionAriaLabel: 'View version 1 of Service',
 }
 
@@ -28,7 +29,7 @@ describe('DashboardEServiceAction', () => {
     vi.spyOn(router, 'useNavigate').mockReturnValue(navigateMock)
   })
 
-  it('navigates to the version detail using descriptorId alone', async () => {
+  it('navigates to the purposes list filtered by the e-service', async () => {
     render(<DashboardEServiceAction {...baseProps} descriptorId="desc-1" listLabel="List" />)
 
     const user = userEvent.setup()
@@ -41,8 +42,8 @@ describe('DashboardEServiceAction', () => {
     expect(action).toHaveFocus()
     await user.keyboard('{Enter}')
     expect(screen.queryByRole('button', { name: 'List' })).not.toBeInTheDocument()
-    expect(navigateMock).toHaveBeenCalledExactlyOnceWith('PROVIDE_ESERVICE_MANAGE', {
-      params: { eserviceId: 'es-1', descriptorId: 'desc-1' },
+    expect(navigateMock).toHaveBeenCalledExactlyOnceWith('PROVIDE_PURPOSE_LIST', {
+      urlParams: { eservicesIds: JSON.stringify([['Service', 'es-1']]) },
     })
   })
 
@@ -80,7 +81,7 @@ describe('DashboardEServiceAction', () => {
     }
   )
 
-  it.each(['security', 'viewer', 'support', 'api'] as const)(
+  it.each(['viewer', 'support', 'api'] as const)(
     'allows the %s role to reach both destinations',
     (role) => {
       mockUseJwt({ currentRoles: [role] })
