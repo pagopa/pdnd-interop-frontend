@@ -420,7 +420,11 @@ describe('ProviderEServiceMonitoringTab', () => {
     await waitForData()
 
     const [oldestRow, currentRow] = within(getArchivingTable()).getAllByRole('row').slice(1)
-    const results = getMockProducerEServiceMonitoringArchiving({ eserviceId: ESERVICE_ID, offset: 0, limit: 10 }).results
+    const results = getMockProducerEServiceMonitoringArchiving({
+      eserviceId: ESERVICE_ID,
+      offset: 0,
+      limit: 10,
+    }).results
     expect(within(oldestRow).getByText('Versione 0')).toBeInTheDocument()
     expect(
       within(oldestRow).getByText(formatDateStringNumeric('2026-12-01T00:00:00Z'))
