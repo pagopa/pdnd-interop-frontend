@@ -91,7 +91,8 @@ const ProviderEServiceMonitoringArchivingVersionsConsumersPage: React.FC = () =>
         }
       : undefined
 
-  const hasSingleVersion = !data?.otherVersions.length
+  const otherVersions = data?.otherVersions || []
+  const hasSingleVersion = otherVersions.length === 0
   const eserviceInformationContainerContent = hasSingleVersion ? (
     `${data?.eservice.name}, V${data?.version}`
   ) : (
@@ -165,6 +166,7 @@ const ProviderEServiceMonitoringArchivingVersionsConsumersPage: React.FC = () =>
           isOpen={isOpen}
           onClose={closeDrawer}
           descriptor={descriptor}
+          otherVersions={otherVersions}
           onVersionChange={(nextDescriptorId) =>
             navigate('PROVIDE_ESERVICE_MONITORING_ARCHIVING_VERSIONS_CONSUMERS', {
               params: { eserviceId, descriptorId: nextDescriptorId },

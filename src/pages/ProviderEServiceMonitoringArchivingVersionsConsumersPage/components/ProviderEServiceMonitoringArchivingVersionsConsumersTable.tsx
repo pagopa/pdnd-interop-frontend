@@ -11,6 +11,7 @@ import { useNavigate } from '@/router'
 import { NoItemResults } from '@/components/shared/NoItemResults/NoItemResults'
 import { ErrorIcon } from '@/icons/ErrorIcon'
 import { StatusChip } from '@/components/shared/StatusChip'
+import { formatDateStringNumeric } from '@/utils/format.utils'
 
 type ProviderEServiceMonitoringArchivingVersionsConsumersTableProps = {
   data: ProducerEServiceMonitoringArchivingAgreements | undefined
@@ -54,7 +55,7 @@ export function ProviderEServiceMonitoringArchivingVersionsConsumersTable({
       header: t('archivingVersionConsumersPage.table.submittedAt'),
       renderCell: (row) => (
         <Typography component="span" variant="body2">
-          {row.submittedAt}
+          { row.submittedAt ? formatDateStringNumeric(row.submittedAt) : '-' }
         </Typography>
       ),
     },
