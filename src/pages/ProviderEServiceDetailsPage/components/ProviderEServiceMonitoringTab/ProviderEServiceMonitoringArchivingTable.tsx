@@ -52,11 +52,11 @@ export function ProviderEServiceMonitoringArchivingTable({
       header: t('columns.actions'),
       isAction: true,
       renderCell: (row) => {
-        const descriptorId = row.descriptorId
+        const { descriptorId, version } = { ...row }
         return (
           <MIIconButton
             aria-label={
-              row.version
+              version
                 ? t('viewConsumersAriaLabel', { version: getVersionLabel(row) })
                 : t('viewConsumersUnnumberedAriaLabel')
             }

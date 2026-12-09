@@ -17,6 +17,7 @@ import { InformationContainer } from '@pagopa/interop-fe-commons'
 import { useDrawerState } from '@/hooks/useDrawerState'
 import { EServiceVersionSelectorDrawer } from '@/components/shared/EServiceVersionSelectorDrawer'
 import { ProviderEServiceMonitoringArchivingVersionsConsumersTable } from './components/ProviderEServiceMonitoringArchivingVersionsConsumersTable'
+import { formatDateStringNumeric } from '@/utils/format.utils'
 
 const sortByOptions: DateNameSortBy[] = ['DATE_DESC', 'DATE_ASC', 'NAME_ASC', 'NAME_DESC']
 
@@ -102,6 +103,8 @@ const ProviderEServiceMonitoringArchivingVersionsConsumersPage: React.FC = () =>
     </Stack>
   )
 
+  const archivableOn = data ? formatDateStringNumeric(data?.archivableOn) : '-'
+
   return (
     <PageContainer
       title={t('title')}
@@ -132,7 +135,7 @@ const ProviderEServiceMonitoringArchivingVersionsConsumersPage: React.FC = () =>
               isFetching ? (
                 <Skeleton variant="text" sx={{ fontSize: '1rem', width: '200px' }} />
               ) : (
-                (data?.archivableOn ?? '-')
+                archivableOn
               )
             }
           />
