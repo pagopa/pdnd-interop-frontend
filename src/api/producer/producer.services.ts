@@ -1,6 +1,7 @@
 import axiosInstance from '@/config/axios'
 import { BACKEND_FOR_FRONTEND_URL } from '@/config/env'
 import type {
+  GetProducerDashboardArchivingParams,
   GetProducerDashboardConsumerParams,
   GetProducerDashboardConsumersParams,
   GetProducerDashboardSaturationParams,
@@ -64,9 +65,12 @@ async function getDashboardSaturation(
   return response.data
 }
 
-async function getDashboardArchiving(): Promise<MonitoringArchiving> {
+async function getDashboardArchiving(
+  params: GetProducerDashboardArchivingParams
+): Promise<MonitoringArchiving> {
   const response = await axiosInstance.get<MonitoringArchiving>(
-    `${BACKEND_FOR_FRONTEND_URL}/producers/dashboard/archiving`
+    `${BACKEND_FOR_FRONTEND_URL}/producers/dashboard/archiving`,
+    { params }
   )
 
   return response.data
@@ -94,9 +98,11 @@ async function getEServiceMonitoring({
 
 async function getEServiceMonitoringArchiving({
   eserviceId,
+  ...params
 }: GetProducerEServiceMonitoringArchivingParams): Promise<MonitoringArchiving> {
   const response = await axiosInstance.get<MonitoringArchiving>(
-    `${BACKEND_FOR_FRONTEND_URL}/producers/eservices/${eserviceId}/monitoring/archiving`
+    `${BACKEND_FOR_FRONTEND_URL}/producers/eservices/${eserviceId}/monitoring/archiving`,
+    { params }
   )
   return response.data
 }

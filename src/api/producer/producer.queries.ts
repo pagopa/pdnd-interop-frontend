@@ -4,6 +4,7 @@ import type {
   GetProducerDashboardConsumersParams,
   GetProducerDashboardSaturationParams,
   GetProducerEServiceMonitoringParams,
+  GetProducerDashboardArchivingParams,
   GetProducerEServiceMonitoringArchivingParams,
   GetProducerEServiceMonitoringConsumerPurposesParams,
   GetProducerEServiceMonitoringArchivingAgreementsParams,
@@ -41,10 +42,10 @@ function getDashboardSaturation(params: GetProducerDashboardSaturationParams) {
   })
 }
 
-function getDashboardArchiving() {
+function getDashboardArchiving(params: GetProducerDashboardArchivingParams) {
   return queryOptions({
-    queryKey: ['ProducerGetDashboardArchiving'],
-    queryFn: () => ProducerServices.getDashboardArchiving(),
+    queryKey: ['ProducerGetDashboardArchiving', params],
+    queryFn: () => ProducerServices.getDashboardArchiving(params),
   })
 }
 

@@ -80,7 +80,6 @@ const buildResponse = (
   return {
     eservice: { id: ESERVICE_ID, name: 'Anagrafe nazionale' },
     version: '2',
-    otherVersions: [{ descriptorId: 'descriptor-1', version: '1' }],
     consumer: isOther
       ? { id: OTHER_CONSUMER_ID, name: 'Comune di Roma', kind: 'PA' }
       : { id: CONSUMER_ID, name: 'Regione Lombardia', kind: 'PA' },
@@ -99,6 +98,7 @@ const buildResponse = (
             dailyCalls: 10,
             state: 'ACTIVE',
             updatedAt: '2025-02-01T10:00:00Z',
+            hasPendingQuotaChange: false,
           },
         ]
       : [
@@ -108,6 +108,7 @@ const buildResponse = (
             dailyCalls: 1200,
             state: 'ACTIVE',
             updatedAt: '2025-03-01T10:00:00Z',
+            hasPendingQuotaChange: false,
           },
           {
             purposeId: 'purpose-2',
@@ -116,6 +117,7 @@ const buildResponse = (
             state: 'SUSPENDED',
             suspendedByConsumer: true,
             updatedAt: '2025-02-01T10:00:00Z',
+            hasPendingQuotaChange: false,
           },
         ],
     pagination: {
@@ -257,12 +259,7 @@ describe('ProviderDashboardConsumerEServiceDetail', () => {
       labels.summary.threshold,
     ])
     expect(within(summary).queryByText(labels.summary.version)).not.toBeInTheDocument()
-    expect(within(summary).queryByText(labels.summary.otherVersionsLabel)).not.toBeInTheDocument()
-    expect(
-      within(summary).queryByRole('link', {
-        name: labels.summary.otherVersionAriaLabel.replace('{{version}}', '1'),
-      })
-    ).not.toBeInTheDocument()
+    expect(within(summary).queryByRole('link')).not.toBeInTheDocument()
     const customChip = screen.getByText(labels.summary.customizedThreshold)
     await user.hover(customChip)
     expect(
@@ -324,27 +321,7 @@ describe('ProviderDashboardConsumerEServiceDetail', () => {
           .replace('{{version}}', '2')
       )
       expect(within(summary).queryByText(labels.summary.consumer)).not.toBeInTheDocument()
-      expect(
-        within(summary).getByRole('link', {
-          name: labels.summary.otherVersionAriaLabel.replace('{{version}}', '1'),
-        })
-      ).toHaveAttribute(
-        'href',
-        `/${language}/erogazione/e-service/${ESERVICE_ID}/descriptor-1/monitoraggio/fruitori/${CONSUMER_ID}`
-      )
-    }
-  )
-
-  it.each(['dashboard', 'monitoring'] as const)(
-    'omits other-version links when there are none in %s',
-    async (origin) => {
-      getPurposes.mockImplementation(async (params) => buildResponse(params, { otherVersions: [] }))
-      await renderPage({ origin })
-      await screen.findByRole('table')
-      expect(screen.queryByText(copy.summary.otherVersionsLabel)).not.toBeInTheDocument()
-      expect(
-        screen.queryByRole('link', { name: /Vai alla versione|Go to version/i })
-      ).not.toBeInTheDocument()
+      expect(within(summary).queryByRole('link')).not.toBeInTheDocument()
     }
   )
 
@@ -401,7 +378,12 @@ describe('ProviderDashboardConsumerEServiceDetail', () => {
             { ...active, hasPendingQuotaChange: true },
             { ...suspended, suspendedByProducer: true, hasPendingQuotaChange: true },
             { ...active, purposeId: 'false', title: 'False flag', hasPendingQuotaChange: false },
-            { ...active, purposeId: 'absent', title: 'Absent flag' },
+            {
+              ...active,
+              purposeId: 'false-2',
+              title: 'Another false flag',
+              hasPendingQuotaChange: false,
+            },
           ],
           pagination: { ...response.pagination, totalCount: 4 },
         }
@@ -485,7 +467,12 @@ describe('ProviderDashboardConsumerEServiceDetail', () => {
                 title: 'False flag',
                 hasPendingQuotaChange: false,
               },
-              { ...response.results[0], purposeId: 'absent', title: 'Absent flag' },
+              {
+                ...response.results[0],
+                purposeId: 'false-2',
+                title: 'Another false flag',
+                hasPendingQuotaChange: false,
+              },
             ],
             pagination: { ...response.pagination, totalCount: 4 },
           }
@@ -515,7 +502,7 @@ describe('ProviderDashboardConsumerEServiceDetail', () => {
         ).toBeInTheDocument()
         expect(within(list).getAllByRole('img', { name: message })).toHaveLength(2)
         expect(within(list).getByText('False flag')).toBeInTheDocument()
-        expect(within(list).getByText('Absent flag')).toBeInTheDocument()
+        expect(within(list).getByText('Another false flag')).toBeInTheDocument()
         const indicator = within(list).getAllByRole('img', { name: message })[1]
         fireEvent.touchStart(indicator)
         expect(await screen.findByRole('tooltip')).toHaveTextContent(message)
@@ -526,38 +513,31 @@ describe('ProviderDashboardConsumerEServiceDetail', () => {
     }
   )
 
-  it.each(['dashboard', 'monitoring'] as const)(
-    'refreshes the pending indicator when switching versions from %s',
-    async (origin) => {
-      getPurposes.mockImplementation(async (params) => {
-        const response = buildResponse(params)
-        return {
-          ...response,
-          results: response.results.map((row, index) => ({
-            ...row,
-            hasPendingQuotaChange: index === 0 && params.descriptorId === DESCRIPTOR_ID,
-          })),
-        }
-      })
-      const user = userEvent.setup()
-      await renderPage({ origin, showVersionNavigation: origin === 'dashboard' })
-      const message = 'Hai una richiesta di cambio stima in attesa'
-      expect(await screen.findByRole('img', { name: message })).toBeInTheDocument()
-      await user.click(
-        origin === 'dashboard'
-          ? screen.getByRole('button', { name: 'switch version' })
-          : screen.getByRole('link', { name: 'Vedi la versione 1' })
+  it('refreshes the pending indicator when switching versions from the dashboard', async () => {
+    getPurposes.mockImplementation(async (params) => {
+      const response = buildResponse(params)
+      return {
+        ...response,
+        results: response.results.map((row, index) => ({
+          ...row,
+          hasPendingQuotaChange: index === 0 && params.descriptorId === DESCRIPTOR_ID,
+        })),
+      }
+    })
+    const user = userEvent.setup()
+    await renderPage({ origin: 'dashboard', showVersionNavigation: true })
+    const message = 'Hai una richiesta di cambio stima in attesa'
+    expect(await screen.findByRole('img', { name: message })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'switch version' }))
+    await waitFor(() =>
+      expect(getPurposes).toHaveBeenLastCalledWith(
+        expect.objectContaining({ descriptorId: 'descriptor-1' })
       )
-      await waitFor(() =>
-        expect(getPurposes).toHaveBeenLastCalledWith(
-          expect.objectContaining({ descriptorId: 'descriptor-1' })
-        )
-      )
-      await waitFor(() =>
-        expect(screen.queryByRole('img', { name: message })).not.toBeInTheDocument()
-      )
-    }
-  )
+    )
+    await waitFor(() =>
+      expect(screen.queryByRole('img', { name: message })).not.toBeInTheDocument()
+    )
+  })
 
   it('hides the purpose chevron for roles without access', async () => {
     mockUseJwt({ currentRoles: ['security'] })
@@ -698,13 +678,8 @@ describe('ProviderDashboardConsumerEServiceDetail', () => {
       PROVIDE_ESERVICE_MONITORING_CONSUMER_DETAIL: 'Regione Lombardia',
     })
     expect(
-      screen.getByRole('link', {
-        name: copy.summary.otherVersionAriaLabel.replace('{{version}}', '1'),
-      })
-    ).toHaveAttribute(
-      'href',
-      `/it/erogazione/e-service/${ESERVICE_ID}/descriptor-1/monitoraggio/fruitori/${CONSUMER_ID}`
-    )
+      within(screen.getByText(copy.summary.eservice).closest('dl')!).queryByRole('link')
+    ).not.toBeInTheDocument()
   })
 
   it('shows a loading state while pending', async () => {
