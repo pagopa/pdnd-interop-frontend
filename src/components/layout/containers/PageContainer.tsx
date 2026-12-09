@@ -1,10 +1,12 @@
 import React from 'react'
 import type { SxProps } from '@mui/material'
-import { Box, Button, Skeleton, Stack, Tooltip, Typography } from '@mui/material'
+import { Box, Skeleton, Stack, Tooltip, Typography } from '@mui/material'
+import { MIButton } from '@pagopa/mui-italia'
 import { PageContainerFormDirtyStateContext } from '@/hooks/usePageContainerFormDirtyState'
 import type { ActionItemButton } from '@/types/common.types'
 import { StatusChip } from '@/components/shared/StatusChip'
 import { PageNavigation, type PageNavigationProps } from './PageNavigation'
+import type { RouteKey } from '@/router'
 
 export { usePageContainerFormDirtyState } from '@/hooks/usePageContainerFormDirtyState'
 
@@ -13,19 +15,27 @@ type PageContainerActionsProps = {
   topSideActions?: Array<ActionItemButton>
 }
 
+// type PageContainerBreadcrumbsProps = {
+//   breadcrumbRouteLabelOverrides?: Partial<Record<RouteKey, string | false>>
+// }
+
 type PageContainerNavigationProps = {
   navigation?: PageNavigationProps
+  breadcrumbRouteLabelOverrides?: Partial<Record<RouteKey, string | false>>
 }
 
 type PageContainerIntroProps = {
   title?: string
   description?: string | React.ReactNode
+  dashboardFlow?: boolean
+  titleAction?: React.ReactNode
 }
 
 type PageContainerProps = {
   isLoading?: boolean
   sx?: SxProps
   children: React.ReactNode
+  dashboardFlow?: boolean
 } & PageContainerActionsProps &
   PageContainerNavigationProps &
   PageContainerIntroProps
@@ -122,6 +132,33 @@ export const PageContainerSkeleton: React.FC<PageContainerSkeletonProps> = ({
   )
 }
 
+// <<<<<<< HEAD
+// const PageContainerIntro: React.FC<PageContainerIntroProps> = ({
+//   title,
+//   description,
+//   dashboardFlow,
+//   titleAction,
+// }) => {
+//   return (
+//     <Box sx={{ pt: dashboardFlow ? 6 : 0 }}>
+//       <Box sx={{ flex: 1 }}>
+//         <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2}>
+//           {title && dashboardFlow ? (
+//             <Typography component="h1" variant="h6">
+//               {title}
+//             </Typography>
+//           ) : (
+//             title && (
+//               <Typography component="h1" variant="h4">
+//                 {title}
+//               </Typography>
+//             )
+//           )}
+//           {titleAction}
+//         </Stack>
+//         {description && <PageContainerSubtitle description={description} />}
+//       </Box>
+// =======
 const PageContainerHeader: React.FC<PageContainerIntroProps & PageContainerActionsProps> = ({
   title,
   description,
@@ -185,9 +222,18 @@ const PageContainerSubtitle: React.FC<PageContainerSubtitle> = ({ description })
     description
   )
 }
-const PageContainerNavigation: React.FC<PageContainerNavigationProps> = ({ navigation }) => (
-  <PageNavigation {...(navigation ?? {})} />
-)
+const PageContainerNavigation: React.FC<PageContainerNavigationProps> = ({
+  navigation,
+  breadcrumbRouteLabelOverrides,
+}) =>
+  navigation?.mode === 'wizard' ? (
+    <PageNavigation {...navigation} />
+  ) : (
+    <PageNavigation
+      {...(navigation ?? {})}
+      breadcrumbRouteLabelOverrides={breadcrumbRouteLabelOverrides}
+    />
+  )
 
 const PageContainerActions: React.FC<Pick<PageContainerActionsProps, 'topSideActions'>> = ({
   topSideActions,
@@ -204,7 +250,7 @@ const PageContainerActions: React.FC<Pick<PageContainerActionsProps, 'topSideAct
       gap={1}
       sx={{ ml: 'auto' }}
     >
-      {topSideActions.map(({ action, label, color, icon: Icon, tooltip, ...props }, i) => {
+      {topSideActions.map(({ action, label, color, variant, icon: Icon, tooltip, ...props }, i) => {
         const Wrapper = tooltip
           ? ({ children }: { children: React.ReactElement }) => (
               <Tooltip arrow title={tooltip}>
@@ -215,16 +261,16 @@ const PageContainerActions: React.FC<Pick<PageContainerActionsProps, 'topSideAct
 
         return (
           <Wrapper key={i}>
-            <Button
+            <MIButton
               onClick={action}
-              variant="text"
+              variant={variant ?? 'text'}
               size="small"
               color={color}
               startIcon={Icon && <Icon />}
               {...props}
             >
               {label}
-            </Button>
+            </MIButton>
           </Wrapper>
         )
       })}

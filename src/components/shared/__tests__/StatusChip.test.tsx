@@ -2,11 +2,58 @@ import { render, screen } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import { StatusChip } from '../StatusChip'
 import { renderWithApplicationContext } from '@/utils/testing.utils'
-import type { RiskAnalysisSigningState } from '@/api/api.generatedTypes'
+import type { AgreementState, RiskAnalysisSigningState } from '@/api/api.generatedTypes'
 import { createMockPurpose } from '@/../__mocks__/data/purpose.mocks'
 import { createMockAgreement } from '@/../__mocks__/data/agreement.mocks'
 
 describe('StatusChip', () => {
+  it.each<[AgreementState, string]>([
+    ['ACTIVE', 'Success'],
+    ['SUSPENDED', 'Error'],
+    ['PENDING', 'Warning'],
+    ['ARCHIVED', 'Info'],
+    ['DRAFT', 'Info'],
+    ['REJECTED', 'Error'],
+    ['MISSING_CERTIFIED_ATTRIBUTES', 'Error'],
+  ])('renders the generic agreementState label and color for %s', (state, color) => {
+    renderWithApplicationContext(<StatusChip for="agreementState" state={state} />, {})
+
+    const chip = screen.getByText(`status.agreement.${state}`).closest('.MuiChip-root')
+    expect(chip).toHaveClass(`MuiChip-color${color}`, 'MuiChip-sizeSmall')
+    expect(screen.queryByText(/status.agreement.frontendStatus/)).not.toBeInTheDocument()
+  })
+
+  it('keeps suspension reasons for full agreements instead of the generic state label', () => {
+    const agreement = createMockAgreement({
+      state: 'SUSPENDED',
+      suspendedByPlatform: true,
+      suspendedByProducer: true,
+      suspendedByConsumer: true,
+    })
+    renderWithApplicationContext(<StatusChip for="agreement" agreement={agreement} />, {})
+
+    for (const reason of ['suspendedByPlatform', 'suspendedByProducer', 'suspendedByConsumer']) {
+      expect(
+        screen.getByText(`status.agreement.frontendStatus.${reason}`).closest('.MuiChip-root')
+      ).toHaveClass('MuiChip-colorError')
+    }
+    expect(screen.queryByText('status.agreement.SUSPENDED')).not.toBeInTheDocument()
+  })
+
+  it('keeps a full suspended agreement without reasons empty, unlike agreementState', () => {
+    const agreement = createMockAgreement({
+      state: 'SUSPENDED',
+      suspendedByPlatform: false,
+      suspendedByProducer: false,
+      suspendedByConsumer: false,
+    })
+    const { container } = renderWithApplicationContext(
+      <StatusChip for="agreement" agreement={agreement} />,
+      {}
+    )
+    expect(container.querySelector('.MuiChip-root')).not.toBeInTheDocument()
+  })
+
   // The risk analysis chip routes the state to its label key (i18n returns the key
   // as text in tests) and to its color through the shared data-driven arm, so both
   // the label namespace and the resolved `MuiChip-color*` class are asserted.
@@ -107,5 +154,67 @@ describe('StatusChip', () => {
   it('leaves non-archiving states unchanged', () => {
     const { baseElement } = render(<StatusChip for="eservice" state="DEPRECATED" />)
     expect(baseElement).toHaveTextContent('status.eservice.DEPRECATED')
+  })
+
+  describe('purposeState', () => {
+    it('renders the plain purpose state label when not suspended', () => {
+      renderWithApplicationContext(<StatusChip for="purposeState" state="ACTIVE" />, {})
+      expect(screen.getByText('status.purpose.ACTIVE')).toBeInTheDocument()
+    })
+
+    it('ignores suspension flags when the state is not SUSPENDED', () => {
+      renderWithApplicationContext(
+        <StatusChip for="purposeState" state="ACTIVE" suspendedByConsumer suspendedByProducer />,
+        {}
+      )
+      expect(screen.getByText('status.purpose.ACTIVE')).toBeInTheDocument()
+      expect(
+        screen.queryByText('status.agreement.frontendStatus.suspendedByProducer')
+      ).not.toBeInTheDocument()
+    })
+
+    it('falls back to the purpose label when SUSPENDED without reasons', () => {
+      renderWithApplicationContext(<StatusChip for="purposeState" state="SUSPENDED" />, {})
+      expect(screen.getByText('status.purpose.SUSPENDED')).toBeInTheDocument()
+    })
+
+    it('renders only the producer chip when suspended by producer', () => {
+      renderWithApplicationContext(
+        <StatusChip for="purposeState" state="SUSPENDED" suspendedByProducer />,
+        {}
+      )
+      expect(
+        screen.getByText('status.agreement.frontendStatus.suspendedByProducer')
+      ).toBeInTheDocument()
+      expect(
+        screen.queryByText('status.agreement.frontendStatus.suspendedByConsumer')
+      ).not.toBeInTheDocument()
+      expect(screen.queryByText('status.purpose.SUSPENDED')).not.toBeInTheDocument()
+    })
+
+    it('renders only the consumer chip when suspended by consumer', () => {
+      renderWithApplicationContext(
+        <StatusChip for="purposeState" state="SUSPENDED" suspendedByConsumer />,
+        {}
+      )
+      expect(
+        screen.getByText('status.agreement.frontendStatus.suspendedByConsumer')
+      ).toBeInTheDocument()
+      expect(
+        screen.queryByText('status.agreement.frontendStatus.suspendedByProducer')
+      ).not.toBeInTheDocument()
+    })
+
+    it('renders both chips, producer first, when suspended by both', () => {
+      renderWithApplicationContext(
+        <StatusChip for="purposeState" state="SUSPENDED" suspendedByConsumer suspendedByProducer />,
+        {}
+      )
+      const chips = screen.getAllByText(/status\.agreement\.frontendStatus\./)
+      expect(chips.map((c) => c.textContent)).toEqual([
+        'status.agreement.frontendStatus.suspendedByProducer',
+        'status.agreement.frontendStatus.suspendedByConsumer',
+      ])
+    })
   })
 })
