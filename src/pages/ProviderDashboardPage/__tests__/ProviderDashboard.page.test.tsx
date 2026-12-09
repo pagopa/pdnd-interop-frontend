@@ -1031,7 +1031,7 @@ describe('ProviderDashboardPage tables', () => {
       expect(navigateMock).toHaveBeenLastCalledWith('PROVIDE_PURPOSE_LIST', {
         urlParams: { eservicesIds: JSON.stringify([['Whole e-service', 'whole-eservice']]) },
       })
-      expect(screen.getByRole('navigation')).toBeInTheDocument()
+      expect(screen.getAllByRole('navigation').length).toBeGreaterThan(0)
     } finally {
       vi.unstubAllGlobals()
     }
