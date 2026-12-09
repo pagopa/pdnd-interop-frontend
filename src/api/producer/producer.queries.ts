@@ -4,11 +4,13 @@ import type {
   GetProducerDashboardConsumersParams,
   GetProducerDashboardSaturationParams,
   GetProducerEServiceMonitoringParams,
+  GetProducerDashboardArchivingParams,
   GetProducerEServiceMonitoringArchivingParams,
-  GetProducerEServiceMonitoringSaturationParams,
   GetProducerEServiceMonitoringConsumerPurposesParams,
 } from '../api.generatedTypes'
 import { ProducerServices } from './producer.services'
+import type { GetProducerEServiceMonitoringSaturationRequest } from '@/types/monitoring.types'
+import { withDefaultEServiceMonitoringSaturationParams } from '@/utils/monitoring.utils'
 
 function getDashboard() {
   return queryOptions({
@@ -39,10 +41,10 @@ function getDashboardSaturation(params: GetProducerDashboardSaturationParams) {
   })
 }
 
-function getDashboardArchiving() {
+function getDashboardArchiving(params: GetProducerDashboardArchivingParams) {
   return queryOptions({
-    queryKey: ['ProducerGetDashboardArchiving'],
-    queryFn: () => ProducerServices.getDashboardArchiving(),
+    queryKey: ['ProducerGetDashboardArchiving', params],
+    queryFn: () => ProducerServices.getDashboardArchiving(params),
   })
 }
 
@@ -60,10 +62,11 @@ function getEServiceMonitoringArchiving(params: GetProducerEServiceMonitoringArc
   })
 }
 
-function getEServiceMonitoringSaturation(params: GetProducerEServiceMonitoringSaturationParams) {
+function getEServiceMonitoringSaturation(params: GetProducerEServiceMonitoringSaturationRequest) {
+  const resolvedParams = withDefaultEServiceMonitoringSaturationParams(params)
   return queryOptions({
-    queryKey: ['ProducerGetEServiceMonitoringSaturation', params],
-    queryFn: () => ProducerServices.getEServiceMonitoringSaturation(params),
+    queryKey: ['ProducerGetEServiceMonitoringSaturation', resolvedParams],
+    queryFn: () => ProducerServices.getEServiceMonitoringSaturation(resolvedParams),
   })
 }
 

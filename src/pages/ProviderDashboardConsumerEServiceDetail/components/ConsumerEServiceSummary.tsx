@@ -1,6 +1,5 @@
 import React from 'react'
-import { Box, Chip, Link, Stack, Tooltip, Typography } from '@mui/material'
-import { Link as RouterLink } from 'react-router-dom'
+import { Box, Chip, Stack, Tooltip, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import type { ProducerEServiceMonitoringConsumerPurposes } from '@/api/api.generatedTypes'
 import { formatThousands } from '@/utils/format.utils'
@@ -13,8 +12,6 @@ type ConsumerEServiceSummaryProps = {
   data: ProducerEServiceMonitoringConsumerPurposes
   consumerName: string
   origin: ConsumerEServiceDetailOrigin
-  /** Builds the same-origin URL of another version of this e-service for the same consumer. */
-  getVersionPath: (descriptorId: string) => string
 }
 
 /** Presentational summary: e-service, effective threshold and approved consumption. */
@@ -22,7 +19,6 @@ export function ConsumerEServiceSummary({
   data,
   consumerName,
   origin,
-  getVersionPath,
 }: Readonly<ConsumerEServiceSummaryProps>) {
   const { t } = useTranslation('pages', {
     keyPrefix: 'providerDashboardConsumerEServiceDetail.summary',
@@ -62,32 +58,6 @@ export function ConsumerEServiceSummary({
             <Typography component="span" variant="body2" fontWeight={600}>
               {t('eserviceValue', { name: data.eservice.name, version: data.version })}
             </Typography>
-            {data.otherVersions.length > 0 && (
-              <Stack
-                component="span"
-                direction="row"
-                spacing={1}
-                alignItems="center"
-                flexWrap="wrap"
-                useFlexGap
-              >
-                <Typography component="span" variant="caption" color="text.secondary">
-                  {t('otherVersionsLabel')}
-                </Typography>
-                {data.otherVersions.map(({ descriptorId, version }) => (
-                  <Link
-                    key={descriptorId}
-                    component={RouterLink}
-                    to={getVersionPath(descriptorId)}
-                    variant="caption"
-                    fontWeight={600}
-                    aria-label={t('otherVersionAriaLabel', { version })}
-                  >
-                    {t('versionShort', { version })}
-                  </Link>
-                ))}
-              </Stack>
-            )}
           </Stack>
         </>
       )}
