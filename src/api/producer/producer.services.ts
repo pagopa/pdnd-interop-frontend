@@ -15,6 +15,9 @@ import type {
   ProducerDashboardSaturation,
   ProducerEServiceMonitoring,
   ProducerEServiceMonitoringSaturation,
+  ProducerEServiceMonitoringConsumerPurposes,
+  ProducerEServiceMonitoringArchivingAgreements,
+  GetProducerEServiceMonitoringArchivingAgreementsParams,
 } from '../api.generatedTypes'
 import type { MonitoringConsumerPurposes } from './producer.types'
 import type { GetProducerEServiceMonitoringSaturationRequest } from '@/types/monitoring.types'
@@ -70,6 +73,16 @@ async function getDashboardArchiving(
     { params }
   )
 
+  return response.data
+}
+
+async function getProducerEServiceMonitoringArchivingAgreements(
+  params: GetProducerEServiceMonitoringArchivingAgreementsParams
+): Promise<ProducerEServiceMonitoringArchivingAgreements> {
+  const response = await axiosInstance.get<ProducerEServiceMonitoringArchivingAgreements>(
+    `${BACKEND_FOR_FRONTEND_URL}/producers/eservices/${params.eserviceId}/descriptors/${params.descriptorId}/monitoring/archivingAgreements`,
+    { params }
+  )
   return response.data
 }
 
@@ -137,4 +150,5 @@ export const ProducerServices = {
   getEServiceMonitoringArchiving,
   getEServiceMonitoringSaturation,
   getEServiceMonitoringConsumerPurposes,
+  getProducerEServiceMonitoringArchivingAgreements,
 }

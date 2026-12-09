@@ -7,6 +7,7 @@ import { ProducerQueries } from '@/api/producer'
 import type { MonitoringArchivingRow } from '@/api/api.generatedTypes'
 import { ArchivingDateCell } from '@/components/shared/ArchivingDateCell'
 import { EmptyTableState } from '@/components/shared/EmptyTableState/EmptyTableState'
+import { useNavigate } from '@/router'
 import { usePagination } from '@/hooks/usePagination'
 import { formatThousands } from '@/utils/format.utils'
 
@@ -20,6 +21,7 @@ export function ProviderEServiceMonitoringArchivingTable({
   eserviceId,
 }: Readonly<ProviderEServiceMonitoringArchivingTableProps>) {
   const { t } = useTranslation('eservice', { keyPrefix: 'read.monitoring.archiving' })
+  const navigate = useNavigate()
   const { paginationParams, paginationProps, getTotalPageCount } = usePagination({
     limit: ARCHIVING_PAGE_SIZE,
     limitOptions: [ARCHIVING_PAGE_SIZE],
@@ -56,19 +58,29 @@ export function ProviderEServiceMonitoringArchivingTable({
       id: 'actions',
       header: t('columns.actions'),
       isAction: true,
-      // TODO: Link the chevron to the consumer list for the selected version.
-      renderCell: (row) => (
-        <MIIconButton
-          aria-label={
-            row.version
-              ? t('viewConsumersAriaLabel', { version: getVersionLabel(row) })
-              : t('viewConsumersUnnumberedAriaLabel')
-          }
-          disabled
-        >
-          <ChevronRightIcon />
-        </MIIconButton>
-      ),
+      renderCell: (row) => {
+        const { descriptorId, version } = { ...row }
+        return (
+          <MIIconButton
+            aria-label={
+              version
+                ? t('viewConsumersAriaLabel', { version: getVersionLabel(row) })
+                : t('viewConsumersUnnumberedAriaLabel')
+            }
+            disabled={!descriptorId}
+            onClick={
+              descriptorId
+                ? () =>
+                    navigate('PROVIDE_ESERVICE_MONITORING_ARCHIVING_VERSIONS_CONSUMERS', {
+                      params: { eserviceId, descriptorId },
+                    })
+                : undefined
+            }
+          >
+            <ChevronRightIcon />
+          </MIIconButton>
+        )
+      },
     },
   ]
 

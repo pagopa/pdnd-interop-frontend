@@ -90,6 +90,7 @@ import { AuthHooks } from '@/api/auth'
 import { ProviderSaturationRatePage } from '@/pages/ProviderSaturationRatePage'
 import ProviderEServiceMonitoringConsumersPage from '@/pages/ProviderEServiceMonitoringConsumersPage/ProviderEServiceMonitoringConsumers.page'
 import { isLocalIdentitySelectionEnabled } from '@/config/local-development'
+import { ProviderEServiceMonitoringArchivingVersionsConsumersPage } from '@/pages/ProviderEServiceMonitoringArchivingVersionsConsumersPage'
 
 const languages = ['it', 'en'] as const
 export const AllowedLanguage = z.enum(languages)
@@ -262,6 +263,14 @@ export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new In
     public: false,
     hideSideNav: false,
     authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+  })
+  .addRoute({
+    key: 'PROVIDE_ESERVICE_MONITORING_ARCHIVING_VERSIONS_CONSUMERS',
+    path: '/erogazione/e-service/:eserviceId/:descriptorId/monitoraggio/versioni-in-archiviazione',
+    element: <ProviderEServiceMonitoringArchivingVersionsConsumersPage />,
+    public: false,
+    hideSideNav: false,
+    authLevels: ['admin', 'support', 'api', 'viewer'],
   })
   .addRoute({
     key: 'PROVIDE_ESERVICE_LIST',

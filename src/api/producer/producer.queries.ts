@@ -7,6 +7,7 @@ import type {
   GetProducerDashboardArchivingParams,
   GetProducerEServiceMonitoringArchivingParams,
   GetProducerEServiceMonitoringConsumerPurposesParams,
+  GetProducerEServiceMonitoringArchivingAgreementsParams,
 } from '../api.generatedTypes'
 import { ProducerServices } from './producer.services'
 import type { GetProducerEServiceMonitoringSaturationRequest } from '@/types/monitoring.types'
@@ -62,6 +63,15 @@ function getEServiceMonitoringArchiving(params: GetProducerEServiceMonitoringArc
   })
 }
 
+function getProducerEServiceMonitoringArchivingAgreements(
+  params: GetProducerEServiceMonitoringArchivingAgreementsParams
+) {
+  return queryOptions({
+    queryKey: ['ProducerGetProducerEServiceMonitoringArchivingAgreements', params],
+    queryFn: () => ProducerServices.getProducerEServiceMonitoringArchivingAgreements(params),
+  })
+}
+
 function getEServiceMonitoringSaturation(params: GetProducerEServiceMonitoringSaturationRequest) {
   const resolvedParams = withDefaultEServiceMonitoringSaturationParams(params)
   return queryOptions({
@@ -89,4 +99,5 @@ export const ProducerQueries = {
   getEServiceMonitoringArchiving,
   getEServiceMonitoringSaturation,
   getEServiceMonitoringConsumerPurposes,
+  getProducerEServiceMonitoringArchivingAgreements,
 }

@@ -42,9 +42,7 @@ describe('PageContainer header', () => {
 
   it('keeps the description and body visible when the title is not yet available', () => {
     renderWithApplicationContext(
-      <PageContainer description={<p>Pending description</p>} titleAction={<button>Export</button>}>
-        Pending body
-      </PageContainer>,
+      <PageContainer description={<p>Pending description</p>}>Pending body</PageContainer>,
       { withRouterContext: true }
     )
 
@@ -57,7 +55,7 @@ describe('PageContainer header', () => {
 
   it('replaces only the intro while loading and restores it when loading finishes', () => {
     const { rerender } = renderWithApplicationContext(
-      <PageContainer isLoading title={title} titleAction={<button>Export</button>}>
+      <PageContainer isLoading title={title}>
         Body
       </PageContainer>,
       { withRouterContext: true }
@@ -68,11 +66,7 @@ describe('PageContainer header', () => {
     // expect(screen.queryByRole('button', { name: 'Export' })).not.toBeInTheDocument()
     expect(screen.getByText('Body')).toBeVisible()
 
-    rerender(
-      <PageContainer title={title} titleAction={<button>Export</button>}>
-        Body
-      </PageContainer>
-    )
+    rerender(<PageContainer title={title}>Body</PageContainer>)
     expect(screen.getByRole('heading', { level: 1, name: title })).toBeVisible()
     // expect(screen.getByRole('button', { name: 'Export' })).toBeVisible()
   })

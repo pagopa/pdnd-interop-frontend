@@ -174,15 +174,15 @@ describe('provider e-service tabs with the real router and NuqsAdapter', () => {
     expect(window.location.search).toBe('?tab=monitoring')
   })
 
-  it('does not force monitoring for the dashboard version action', async () => {
+  it('opens the purpose list filtered by the e-service from the dashboard version action', async () => {
     const user = userEvent.setup()
     renderApp(dashboardPath)
     await user.click(screen.getByRole('button', { name: 'viewVersionAriaLabel' }))
 
-    await screen.findByRole('tab', { name: 'tabs.eserviceDetails' })
-    expectSelectedTab('tabs.eserviceDetails')
-    expect(window.location.pathname).toBe(detailsPath)
-    expect(window.location.search).toBe('')
+    await waitFor(() => expect(window.location.pathname).toBe('/ui/it/erogazione/finalita'))
+    expect(Object.fromEntries(new URLSearchParams(window.location.search))).toEqual({
+      eservicesIds: JSON.stringify([[item.eservice.name, item.eservice.id]]),
+    })
     expect(ProducerServices.getEServiceMonitoring).not.toHaveBeenCalled()
   })
 
