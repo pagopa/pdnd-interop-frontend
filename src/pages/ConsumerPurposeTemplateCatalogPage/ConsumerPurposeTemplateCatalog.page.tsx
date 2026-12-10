@@ -38,11 +38,7 @@ const ConsumerPurposeTemplateCatalogPage: React.FC = () => {
       limit: 50,
     }),
     placeholderData: keepPreviousData,
-    select: (response) =>
-      response.data.results.map((creator) => ({
-        label: creator.name,
-        value: creator.id,
-      })),
+    select: (response) => response.data.results,
   })
 
   const { data: eservicesOptions = [] } = useQuery({
@@ -73,7 +69,7 @@ const ConsumerPurposeTemplateCatalogPage: React.FC = () => {
     {
       name: 'creatorIds',
       label: tPurposeTemplate('creatorField.label'),
-      type: 'autocomplete-multiple',
+      type: 'autocomplete-tenant-multiple',
       options: templateCreatorsOptions,
       onTextInputChange: setPurposeTemplateCreatorsAutocompleteInput,
     },

@@ -10,6 +10,26 @@
  * ---------------------------------------------------------------
  */
 
+/** @default "DATE_DESC" */
+export type DateNameSortBy = 'DATE_DESC' | 'DATE_ASC' | 'NAME_ASC' | 'NAME_DESC'
+
+/** @default "NAME_ASC" */
+export type ConsumerEServicesSortBy =
+  | 'NAME_ASC'
+  | 'NAME_DESC'
+  | 'DAILY_CALLS_DESC'
+  | 'DAILY_CALLS_ASC'
+
+/** @default "NAME_ASC" */
+export type ProducerConsumersSortBy =
+  | 'NAME_ASC'
+  | 'NAME_DESC'
+  | 'ESERVICES_COUNT_DESC'
+  | 'ESERVICES_COUNT_ASC'
+
+/** @default "PERCENTAGE_DESC" */
+export type SaturationSortBy = 'PERCENTAGE_DESC' | 'PERCENTAGE_ASC' | 'NAME_ASC' | 'NAME_DESC'
+
 /** Risk analysis signing state */
 export type RiskAnalysisSigningState = 'DRAFT' | 'ASSIGNED' | 'SUBMITTED' | 'SIGNED' | 'REJECTED'
 
@@ -1674,7 +1694,10 @@ export interface KeySeed {
   key: string
   /** Represents the Use field of key */
   use: KeyUse
-  /** The algorithm type of the key. */
+  /**
+   * The algorithm type of the key.
+   * @maxLength 20
+   */
   alg: string
   /**
    * Name given to the current key.
@@ -2633,6 +2656,7 @@ export interface DelegationSeed {
 }
 
 export interface RejectDelegationPayload {
+  /** @minLength 1 */
   rejectionReason: string
 }
 
@@ -3345,6 +3369,273 @@ export interface ProblemError {
    * @example "Parameter not valid"
    */
   detail: string
+}
+
+export interface MonitoringArchivingRow {
+  eservice: CompactEServiceLight
+  /**
+   * absent if the whole e-service is being archived
+   * @format uuid
+   */
+  descriptorId?: string
+  /** absent if the whole e-service is being archived */
+  version?: string
+  /** @format int32 */
+  consumersCount: number
+  /** @format date-time */
+  archivableOn: string
+}
+
+export interface MonitoringArchiving {
+  results: MonitoringArchivingRow[]
+  pagination: Pagination
+}
+
+export interface MonitoringSelectableVersion {
+  /** @format uuid */
+  descriptorId: string
+  version: string
+}
+
+export interface MonitoringAgreement {
+  /** @format uuid */
+  id: string
+  /** Agreement State */
+  state: AgreementState
+}
+
+export interface ProducerDashboard {
+  eservices: {
+    /** @format int32 */
+    total: number
+    /** @format int32 */
+    published: number
+    /** @format int32 */
+    suspended: number
+    /** @format int32 */
+    archiving: number
+    /** @format int32 */
+    archivingSuspended: number
+  }
+  /** @format int32 */
+  pendingAgreements: number
+  /** @format int32 */
+  waitingForApprovalPurposes: number
+  /** @format int32 */
+  activeAgreements: number
+  alignment: {
+    /** @format int32 */
+    aligned: number
+    /** @format int32 */
+    agreementWithoutPurposes: number
+    /** @format int32 */
+    purposesWithoutAgreement: number
+  }
+  /** @format double */
+  averageActivePurposesPerEService: number
+}
+
+export interface ProducerDashboardSaturationItem {
+  eservice: CompactEServiceLight
+  /** @format uuid */
+  descriptorId: string
+  version: string
+  /** @format int32 */
+  activePurposesCount: number
+  /** @format int64 */
+  approvedDailyCalls: number
+  /** @format int64 */
+  dailyCallsTotal: number
+  /** @format int32 */
+  percentage: number
+  /** @format int64 */
+  waitingForApprovalDailyCalls: number
+}
+
+export interface ProducerDashboardSaturation {
+  summary: {
+    /** @format int32 */
+    overThreshold: number
+    /** @format int32 */
+    nearThreshold: number
+    /** @format int32 */
+    total: number
+  }
+  results: ProducerDashboardSaturationItem[]
+  pagination: Pagination
+}
+
+export interface ProducerDashboardConsumerItem {
+  consumer: CompactOrganization
+  /** @format int32 */
+  eservicesCount: number
+  /** @format int32 */
+  activePurposesCount: number
+}
+
+export interface ProducerDashboardConsumers {
+  /** @format int32 */
+  totalConsumers: number
+  results: ProducerDashboardConsumerItem[]
+  pagination: Pagination
+}
+
+export interface ProducerDashboardConsumerEService {
+  eservice: CompactEServiceLight
+  /** @format uuid */
+  descriptorId: string
+  version: string
+  agreement: MonitoringAgreement
+  /** @format int32 */
+  activePurposesCount: number
+  /** @format int64 */
+  approvedDailyCalls: number
+}
+
+export interface ProducerDashboardConsumer {
+  /** absent if the consumer has no relationship with the producer; in that case results is empty */
+  consumer?: CompactOrganization
+  /** @format int32 */
+  eservicesCount: number
+  results: ProducerDashboardConsumerEService[]
+  pagination: Pagination
+}
+
+export interface ProducerEServiceMonitoring {
+  /** @format int64 */
+  approvedDailyCalls: number
+  /** @format int64 */
+  dailyCallsTotal: number
+  /** @format int32 */
+  percentage: number
+  /** @format int32 */
+  waitingForApprovalNewPurposes: number
+  /** @format int32 */
+  waitingForApprovalQuotaChanges: number
+  consumersByVersion: {
+    /** @format int32 */
+    total: number
+    versions: {
+      /** @format uuid */
+      descriptorId: string
+      version: string
+      /** @format int32 */
+      consumersCount: number
+    }[]
+    /**
+     * present only if the e-service has more than 3 versions
+     * @format int32
+     */
+    olderVersionsConsumersCount?: number
+    /**
+     * absent if there are no upgrades
+     * @format int32
+     */
+    medianUpgradeDays?: number
+  }
+  consumersByKind: {
+    /** @format int32 */
+    total: number
+    /** @format int32 */
+    pa: number
+    /** @format int32 */
+    gspScp: number
+    /** @format int32 */
+    private: number
+  }
+  /** @format int32 */
+  pendingAgreements: number
+}
+
+export interface ProducerEServiceMonitoringSaturationItem {
+  consumer: CompactOrganization
+  /** @format int32 */
+  activePurposesCount: number
+  /** @format int64 */
+  approvedDailyCalls: number
+  /**
+   * effective limit of the consumer
+   * @format int64
+   */
+  dailyCallsPerConsumer: number
+  /** @format int32 */
+  percentage: number
+  /** @format int64 */
+  waitingForApprovalDailyCalls: number
+}
+
+export interface ProducerEServiceMonitoringSaturation {
+  eservice: CompactEServiceLight
+  version: string
+  otherVersions: MonitoringSelectableVersion[]
+  /** @format int64 */
+  dailyCallsPerConsumer: number
+  /** @format int64 */
+  dailyCallsTotal: number
+  /** @format int32 */
+  customizedQuotaConsumers: number
+  /** @format int32 */
+  activeConsumers: number
+  results: ProducerEServiceMonitoringSaturationItem[]
+  pagination: Pagination
+}
+
+export interface ProducerEServiceMonitoringArchivingAgreementsItem {
+  agreement: MonitoringAgreement
+  consumer: CompactOrganization
+  /**
+   * stamps.submission of the agreement
+   * @format date-time
+   */
+  submittedAt: string
+}
+
+export interface ProducerEServiceMonitoringArchivingAgreements {
+  eservice: CompactEServiceLight
+  version: string
+  /** only versions being archived */
+  otherVersions: MonitoringSelectableVersion[]
+  /** @format date-time */
+  archivableOn: string
+  results: ProducerEServiceMonitoringArchivingAgreementsItem[]
+  pagination: Pagination
+}
+
+export interface ProducerEServiceMonitoringConsumerPurposesItem {
+  /** @format uuid */
+  purposeId: string
+  title: string
+  /** @format int64 */
+  dailyCalls: number
+  /** Purpose State */
+  state: PurposeVersionState
+  suspendedByConsumer?: boolean
+  suspendedByProducer?: boolean
+  /** @format date-time */
+  updatedAt: string
+  hasPendingQuotaChange: boolean
+}
+
+export interface ProducerEServiceMonitoringConsumerPurposes {
+  eservice: CompactEServiceLight
+  version: string
+  /** absent if the consumer has no relationship with the producer; in that case results is empty */
+  consumer?: CompactOrganization
+  /**
+   * effective limit of the consumer
+   * @format int64
+   */
+  dailyCallsPerConsumer: number
+  /** present only if the threshold is customized */
+  customizedByAttribute?: CompactAttribute
+  /** @format int64 */
+  approvedDailyCalls: number
+  /** @format int32 */
+  percentage: number
+  /** @format int32 */
+  waitingForApprovalPurposes: number
+  results: ProducerEServiceMonitoringConsumerPurposesItem[]
+  pagination: Pagination
 }
 
 export interface GetConsumerAgreementsParams {
@@ -6144,6 +6435,201 @@ export interface GetDigestNotificationDeeplinkParams {
   digestNotificationType: string
 }
 
+export interface GetProducerDashboardArchivingParams {
+  /**
+   * @format int32
+   * @min 0
+   */
+  offset: number
+  /**
+   * @format int32
+   * @min 1
+   * @max 50
+   */
+  limit: number
+}
+
+export interface GetProducerDashboardSaturationParams {
+  /**
+   * @format int32
+   * @min 0
+   */
+  offset: number
+  /**
+   * @format int32
+   * @min 1
+   * @max 50
+   */
+  limit: number
+  /** Query to filter e-services by name */
+  q?: string
+  sortBy?: SaturationSortBy
+}
+
+export interface GetProducerDashboardConsumersParams {
+  /**
+   * @format int32
+   * @min 0
+   */
+  offset: number
+  /**
+   * @format int32
+   * @min 1
+   * @max 50
+   */
+  limit: number
+  /** Query to filter consumers by name */
+  q?: string
+  sortBy?: ProducerConsumersSortBy
+}
+
+export interface GetProducerDashboardConsumerParams {
+  /**
+   * @format int32
+   * @min 0
+   */
+  offset: number
+  /**
+   * @format int32
+   * @min 1
+   * @max 50
+   */
+  limit: number
+  /** Query to filter e-services by name */
+  q?: string
+  sortBy?: ConsumerEServicesSortBy
+  /**
+   * The identifier of the consumer
+   * @format uuid
+   */
+  consumerId: string
+}
+
+export interface GetProducerEServiceMonitoringParams {
+  /**
+   * The identifier of the e-service
+   * @format uuid
+   */
+  eserviceId: string
+  /**
+   * The identifier of the descriptor
+   * @format uuid
+   */
+  descriptorId: string
+}
+
+export interface GetProducerEServiceMonitoringArchivingParams {
+  /**
+   * @format int32
+   * @min 0
+   */
+  offset: number
+  /**
+   * @format int32
+   * @min 1
+   * @max 50
+   */
+  limit: number
+  /**
+   * The identifier of the e-service
+   * @format uuid
+   */
+  eserviceId: string
+}
+
+export interface GetProducerEServiceMonitoringSaturationParams {
+  /**
+   * @format int32
+   * @min 0
+   */
+  offset: number
+  /**
+   * @format int32
+   * @min 1
+   * @max 50
+   */
+  limit: number
+  /** Query to filter consumers by name */
+  q?: string
+  sortBy?: SaturationSortBy
+  /**
+   * The identifier of the e-service
+   * @format uuid
+   */
+  eserviceId: string
+  /**
+   * The identifier of the descriptor
+   * @format uuid
+   */
+  descriptorId: string
+}
+
+export interface GetProducerEServiceMonitoringArchivingAgreementsParams {
+  /**
+   * @format int32
+   * @min 0
+   */
+  offset: number
+  /**
+   * @format int32
+   * @min 1
+   * @max 50
+   */
+  limit: number
+  /** Query to filter consumers by name */
+  q?: string
+  sortBy?: DateNameSortBy
+  /**
+   * The identifier of the e-service
+   * @format uuid
+   */
+  eserviceId: string
+  /**
+   * The identifier of the descriptor
+   * @format uuid
+   */
+  descriptorId: string
+}
+
+export interface GetProducerEServiceMonitoringConsumerPurposesParams {
+  /**
+   * @format int32
+   * @min 0
+   */
+  offset: number
+  /**
+   * @format int32
+   * @min 1
+   * @max 50
+   */
+  limit: number
+  /** Query to filter purposes by title */
+  q?: string
+  sortBy?: DateNameSortBy
+  /**
+   * comma separated sequence of purpose version states to filter the response with
+   * @default []
+   */
+  states?: PurposeVersionState[]
+  /** @default false */
+  includeArchived?: boolean
+  /**
+   * The identifier of the e-service
+   * @format uuid
+   */
+  eserviceId: string
+  /**
+   * The identifier of the descriptor
+   * @format uuid
+   */
+  descriptorId: string
+  /**
+   * The identifier of the consumer
+   * @format uuid
+   */
+  consumerId: string
+}
+
 export namespace Consumers {
   /**
    * @description retrieves a list of consumer agreements
@@ -6778,6 +7264,348 @@ export namespace Producers {
     export type RequestBody = never
     export type RequestHeaders = {}
     export type ResponseBody = void
+  }
+
+  /**
+   * @description Retrieves the aggregated producer dashboard data
+   * @tags producersDashboard
+   * @name GetProducerDashboard
+   * @summary Retrieves the producer dashboard
+   * @request GET:/producers/dashboard
+   * @secure
+   */
+  export namespace GetProducerDashboard {
+    export type RequestParams = {}
+    export type RequestQuery = {}
+    export type RequestBody = never
+    export type RequestHeaders = {}
+    export type ResponseBody = ProducerDashboard
+  }
+
+  /**
+   * @description Retrieves the producer e-services and descriptors in archiving
+   * @tags producersDashboard
+   * @name GetProducerDashboardArchiving
+   * @summary Retrieves the e-services and versions being archived
+   * @request GET:/producers/dashboard/archiving
+   * @secure
+   */
+  export namespace GetProducerDashboardArchiving {
+    export type RequestParams = {}
+    export type RequestQuery = {
+      /**
+       * @format int32
+       * @min 0
+       */
+      offset: number
+      /**
+       * @format int32
+       * @min 1
+       * @max 50
+       */
+      limit: number
+    }
+    export type RequestBody = never
+    export type RequestHeaders = {}
+    export type ResponseBody = MonitoringArchiving
+  }
+
+  /**
+   * @description Retrieves the daily calls saturation of the producer e-services
+   * @tags producersDashboard
+   * @name GetProducerDashboardSaturation
+   * @summary Retrieves the producer e-services saturation
+   * @request GET:/producers/dashboard/saturation
+   * @secure
+   */
+  export namespace GetProducerDashboardSaturation {
+    export type RequestParams = {}
+    export type RequestQuery = {
+      /**
+       * @format int32
+       * @min 0
+       */
+      offset: number
+      /**
+       * @format int32
+       * @min 1
+       * @max 50
+       */
+      limit: number
+      /** Query to filter e-services by name */
+      q?: string
+      sortBy?: SaturationSortBy
+    }
+    export type RequestBody = never
+    export type RequestHeaders = {}
+    export type ResponseBody = ProducerDashboardSaturation
+  }
+
+  /**
+   * @description Retrieves the consumers of the producer e-services
+   * @tags producersDashboard
+   * @name GetProducerDashboardConsumers
+   * @summary Retrieves the producer consumers
+   * @request GET:/producers/dashboard/consumers
+   * @secure
+   */
+  export namespace GetProducerDashboardConsumers {
+    export type RequestParams = {}
+    export type RequestQuery = {
+      /**
+       * @format int32
+       * @min 0
+       */
+      offset: number
+      /**
+       * @format int32
+       * @min 1
+       * @max 50
+       */
+      limit: number
+      /** Query to filter consumers by name */
+      q?: string
+      sortBy?: ProducerConsumersSortBy
+    }
+    export type RequestBody = never
+    export type RequestHeaders = {}
+    export type ResponseBody = ProducerDashboardConsumers
+  }
+
+  /**
+   * @description Retrieves the producer e-services used by the given consumer
+   * @tags producersDashboard
+   * @name GetProducerDashboardConsumer
+   * @summary Retrieves a consumer's e-services of the producer
+   * @request GET:/producers/dashboard/consumers/{consumerId}
+   * @secure
+   */
+  export namespace GetProducerDashboardConsumer {
+    export type RequestParams = {
+      /**
+       * The identifier of the consumer
+       * @format uuid
+       */
+      consumerId: string
+    }
+    export type RequestQuery = {
+      /**
+       * @format int32
+       * @min 0
+       */
+      offset: number
+      /**
+       * @format int32
+       * @min 1
+       * @max 50
+       */
+      limit: number
+      /** Query to filter e-services by name */
+      q?: string
+      sortBy?: ConsumerEServicesSortBy
+    }
+    export type RequestBody = never
+    export type RequestHeaders = {}
+    export type ResponseBody = ProducerDashboardConsumer
+  }
+
+  /**
+   * @description Retrieves the monitoring data of the given e-service descriptor
+   * @tags producersDashboard
+   * @name GetProducerEServiceMonitoring
+   * @summary Retrieves the monitoring data of a descriptor
+   * @request GET:/producers/eservices/{eserviceId}/descriptors/{descriptorId}/monitoring
+   * @secure
+   */
+  export namespace GetProducerEServiceMonitoring {
+    export type RequestParams = {
+      /**
+       * The identifier of the e-service
+       * @format uuid
+       */
+      eserviceId: string
+      /**
+       * The identifier of the descriptor
+       * @format uuid
+       */
+      descriptorId: string
+    }
+    export type RequestQuery = {}
+    export type RequestBody = never
+    export type RequestHeaders = {}
+    export type ResponseBody = ProducerEServiceMonitoring
+  }
+
+  /**
+   * @description Retrieves one row per descriptor being archived for the given e-service
+   * @tags producersDashboard
+   * @name GetProducerEServiceMonitoringArchiving
+   * @summary Retrieves the archiving rows of an e-service
+   * @request GET:/producers/eservices/{eserviceId}/monitoring/archiving
+   * @secure
+   */
+  export namespace GetProducerEServiceMonitoringArchiving {
+    export type RequestParams = {
+      /**
+       * The identifier of the e-service
+       * @format uuid
+       */
+      eserviceId: string
+    }
+    export type RequestQuery = {
+      /**
+       * @format int32
+       * @min 0
+       */
+      offset: number
+      /**
+       * @format int32
+       * @min 1
+       * @max 50
+       */
+      limit: number
+    }
+    export type RequestBody = never
+    export type RequestHeaders = {}
+    export type ResponseBody = MonitoringArchiving
+  }
+
+  /**
+   * @description Retrieves the daily calls saturation per consumer of the given descriptor
+   * @tags producersDashboard
+   * @name GetProducerEServiceMonitoringSaturation
+   * @summary Retrieves the consumers saturation of a descriptor
+   * @request GET:/producers/eservices/{eserviceId}/descriptors/{descriptorId}/monitoring/saturation
+   * @secure
+   */
+  export namespace GetProducerEServiceMonitoringSaturation {
+    export type RequestParams = {
+      /**
+       * The identifier of the e-service
+       * @format uuid
+       */
+      eserviceId: string
+      /**
+       * The identifier of the descriptor
+       * @format uuid
+       */
+      descriptorId: string
+    }
+    export type RequestQuery = {
+      /**
+       * @format int32
+       * @min 0
+       */
+      offset: number
+      /**
+       * @format int32
+       * @min 1
+       * @max 50
+       */
+      limit: number
+      /** Query to filter consumers by name */
+      q?: string
+      sortBy?: SaturationSortBy
+    }
+    export type RequestBody = never
+    export type RequestHeaders = {}
+    export type ResponseBody = ProducerEServiceMonitoringSaturation
+  }
+
+  /**
+   * @description Retrieves the agreements impacted by the archiving of the given descriptor
+   * @tags producersDashboard
+   * @name GetProducerEServiceMonitoringArchivingAgreements
+   * @summary Retrieves the agreements of a descriptor being archived
+   * @request GET:/producers/eservices/{eserviceId}/descriptors/{descriptorId}/monitoring/archivingAgreements
+   * @secure
+   */
+  export namespace GetProducerEServiceMonitoringArchivingAgreements {
+    export type RequestParams = {
+      /**
+       * The identifier of the e-service
+       * @format uuid
+       */
+      eserviceId: string
+      /**
+       * The identifier of the descriptor
+       * @format uuid
+       */
+      descriptorId: string
+    }
+    export type RequestQuery = {
+      /**
+       * @format int32
+       * @min 0
+       */
+      offset: number
+      /**
+       * @format int32
+       * @min 1
+       * @max 50
+       */
+      limit: number
+      /** Query to filter consumers by name */
+      q?: string
+      sortBy?: DateNameSortBy
+    }
+    export type RequestBody = never
+    export type RequestHeaders = {}
+    export type ResponseBody = ProducerEServiceMonitoringArchivingAgreements
+  }
+
+  /**
+   * @description Retrieves the purposes of the given consumer on the given descriptor
+   * @tags producersDashboard
+   * @name GetProducerEServiceMonitoringConsumerPurposes
+   * @summary Retrieves the purposes of a consumer on a descriptor
+   * @request GET:/producers/eservices/{eserviceId}/descriptors/{descriptorId}/monitoring/consumers/{consumerId}/purposes
+   * @secure
+   */
+  export namespace GetProducerEServiceMonitoringConsumerPurposes {
+    export type RequestParams = {
+      /**
+       * The identifier of the e-service
+       * @format uuid
+       */
+      eserviceId: string
+      /**
+       * The identifier of the descriptor
+       * @format uuid
+       */
+      descriptorId: string
+      /**
+       * The identifier of the consumer
+       * @format uuid
+       */
+      consumerId: string
+    }
+    export type RequestQuery = {
+      /**
+       * @format int32
+       * @min 0
+       */
+      offset: number
+      /**
+       * @format int32
+       * @min 1
+       * @max 50
+       */
+      limit: number
+      /** Query to filter purposes by title */
+      q?: string
+      sortBy?: DateNameSortBy
+      /**
+       * comma separated sequence of purpose version states to filter the response with
+       * @default []
+       */
+      states?: PurposeVersionState[]
+      /** @default false */
+      includeArchived?: boolean
+    }
+    export type RequestBody = never
+    export type RequestHeaders = {}
+    export type ResponseBody = ProducerEServiceMonitoringConsumerPurposes
   }
 }
 
@@ -10187,7 +11015,7 @@ export namespace Users {
 
 export namespace Purposes {
   /**
-   * @description Creates the Purpose
+   * @description Creates a purpose for an e-service in DELIVER mode
    * @tags purposes
    * @name CreatePurpose
    * @request POST:/purposes
@@ -10733,7 +11561,7 @@ export namespace PurposeTemplates {
   }
 
   /**
-   * @description Link a single resource (concrete e-service or e-service template) to a purpose template. The kind of resource is specified by the `resourceKind` discriminator in the request body. Symmetric to the unified retrieval endpoint `/linkableResources`. Returns the created link with its `resourceKind` discriminator (raw link, no enrichment).
+   * @description Link a single resource (concrete e-service or e-service template) to a purpose template. E-service templates in RECEIVE mode cannot be linked. The kind of resource is specified by the `resourceKind` discriminator in the request body. Symmetric to the unified retrieval endpoint `/linkableResources`. Returns the created link with its `resourceKind` discriminator (raw link, no enrichment).
    * @tags purposeTemplates
    * @name LinkResourceToPurposeTemplate
    * @summary Link a resource to a purpose template

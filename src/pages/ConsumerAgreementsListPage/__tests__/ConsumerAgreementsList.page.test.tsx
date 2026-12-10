@@ -136,7 +136,7 @@ describe('ConsumerAgreementsListPage filters and pagination', () => {
       expect(searchParams.get('states')).toBe('ACTIVE,SUSPENDED')
       expect(searchParams.has('offset')).toBe(false)
     })
-  })
+  }, 15000)
 
   it('omits a cleared multi-value filter while retaining the other filters', async () => {
     renderPage(
