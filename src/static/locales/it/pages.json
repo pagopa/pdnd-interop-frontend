@@ -117,6 +117,7 @@
   },
   "providerDashboardConsumerDetail": {
     "fallbackTitle": "Dettaglio fruitore",
+    "breadcrumbLabel": "Visualizza fruitore",
     "description": "Vedi quali dei tuoi e-service fruisce questo ente.",
     "summary": "Totale e-service fruiti",
     "searchPlaceholder": "Cerca per nome e-service",
@@ -146,7 +147,8 @@
   "providerDashboardConsumerEServiceDetail": {
     "fallbackTitle": "Dettaglio fruitore",
     "description": "Vedi i consumi previsti e le finalità create dal fruitore per questo e-service.",
-    "breadcrumbManageEService": "Gestisci E-service",
+    "breadcrumbManageEService": "Gestisci e-service",
+    "breadcrumbEService": "Visualizza e-service",
     "export": "Esporta",
     "summary": {
       "eservice": "E-service",
