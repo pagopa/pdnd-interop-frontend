@@ -1,7 +1,7 @@
 import React from 'react'
 import { FEATURE_FLAG_PRODUCER_DASHBOARD } from '@/config/env'
 import { type InferRouteKey, InteropRouterBuilder } from '@pagopa/interop-fe-commons'
-import { createBrowserRouter, useRouteError } from 'react-router-dom'
+import { createBrowserRouter, Navigate, useLocation, useRouteError } from 'react-router-dom'
 import { Box } from '@mui/material'
 import {
   PartyRegistryPage,
@@ -128,8 +128,18 @@ const RouterErrorPage = () => {
   )
 }
 
+const ProducerDashboardDisabledRedirect = () => {
+  const { pathname } = useLocation()
+  const language = pathname.split('/')[1]
+  return <Navigate to={`/${language}/erogazione/e-service`} replace />
+}
+
 const producerDashboardRoute = (element: React.ReactElement) =>
-  FEATURE_FLAG_PRODUCER_DASHBOARD ? { element } : { redirect: 'PROVIDE_ESERVICE_LIST' as const }
+  FEATURE_FLAG_PRODUCER_DASHBOARD ? { element } : { element: <ProducerDashboardDisabledRedirect /> }
+
+const legacyProducerDashboardConsumerRoute = FEATURE_FLAG_PRODUCER_DASHBOARD
+  ? { redirect: 'PROVIDE_DASHBOARD_CONSUMERS' as const }
+  : { element: <ProducerDashboardDisabledRedirect /> }
 
 export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new InteropRouterBuilder<
   LangCode,
@@ -203,14 +213,6 @@ export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new In
     authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
   })
   .addRoute({
-    key: 'PROVIDE_ESERVICE_LIST',
-    path: '/erogazione/e-service',
-    element: <ProviderEServiceListPage />,
-    public: false,
-    hideSideNav: false,
-    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
-  })
-  .addRoute({
     // Monitoring-origin alias: nested under PROVIDE_ESERVICE_MANAGE so breadcrumbs derive from the URL.
     key: 'PROVIDE_ESERVICE_MONITORING_CONSUMER_DETAIL',
     path: '/erogazione/e-service/:eserviceId/:descriptorId/monitoraggio/fruitori/:consumerId',
@@ -246,9 +248,7 @@ export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new In
   .addRoute({
     key: 'PROVIDE_DASHBOARD_CONSUMER_DETAIL_LEGACY',
     path: '/erogazione/panoramica/fruitori/dettaglio',
-    redirect: FEATURE_FLAG_PRODUCER_DASHBOARD
-      ? 'PROVIDE_DASHBOARD_CONSUMERS'
-      : 'PROVIDE_ESERVICE_LIST',
+    ...legacyProducerDashboardConsumerRoute,
     public: false,
     hideSideNav: false,
     authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
@@ -282,6 +282,14 @@ export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new In
     key: 'PROVIDE_ESERVICE_MONITORING_ARCHIVING_VERSIONS_CONSUMERS',
     path: '/erogazione/e-service/:eserviceId/:descriptorId/monitoraggio/versioni-in-archiviazione',
     ...producerDashboardRoute(<ProviderEServiceMonitoringArchivingVersionsConsumersPage />),
+    public: false,
+    hideSideNav: false,
+    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+  })
+  .addRoute({
+    key: 'PROVIDE_ESERVICE_LIST',
+    path: '/erogazione/e-service',
+    element: <ProviderEServiceListPage />,
     public: false,
     hideSideNav: false,
     authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
