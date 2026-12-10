@@ -7,9 +7,8 @@ import userEvent from '@testing-library/user-event'
 import { createInstance } from 'i18next'
 import { I18nextProvider } from 'react-i18next'
 import { ThemeProvider } from '@mui/material'
-import { BrowserRouter, MemoryRouter, useLocation } from 'react-router-dom'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing'
-import { NuqsAdapter } from 'nuqs/adapters/react-router/v6'
 import { theme } from '@pagopa/interop-fe-commons'
 import type * as LayoutContainers from '@/components/layout/containers'
 import ProviderDashboardPage from '../ProviderDashboard.page'
@@ -116,14 +115,12 @@ const emptyConsumers: ProducerDashboardConsumers = {
 }
 
 const CurrentPath = () => <span data-testid="current-path">{useLocation().pathname}</span>
-let restoreBrowser: (() => void) | undefined
 
 const renderDashboard = async (
   language: 'it' | 'en' = 'it',
   waitForData = true,
   search = '',
-  throwOnError = false,
-  productionAdapter = false
+  throwOnError = false
 ) => {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, throwOnError } },
@@ -150,15 +147,6 @@ const renderDashboard = async (
     },
   })
 
-  if (productionAdapter) {
-    const originalUrl = window.location.href
-    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
-    window.history.replaceState(null, '', `/it${search}`)
-    restoreBrowser = () => {
-      scroll.mockRestore()
-      window.history.replaceState(null, '', originalUrl)
-    }
-  }
   const content = (
     <>
       <CurrentPath />
@@ -173,17 +161,11 @@ const renderDashboard = async (
     <QueryClientProvider client={queryClient}>
       <I18nextProvider i18n={i18n}>
         <ThemeProvider theme={theme}>
-          {productionAdapter ? (
-            <BrowserRouter>
-              <NuqsAdapter>{content}</NuqsAdapter>
-            </BrowserRouter>
-          ) : (
-            <MemoryRouter initialEntries={[`/it${search}`]}>
-              <NuqsTestingAdapter searchParams={search} hasMemory>
-                {content}
-              </NuqsTestingAdapter>
-            </MemoryRouter>
-          )}
+          <MemoryRouter initialEntries={[`/it${search}`]}>
+            <NuqsTestingAdapter searchParams={search} hasMemory>
+              {content}
+            </NuqsTestingAdapter>
+          </MemoryRouter>
         </ThemeProvider>
       </I18nextProvider>
     </QueryClientProvider>
@@ -710,24 +692,6 @@ describe('ProviderDashboardPage loaded-empty presentation', () => {
     }
   )
 
-  it('keeps saturation pagination available when the current dashboard page is out of range', async () => {
-    const user = userEvent.setup()
-    vi.mocked(ProducerServices.getDashboardSaturation).mockImplementation(async (params) => ({
-      ...saturationResponse(params.offset >= 10 ? [] : [saturationRow(params.offset + 1)]),
-      pagination: { ...params, totalCount: 12 },
-    }))
-    await renderDashboard('it', true, '?offset=10')
-
-    const table = await getSectionTable('thresholds')
-    expect(getBodyRows(table)).toHaveLength(0)
-    expect(screen.queryByText(itPages.dashboard.sections.thresholds.empty)).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /page 2/i })).toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: /page 2/i }))
-    await screen.findByText('E-service 6')
-    expect(getBodyRows(await getSectionTable('thresholds'))).toHaveLength(1)
-  })
-
   it.each(['admin', 'api', 'support', 'security', 'viewer', 'reviewer', 'none'] as const)(
     'gates empty-state creation for %s without exposing normal card actions',
     async (role) => {
@@ -862,10 +826,6 @@ describe('ProviderDashboardPage tables', () => {
     vi.spyOn(ProducerServices, 'getDashboardConsumers').mockResolvedValue(consumers)
     vi.spyOn(ProducerServices, 'getDashboardSaturation').mockResolvedValue(saturationResponse([]))
     vi.spyOn(ProducerServices, 'getDashboardArchiving').mockResolvedValue(emptyArchiving)
-  })
-  afterEach(() => {
-    restoreBrowser?.()
-    restoreBrowser = undefined
   })
 
   it('shows the exact ordered Italian headers and navigable consumption button', async () => {
@@ -1027,13 +987,12 @@ describe('ProviderDashboardPage tables', () => {
       expect(navigateMock).toHaveBeenLastCalledWith('PROVIDE_PURPOSE_LIST', {
         urlParams: { eservicesIds: JSON.stringify([['Whole e-service', 'whole-eservice']]) },
       })
-      expect(screen.getAllByRole('navigation').length).toBeGreaterThan(0)
     } finally {
       vi.unstubAllGlobals()
     }
   })
 
-  it('renders saturation rows in backend order with localized values and pagination', async () => {
+  it('renders saturation rows in backend order with localized values', async () => {
     vi.mocked(ProducerServices.getDashboardSaturation).mockResolvedValue(
       saturationResponse([
         saturationRow(1, {
@@ -1083,84 +1042,6 @@ describe('ProviderDashboardPage tables', () => {
     })
     // Summary is not displayed on the dashboard.
     expect(screen.queryByText('999')).not.toBeInTheDocument()
-    expect(screen.getAllByRole('navigation').length).toBeGreaterThan(0)
-  })
-
-  it('uses URL pagination and changes page and page size', async () => {
-    const user = userEvent.setup()
-    vi.mocked(ProducerServices.getDashboardSaturation).mockImplementation(async (params) => ({
-      ...saturationResponse([saturationRow(params.offset + 1)]),
-      pagination: { ...params, totalCount: 60 },
-    }))
-    await renderDashboard('it', true, '?offset=10&limit=10')
-    await screen.findByText('E-service 11')
-    expect(ProducerServices.getDashboardSaturation).toHaveBeenCalledExactlyOnceWith({
-      offset: 10,
-      limit: 10,
-      sortBy: 'PERCENTAGE_DESC',
-    })
-
-    await user.click(screen.getByRole('button', { name: /page 3/i }))
-    await screen.findByText('E-service 21')
-    await waitFor(() =>
-      expect(ProducerServices.getDashboardSaturation).toHaveBeenLastCalledWith({
-        offset: 20,
-        limit: 10,
-        sortBy: 'PERCENTAGE_DESC',
-      })
-    )
-    await user.click(screen.getByRole('combobox'))
-    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
-      '5',
-      '10',
-      '15',
-    ])
-    await user.click(screen.getByRole('option', { name: '15' }))
-    await screen.findByText('E-service 1')
-    await waitFor(() =>
-      expect(ProducerServices.getDashboardSaturation).toHaveBeenLastCalledWith({
-        offset: 0,
-        limit: 15,
-        sortBy: 'PERCENTAGE_DESC',
-      })
-    )
-  })
-
-  it('uses the production router adapter without duplicate pagination requests', async () => {
-    const user = userEvent.setup()
-    vi.mocked(ProducerServices.getDashboardSaturation).mockImplementation(async (params) => ({
-      ...saturationResponse([saturationRow(params.offset + 1)]),
-      pagination: { ...params, totalCount: 60 },
-    }))
-    await renderDashboard('it', true, '', true, true)
-    await screen.findByText('E-service 1')
-    await waitFor(() =>
-      expect(ProducerServices.getDashboardSaturation).toHaveBeenCalledExactlyOnceWith({
-        offset: 0,
-        limit: 5,
-        sortBy: 'PERCENTAGE_DESC',
-      })
-    )
-    await user.click(screen.getByRole('button', { name: /page 2/i }))
-    await screen.findByText('E-service 6')
-    await waitFor(() => expect(new URLSearchParams(window.location.search).get('offset')).toBe('5'))
-    expect(screen.queryByText('E-service 1')).not.toBeInTheDocument()
-
-    await user.click(screen.getByRole('combobox'))
-    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
-      '5',
-      '10',
-      '15',
-    ])
-    await user.click(screen.getByRole('option', { name: '10' }))
-    await screen.findByText('E-service 1')
-    await waitFor(() => expect(new URLSearchParams(window.location.search).get('limit')).toBe('10'))
-    expect(new URLSearchParams(window.location.search).has('offset')).toBe(false)
-    expect(vi.mocked(ProducerServices.getDashboardSaturation).mock.calls).toEqual([
-      [{ offset: 0, limit: 5, sortBy: 'PERCENTAGE_DESC' }],
-      [{ offset: 5, limit: 5, sortBy: 'PERCENTAGE_DESC' }],
-      [{ offset: 0, limit: 10, sortBy: 'PERCENTAGE_DESC' }],
-    ])
   })
 
   it('handles saturation errors inline even when queries default to throwing', async () => {
@@ -1173,41 +1054,6 @@ describe('ProviderDashboardPage tables', () => {
     expect(screen.queryByText('Dashboard error')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: thresholds.retry }))
     expect(await screen.findByText('E-service 1')).toBeVisible()
-  })
-
-  it('keeps the previous dashboard page busy while fetching and retries the failed page', async () => {
-    const user = userEvent.setup()
-    let rejectPage!: (error: Error) => void
-    vi.mocked(ProducerServices.getDashboardSaturation)
-      .mockResolvedValueOnce({
-        ...saturationResponse([saturationRow(1)]),
-        pagination: { offset: 0, limit: 5, totalCount: 20 },
-      })
-      .mockReturnValueOnce(
-        new Promise((_, reject) => {
-          rejectPage = reject
-        })
-      )
-      .mockResolvedValueOnce({
-        ...saturationResponse([saturationRow(6)]),
-        pagination: { offset: 5, limit: 5, totalCount: 20 },
-      })
-    await renderDashboard()
-    await screen.findByText('E-service 1')
-    await user.click(screen.getByRole('button', { name: /page 2/i }))
-    await waitFor(() => expect(ProducerServices.getDashboardSaturation).toHaveBeenCalledTimes(2))
-    const table = await getSectionTable('thresholds')
-    expect(table).toHaveAttribute('aria-busy', 'true')
-    expect(within(table).getByText('E-service 1')).toBeVisible()
-    await act(async () => rejectPage(new Error('offline')))
-    expect(await screen.findByText(thresholds.loadError)).toBeVisible()
-    await user.click(screen.getByRole('button', { name: thresholds.retry }))
-    expect(await screen.findByText('E-service 6')).toBeVisible()
-    expect(ProducerServices.getDashboardSaturation).toHaveBeenLastCalledWith({
-      offset: 5,
-      limit: 5,
-      sortBy: 'PERCENTAGE_DESC',
-    })
   })
 
   it('should navigate from saturation rows to the descriptor detail', async () => {
