@@ -115,6 +115,15 @@ export function ProviderEServiceMonitoringArchivingTable({
           getRowId={(row, index) => `${row.descriptorId ?? 'eservice'}-${index}`}
           desktopTableProps={{ 'aria-label': t('title'), 'aria-busy': isFetching }}
           mobileTableProps={{ 'aria-label': t('title'), 'aria-busy': isFetching }}
+          pagination={
+            data && data.pagination.totalCount > 0
+              ? {
+                  page: paginationProps.page,
+                  count: getTotalPageCount(data.pagination.totalCount),
+                  onChange: (_, page) => paginationProps.onPageChange(page),
+                }
+              : undefined
+          }
         />
       )}
     </Box>
