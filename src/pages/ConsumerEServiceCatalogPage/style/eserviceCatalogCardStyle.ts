@@ -10,7 +10,7 @@ export const catalogCardStyles = {
   header: { px: 3, pt: 3, pb: 0 },
   headerBox: {
     display: 'grid',
-    gridTemplateColumns: 'auto 1fr',
+    gridTemplateColumns: 'auto minmax(0, 1fr)',
     gap: 1.5,
     alignItems: 'center',
   },
