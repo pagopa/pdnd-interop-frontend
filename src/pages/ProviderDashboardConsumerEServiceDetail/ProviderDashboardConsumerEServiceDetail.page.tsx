@@ -58,6 +58,7 @@ export default function ProviderDashboardConsumerEServiceDetail({
   origin,
 }: Readonly<ProviderDashboardConsumerEServiceDetailProps>) {
   const { t } = useTranslation('pages', { keyPrefix: 'providerDashboardConsumerEServiceDetail' })
+  const { t: tConsumer } = useTranslation('pages', { keyPrefix: 'providerDashboardConsumerDetail' })
   const { t: tCommon } = useTranslation('common')
   const { t: tPurpose } = useTranslation('purpose', { keyPrefix: 'list.filters.statusField' })
   const routeKey = ROUTE_KEY_BY_ORIGIN[origin]
@@ -138,14 +139,12 @@ export default function ProviderDashboardConsumerEServiceDetail({
   const breadcrumbRouteLabelOverrides: Partial<Record<RouteKey, string | false>> = {
     ...(origin === 'dashboard'
       ? {
-          // Erogazione > Panoramica > Lista fruitori > {consumer} > {e-service}. Until the consumer
-          // is known (loading/error/no relationship) the parent keeps its generic route label.
-          ...(consumer && { PROVIDE_DASHBOARD_CONSUMER_DETAIL: consumer.name }),
-          ...(eserviceName && { [routeKey]: eserviceName }),
+          PROVIDE_DASHBOARD_CONSUMER_DETAIL: tConsumer('breadcrumbLabel'),
+          PROVIDE_DASHBOARD_CONSUMER_ESERVICE_DETAIL: t('breadcrumbEService'),
         }
       : {
-          PROVIDE_ESERVICE_MANAGE: false,
-          ...(consumer && { [routeKey]: consumer.name }),
+          PROVIDE_ESERVICE_MANAGE: t('breadcrumbManageEService'),
+          PROVIDE_ESERVICE_MONITORING_CONSUMER_DETAIL: tConsumer('breadcrumbLabel'),
         }),
   }
 
@@ -385,7 +384,7 @@ export default function ProviderDashboardConsumerEServiceDetail({
       title={isPending ? undefined : title}
       description={t('description')}
       titleAction={exportAction}
-      breadcrumbRouteLabelOverrides={breadcrumbRouteLabelOverrides}
+      navigation={{ mode: 'breadcrumbs', breadcrumbRouteLabelOverrides }}
     >
       {renderBody()}
     </PageContainer>

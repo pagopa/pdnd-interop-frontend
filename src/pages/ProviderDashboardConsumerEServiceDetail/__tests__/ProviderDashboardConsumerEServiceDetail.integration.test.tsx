@@ -24,6 +24,7 @@ import { mockUseJwt } from '@/utils/testing.utils'
 import ProviderDashboardConsumerEServiceDetail from '../ProviderDashboardConsumerEServiceDetail.page'
 import ProviderDashboardConsumerDetail from '@/pages/ProviderDashboardConsumerDetail/ProviderDashboardConsumerDetail.page'
 import { ProviderEServiceMonitoringConsumersTable } from '@/pages/ProviderEServiceDetailsPage/components/ProviderEServiceMonitoringTab/ProviderEServiceMonitoringConsumersTable'
+import { PageContainer } from '@/components/layout/containers'
 import {
   getMockProducerDashboardConsumer,
   mockProducerDashboardConsumerEServices,
@@ -40,6 +41,7 @@ import itEservice from '@/static/locales/it/eservice.json'
 import itShared from '@/static/locales/it/shared-components.json'
 import enPages from '@/static/locales/en/pages.json'
 import enShared from '@/static/locales/en/shared-components.json'
+import enEservice from '@/static/locales/en/eservice.json'
 
 vi.unmock('react-i18next')
 vi.mock('@/config/env', async (importOriginal) => ({
@@ -106,14 +108,17 @@ const Location = () => {
 const MonitoringEntryPoint = () => {
   const { eserviceId, descriptorId } = useParams()
   return (
-    <ProviderEServiceMonitoringConsumersTable
-      eserviceId={eserviceId!}
-      descriptorId={descriptorId!}
-      consumersData={getMockProducerEServiceMonitoringSaturation({
-        eserviceId: eserviceId!,
-        descriptorId: descriptorId!,
-      })}
-    />
+    // The legacy top-level prop must stay inert on other pages.
+    <PageContainer breadcrumbRouteLabelOverrides={{ PROVIDE_ESERVICE_MANAGE: false }}>
+      <ProviderEServiceMonitoringConsumersTable
+        eserviceId={eserviceId!}
+        descriptorId={descriptorId!}
+        consumersData={getMockProducerEServiceMonitoringSaturation({
+          eserviceId: eserviceId!,
+          descriptorId: descriptorId!,
+        })}
+      />
+    </PageContainer>
   )
 }
 
@@ -174,7 +179,7 @@ const renderApp = async (initialEntry: string) => {
 
 const location = () => screen.getByTestId('location').textContent
 
-/** Dashboard-origin parents use the generic route labels. */
+/** Dashboard-origin parents use a scoped label for the consumer detail link. */
 const dashboardParents = (
   consumerId: string,
   language: 'it' | 'en' = 'it',
@@ -187,7 +192,7 @@ const dashboardParents = (
     href: `/${language}/erogazione/panoramica/fruitori`,
   },
   {
-    label: labels.PROVIDE_DASHBOARD_CONSUMER_DETAIL,
+    label: (language === 'it' ? itPages : enPages).providerDashboardConsumerDetail.breadcrumbLabel,
     href: `/${language}/erogazione/panoramica/fruitori/${consumerId}`,
   },
 ]
@@ -200,7 +205,8 @@ const monitoringParents = (
   { label: labels.PROVIDE, href: `/${language}/erogazione` },
   { label: labels.PROVIDE_ESERVICE_LIST, href: `/${language}/erogazione/e-service` },
   {
-    label: labels.PROVIDE_ESERVICE_MANAGE,
+    label: (language === 'it' ? itPages : enPages).providerDashboardConsumerEServiceDetail
+      .breadcrumbManageEService,
     href: `/${language}/erogazione/e-service/${ESERVICE.id}/${descriptorId}`,
   },
 ]
@@ -282,6 +288,80 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
   })
 
   describe('entry points and breadcrumbs', () => {
+    it.each([
+      { language: 'it', label: 'Visualizza fruitore', labels: itShared.routeLabels },
+      { language: 'en', label: 'View consumer', labels: enShared.routeLabels },
+    ] as const)(
+      'shows the $language consumer breadcrumb while loading and after navigating back from its descendant',
+      async ({ language, label, labels }) => {
+        let resolveConsumer!: (
+          value: Awaited<ReturnType<typeof ProducerServices.getDashboardConsumer>>
+        ) => void
+        getDashboardConsumer.mockReturnValueOnce(
+          new Promise((resolve) => {
+            resolveConsumer = resolve
+          })
+        )
+
+        const consumerPath = `/${language}/erogazione/panoramica/fruitori/${FIRST_CONSUMER.id}`
+        const { user } = await renderApp(consumerPath)
+        const consumerTrail = [
+          ...dashboardParents(FIRST_CONSUMER.id, language, labels).slice(0, -1),
+          { label },
+        ]
+
+        expect(location()).toBe(consumerPath)
+        expect(getBreadcrumbs()).toEqual(consumerTrail)
+        expect(screen.getByText(label)).toHaveAttribute('aria-current', 'page')
+        expect(screen.queryByRole('heading', { level: 1, name: FIRST_CONSUMER.name })).toBeNull()
+
+        await act(async () => {
+          resolveConsumer(
+            getMockProducerDashboardConsumer({
+              consumerId: FIRST_CONSUMER.id,
+              offset: 0,
+              limit: 10,
+              sortBy: 'NAME_ASC',
+            })
+          )
+        })
+        expect(
+          await screen.findByRole('heading', { level: 1, name: FIRST_CONSUMER.name })
+        ).toBeVisible()
+        expect(getBreadcrumbs()).toEqual(consumerTrail)
+
+        const detailCopy =
+          language === 'it'
+            ? itPages.providerDashboardConsumerDetail
+            : enPages.providerDashboardConsumerDetail
+        await user.click(
+          screen.getByRole('link', {
+            name: detailCopy.goToEServiceDetail
+              .replace('{{name}}', ESERVICE.name)
+              .replace('{{version}}', resource.version),
+          })
+        )
+        expect(location()).toBe(
+          `/${language}/erogazione/panoramica/fruitori/${FIRST_CONSUMER.id}/e-service/${ESERVICE.id}/${DESCRIPTOR_ID}`
+        )
+        await screen.findByRole('heading', {
+          level: 1,
+          name: `${ESERVICE.name}, V${resource.version}`,
+        })
+        expect(getBreadcrumbs()).toEqual([
+          ...dashboardParents(FIRST_CONSUMER.id, language, labels),
+          { label: language === 'it' ? 'Visualizza e-service' : 'View e-service' },
+        ])
+        expect(
+          screen.getByText(language === 'it' ? 'Visualizza e-service' : 'View e-service')
+        ).toHaveAttribute('aria-current', 'page')
+
+        await user.click(screen.getByRole('link', { name: label }))
+        expect(location()).toBe(consumerPath)
+        expect(getBreadcrumbs()).toEqual(consumerTrail)
+      }
+    )
+
     it('opens a different dashboard fixture through the real DEV services without a shell request', async () => {
       vi.stubEnv('DEV', true)
       const http = vi.spyOn(axiosInstance, 'get').mockRejectedValue(new Error('Unexpected HTTP'))
@@ -311,7 +391,7 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
       await waitFor(() =>
         expect(getBreadcrumbs()).toEqual([
           ...dashboardParents(consumer.id),
-          { label: routeLabels.PROVIDE_DASHBOARD_CONSUMER_ESERVICE_DETAIL },
+          { label: copy.breadcrumbEService },
         ])
       )
       expect(http).not.toHaveBeenCalled()
@@ -338,7 +418,7 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
       await waitFor(() =>
         expect(getBreadcrumbs()).toEqual([
           ...dashboardParents(FIRST_CONSUMER.id),
-          { label: routeLabels.PROVIDE_DASHBOARD_CONSUMER_ESERVICE_DETAIL },
+          { label: copy.breadcrumbEService },
         ])
       )
       // This fixture has no waiting purposes, even though the table has rows.
@@ -347,7 +427,7 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
 
       // Every restored dashboard parent navigates back to its route.
       await user.click(
-        screen.getByRole('link', { name: routeLabels.PROVIDE_DASHBOARD_CONSUMER_DETAIL })
+        screen.getByRole('link', { name: itPages.providerDashboardConsumerDetail.breadcrumbLabel })
       )
       expect(location()).toBe(`/it/erogazione/panoramica/fruitori/${FIRST_CONSUMER.id}`)
       await user.click(
@@ -366,40 +446,72 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
       expect(screen.getByText('Destination other')).toBeInTheDocument()
     })
 
-    it('opens from the e-service monitoring tab with a monitoring breadcrumb trail', async () => {
-      const { user } = await renderApp(`/it/erogazione/e-service/${ESERVICE.id}/${DESCRIPTOR_ID}`)
-      await user.click(
-        await screen.findByRole('button', {
-          name: itEservice.read.monitoring.consumers.viewConsumerAriaLabel.replace(
-            '{{name}}',
-            LAZIO.name
-          ),
+    it.each([
+      {
+        language: 'it',
+        eservice: itEservice,
+        shared: itShared,
+        consumerLabel: 'Visualizza fruitore',
+        manageLabel: 'Gestisci e-service',
+      },
+      {
+        language: 'en',
+        eservice: enEservice,
+        shared: enShared,
+        consumerLabel: 'View consumer',
+        manageLabel: 'Manage e-service',
+      },
+    ] as const)(
+      'opens and returns to monitoring with localized breadcrumbs in $language',
+      async ({ language, eservice, shared, consumerLabel, manageLabel }) => {
+        const managePath = `/${language}/erogazione/e-service/${ESERVICE.id}/${DESCRIPTOR_ID}`
+        const { user } = await renderApp(managePath)
+        expect(getBreadcrumbs().at(-1)).toEqual({
+          label: shared.routeLabels.PROVIDE_ESERVICE_MANAGE,
         })
-      )
+        await user.click(
+          await screen.findByRole('button', {
+            name: eservice.read.monitoring.consumers.viewConsumerAriaLabel.replace(
+              '{{name}}',
+              LAZIO.name
+            ),
+          })
+        )
 
-      expect(location()).toBe(monitoringPath(LAZIO.id))
-      expect(await screen.findByRole('heading', { level: 1, name: LAZIO.name })).toBeInTheDocument()
-      expect(await screen.findByRole('img', { name: copy.pendingQuotaChange })).toBeVisible()
-      await waitFor(() =>
-        expect(getBreadcrumbs()).toEqual([
-          ...monitoringParents(),
-          { label: routeLabels.PROVIDE_ESERVICE_MONITORING_CONSUMER_DETAIL },
-        ])
-      )
-      await user.click(screen.getByRole('link', { name: routeLabels.PROVIDE_ESERVICE_MANAGE }))
-      expect(location()).toBe(`/it/erogazione/e-service/${ESERVICE.id}/${DESCRIPTOR_ID}`)
-      await user.click(
-        await screen.findByRole('button', {
-          name: itEservice.read.monitoring.consumers.viewConsumerAriaLabel.replace(
-            '{{name}}',
-            LAZIO.name
-          ),
+        expect(location()).toBe(monitoringPath(LAZIO.id).replace('/it/', `/${language}/`))
+        expect(
+          await screen.findByRole('heading', { level: 1, name: LAZIO.name })
+        ).toBeInTheDocument()
+        const labels = (language === 'it' ? itPages : enPages)
+          .providerDashboardConsumerEServiceDetail
+        expect(await screen.findByRole('img', { name: labels.pendingQuotaChange })).toBeVisible()
+        await waitFor(() =>
+          expect(getBreadcrumbs()).toEqual([
+            ...monitoringParents(DESCRIPTOR_ID, language, shared.routeLabels),
+            { label: consumerLabel },
+          ])
+        )
+        expect(screen.getByText(consumerLabel)).toHaveAttribute('aria-current', 'page')
+        await user.click(screen.getByRole('link', { name: manageLabel }))
+        expect(location()).toBe(managePath)
+        expect(getBreadcrumbs().at(-1)).toEqual({
+          label: shared.routeLabels.PROVIDE_ESERVICE_MANAGE,
         })
-      )
-      await user.click(screen.getByRole('link', { name: routeLabels.PROVIDE_ESERVICE_LIST }))
-      expect(location()).toBe('/it/erogazione/e-service')
-      expect(screen.getByText('Destination other')).toBeInTheDocument()
-    })
+        await user.click(
+          await screen.findByRole('button', {
+            name: eservice.read.monitoring.consumers.viewConsumerAriaLabel.replace(
+              '{{name}}',
+              LAZIO.name
+            ),
+          })
+        )
+        await user.click(
+          screen.getByRole('link', { name: shared.routeLabels.PROVIDE_ESERVICE_LIST })
+        )
+        expect(location()).toBe(`/${language}/erogazione/e-service`)
+        expect(screen.getByText('Destination other')).toBeInTheDocument()
+      }
+    )
 
     it.each([
       { language: 'it', pages: itPages, shared: itShared, origin: 'dashboard' },
@@ -423,8 +535,8 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
           {
             label:
               origin === 'dashboard'
-                ? shared.routeLabels.PROVIDE_DASHBOARD_CONSUMER_ESERVICE_DETAIL
-                : shared.routeLabels.PROVIDE_ESERVICE_MONITORING_CONSUMER_DETAIL,
+                ? labels.breadcrumbEService
+                : pages.providerDashboardConsumerDetail.breadcrumbLabel,
           },
         ]
         expect(getBreadcrumbs()).toEqual(breadcrumbs(DESCRIPTOR_ID))
@@ -472,16 +584,16 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
       {
         origin: 'dashboard',
         path: dashboardPath(FIRST_CONSUMER.id),
-        parent: routeLabels.PROVIDE_DASHBOARD_CONSUMER_DETAIL,
+        parent: itPages.providerDashboardConsumerDetail.breadcrumbLabel,
         title: `${ESERVICE.name}, V${resource.version}`,
-        breadcrumbTitle: routeLabels.PROVIDE_DASHBOARD_CONSUMER_ESERVICE_DETAIL,
+        breadcrumbTitle: copy.breadcrumbEService,
       },
       {
         origin: 'monitoring',
         path: monitoringPath(FIRST_CONSUMER.id),
-        parent: routeLabels.PROVIDE_ESERVICE_MANAGE,
+        parent: copy.breadcrumbManageEService,
         title: FIRST_CONSUMER.name,
-        breadcrumbTitle: routeLabels.PROVIDE_ESERVICE_MONITORING_CONSUMER_DETAIL,
+        breadcrumbTitle: itPages.providerDashboardConsumerDetail.breadcrumbLabel,
       },
     ])(
       'restores breadcrumbs and URL state on a $origin direct link/reload',
@@ -507,13 +619,13 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
       }
     )
 
-    it('keeps the generic breadcrumb labels while loading and on load errors', async () => {
+    it('keeps the scoped breadcrumb labels on load errors', async () => {
       getPurposes.mockRejectedValue(new Error('boom'))
       await renderApp(dashboardPath(FIRST_CONSUMER.id))
       expect(await screen.findByText(copy.loadError)).toBeInTheDocument()
       expect(getBreadcrumbs()).toEqual([
         ...dashboardParents(FIRST_CONSUMER.id),
-        { label: routeLabels.PROVIDE_DASHBOARD_CONSUMER_ESERVICE_DETAIL },
+        { label: copy.breadcrumbEService },
       ])
       expect(getPurposes).toHaveBeenCalledTimes(1)
     })
@@ -552,8 +664,8 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
           {
             label:
               origin === 'dashboard'
-                ? shared.routeLabels.PROVIDE_DASHBOARD_CONSUMER_ESERVICE_DETAIL
-                : shared.routeLabels.PROVIDE_ESERVICE_MONITORING_CONSUMER_DETAIL,
+                ? labels.breadcrumbEService
+                : pages.providerDashboardConsumerDetail.breadcrumbLabel,
           },
         ]
         expect(getBreadcrumbs()).toEqual(fallbackBreadcrumbs)
@@ -628,7 +740,7 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
     expect(getPurposes).toHaveBeenCalledTimes(1)
     expect(getBreadcrumbs()).toEqual([
       ...dashboardParents(UNKNOWN_CONSUMER_ID),
-      { label: routeLabels.PROVIDE_DASHBOARD_CONSUMER_ESERVICE_DETAIL },
+      { label: copy.breadcrumbEService },
     ])
   })
 

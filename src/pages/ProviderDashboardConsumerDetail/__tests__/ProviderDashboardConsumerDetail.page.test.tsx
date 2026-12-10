@@ -38,19 +38,19 @@ vi.mock('@/components/layout/containers', async (importOriginal) => {
       title,
       description,
       titleAction,
-      breadcrumbRouteLabelOverrides,
+      navigation,
       children,
     }: {
       isLoading?: boolean
       title: string
       description: string
       titleAction?: ReactNode
-      breadcrumbRouteLabelOverrides?: Record<string, string | false>
+      navigation?: { breadcrumbRouteLabelOverrides?: Record<string, string | false> }
       children: ReactNode
     }) => (
       <main>
         <div data-testid="breadcrumbs">
-          {Object.values(breadcrumbRouteLabelOverrides ?? {})
+          {Object.values(navigation?.breadcrumbRouteLabelOverrides ?? {})
             .filter((label): label is string => typeof label === 'string')
             .join(' / ')}
         </div>
@@ -145,7 +145,7 @@ describe('ProviderDashboardConsumerDetail', () => {
       expect(
         await screen.findByRole('heading', { level: 1, name: 'Regione Lombardia' })
       ).toBeInTheDocument()
-      expect(screen.getByTestId('breadcrumbs')).toHaveTextContent('Regione Lombardia')
+      expect(screen.getByTestId('breadcrumbs')).toHaveTextContent(labels.breadcrumbLabel)
       expect(getConsumer).toHaveBeenCalledExactlyOnceWith({
         consumerId: LOMBARDIA_ID,
         offset: 0,

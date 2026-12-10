@@ -222,17 +222,14 @@ const PageContainerSubtitle: React.FC<PageContainerSubtitle> = ({ description })
     description
   )
 }
-const PageContainerNavigation: React.FC<PageContainerNavigationProps> = ({
+// Only explicit navigation overrides are active: the legacy top-level prop remains inert.
+const PageContainerNavigation: React.FC<Pick<PageContainerNavigationProps, 'navigation'>> = ({
   navigation,
-  breadcrumbRouteLabelOverrides,
 }) =>
   navigation?.mode === 'wizard' ? (
     <PageNavigation {...navigation} />
   ) : (
-    <PageNavigation
-      {...(navigation ?? {})}
-      breadcrumbRouteLabelOverrides={breadcrumbRouteLabelOverrides}
-    />
+    <PageNavigation {...(navigation ?? {})} />
   )
 
 const PageContainerActions: React.FC<Pick<PageContainerActionsProps, 'topSideActions'>> = ({

@@ -117,6 +117,7 @@
   },
   "providerDashboardConsumerDetail": {
     "fallbackTitle": "Consumer detail",
+    "breadcrumbLabel": "View consumer",
     "description": "See which of your e-services this entity uses.",
     "summary": "Total e-services used",
     "searchPlaceholder": "Search e-service name",
@@ -146,7 +147,8 @@
   "providerDashboardConsumerEServiceDetail": {
     "fallbackTitle": "Consumer detail",
     "description": "View the projected consumption and the purposes created by the consumer for this e-service.",
-    "breadcrumbManageEService": "Manage E-service",
+    "breadcrumbManageEService": "Manage e-service",
+    "breadcrumbEService": "View e-service",
     "export": "Export",
     "summary": {
       "eservice": "E-service",
