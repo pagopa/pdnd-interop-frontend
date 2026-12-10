@@ -204,7 +204,6 @@ export const AttributeContainer = <
                     )}
                   </Tooltip>
                 )}
-                {/* TODO new prop propagationChip */}
               </Box>
               <Box
                 alignSelf="center"
