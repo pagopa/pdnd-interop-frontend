@@ -1,8 +1,4 @@
-import type {
-  GetCatalogPurposeTemplatesParams,
-  TargetTenantKind,
-  CatalogPurposeTemplates,
-} from '@/api/api.generatedTypes'
+import type { GetCatalogPurposeTemplatesParams, TargetTenantKind } from '@/api/api.generatedTypes'
 import { EServiceQueries } from '@/api/eservice'
 import { PurposeTemplateQueries } from '@/api/purposeTemplate/purposeTemplate.queries'
 import { SectionContainer } from '@/components/layout/containers'
@@ -18,6 +14,8 @@ import { IconButton, Stack, Typography, useTheme } from '@mui/material'
 import { NoItemResults } from '@/components/shared/NoItemResults/NoItemResults'
 import { ErrorIcon } from '@/icons/ErrorIcon'
 import { ChevronRight } from '@mui/icons-material'
+import { formatHierarchyWithoutParentRoot, getRootTenantFromHierarchy } from '@/utils/tenant.utils'
+import { TruncatedText } from '@/components/shared/TruncatedText'
 
 const Recipient: TargetTenantKind[] = ['PA', 'PRIVATE']
 
@@ -32,11 +30,7 @@ const PurposeTemplatesTab = () => {
   const { data: creators = [] } = useQuery({
     ...EServiceQueries.getProducers({ offset: 0, limit: 50, q: creatorsAutocompleteInput }),
     placeholderData: keepPreviousData,
-    select: (data) =>
-      data.results.map((o) => ({
-        label: o.name,
-        value: o.id,
-      })),
+    select: (data) => data.results,
   })
 
   const { filters, ...handlers } = useFilters<
@@ -51,7 +45,7 @@ const PurposeTemplatesTab = () => {
       {
         name: 'creatorIds',
         label: t('filters.creator.label'),
-        type: 'autocomplete-multiple',
+        type: 'autocomplete-tenant-multiple',
         options: creators,
         onTextInputChange: setCreatorsAutocompleteInput,
       },
@@ -112,7 +106,26 @@ const PurposeTemplatesTab = () => {
             {
               id: 'creator',
               header: t('table.columns.creator'),
-              renderCell: (row) => row.creator.name,
+              maxWidth: '13rem',
+              renderCell: ({ creator }) => {
+                const rootTenantName = getRootTenantFromHierarchy(creator.parentTenants)
+
+                return (
+                  <Stack spacing={0.5}>
+                    <TruncatedText variant="body2">
+                      {formatHierarchyWithoutParentRoot(
+                        { name: creator.name, subUnitType: creator.subUnitType },
+                        creator.parentTenants
+                      )}
+                    </TruncatedText>
+                    {rootTenantName && (
+                      <TruncatedText variant="caption" color="text.secondary">
+                        {rootTenantName}
+                      </TruncatedText>
+                    )}
+                  </Stack>
+                )
+              },
             },
             {
               id: 'recipient',
@@ -122,6 +135,7 @@ const PurposeTemplatesTab = () => {
             {
               id: 'actions',
               header: '',
+              isAction: true,
               renderCell: (row) => (
                 <IconButton
                   aria-label={t('table.columns.actions.navigate', {
