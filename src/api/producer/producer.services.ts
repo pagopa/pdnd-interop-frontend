@@ -15,7 +15,6 @@ import type {
   ProducerDashboardSaturation,
   ProducerEServiceMonitoring,
   ProducerEServiceMonitoringSaturation,
-  ProducerEServiceMonitoringConsumerPurposes,
   ProducerEServiceMonitoringArchivingAgreements,
   GetProducerEServiceMonitoringArchivingAgreementsParams,
 } from '../api.generatedTypes'
