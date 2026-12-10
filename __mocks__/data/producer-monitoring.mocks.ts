@@ -21,9 +21,7 @@ import {
   mockProducerDashboardConsumerEServices,
   mockProducerDashboardConsumers,
 } from './producer.mocks'
-import {
-  type GetProducerEServiceMonitoringSaturationRequest,
-} from '@/types/monitoring.types'
+import { type GetProducerEServiceMonitoringSaturationRequest } from '@/types/monitoring.types'
 
 // The first consumer-detail link is a real fixture pair, not a wildcard for arbitrary IDs.
 const selected =

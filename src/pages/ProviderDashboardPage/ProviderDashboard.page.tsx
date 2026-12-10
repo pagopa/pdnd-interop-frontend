@@ -46,7 +46,6 @@ export default function ProviderDashboardPage() {
     throwOnError: false,
   })
 
-
   const linkAction = (
     destination: DashboardDestination,
     text: string,

@@ -63,7 +63,6 @@ export function ProviderEServiceMonitoringTab({
     throwOnError: false,
   })
 
-
   const canViewAgreements = routes.PROVIDE_AGREEMENT_LIST.authLevels.some((role) =>
     currentRoles.includes(role)
   )
