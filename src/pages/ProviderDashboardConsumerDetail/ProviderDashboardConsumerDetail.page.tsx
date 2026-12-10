@@ -126,8 +126,11 @@ export default function ProviderDashboardConsumerDetail() {
       isLoading={isPending}
       title={consumer?.name ?? t('fallbackTitle')}
       description={t('description')}
-      breadcrumbRouteLabelOverrides={{
-        PROVIDE_DASHBOARD_CONSUMER_DETAIL: consumer?.name ?? t('fallbackTitle'),
+      navigation={{
+        mode: 'breadcrumbs',
+        breadcrumbRouteLabelOverrides: {
+          PROVIDE_DASHBOARD_CONSUMER_DETAIL: t('breadcrumbLabel'),
+        },
       }}
       titleAction={
         !isPending && (

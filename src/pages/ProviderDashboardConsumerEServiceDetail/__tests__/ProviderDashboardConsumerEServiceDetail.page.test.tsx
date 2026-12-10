@@ -42,18 +42,20 @@ vi.mock('@/components/layout/containers', async (importOriginal) => {
       title,
       description,
       titleAction,
-      breadcrumbRouteLabelOverrides,
+      navigation,
       children,
     }: {
       isLoading?: boolean
       title: string
       description: string
       titleAction?: ReactNode
-      breadcrumbRouteLabelOverrides?: Record<string, string | false>
+      navigation?: { breadcrumbRouteLabelOverrides?: Record<string, string | false> }
       children: ReactNode
     }) => (
       <main>
-        <div data-testid="breadcrumbs">{JSON.stringify(breadcrumbRouteLabelOverrides ?? {})}</div>
+        <div data-testid="breadcrumbs">
+          {JSON.stringify(navigation?.breadcrumbRouteLabelOverrides ?? {})}
+        </div>
         {!isLoading && title && <h1>{title}</h1>}
         <p>{description}</p>
         {titleAction}
@@ -661,21 +663,22 @@ describe('ProviderDashboardConsumerEServiceDetail', () => {
     )
   })
 
-  it('uses dashboard breadcrumbs with the consumers list and the consumer name', async () => {
+  it('uses scoped dashboard breadcrumb labels', async () => {
     await renderPage({ origin: 'dashboard' })
     await screen.findByRole('table')
     expect(breadcrumbs()).toEqual({
-      PROVIDE_DASHBOARD_CONSUMER_DETAIL: 'Regione Lombardia',
-      PROVIDE_DASHBOARD_CONSUMER_ESERVICE_DETAIL: 'Anagrafe nazionale',
+      PROVIDE_DASHBOARD_CONSUMER_DETAIL: itPages.providerDashboardConsumerDetail.breadcrumbLabel,
+      PROVIDE_DASHBOARD_CONSUMER_ESERVICE_DETAIL: copy.breadcrumbEService,
     })
   })
 
-  it('uses monitoring breadcrumbs without the management parent', async () => {
+  it('uses scoped monitoring breadcrumb labels', async () => {
     await renderPage({ origin: 'monitoring' })
     await screen.findByRole('table')
     expect(breadcrumbs()).toEqual({
-      PROVIDE_ESERVICE_MANAGE: false,
-      PROVIDE_ESERVICE_MONITORING_CONSUMER_DETAIL: 'Regione Lombardia',
+      PROVIDE_ESERVICE_MANAGE: copy.breadcrumbManageEService,
+      PROVIDE_ESERVICE_MONITORING_CONSUMER_DETAIL:
+        itPages.providerDashboardConsumerDetail.breadcrumbLabel,
     })
     expect(
       within(screen.getByText(copy.summary.eservice).closest('dl')!).queryByRole('link')
