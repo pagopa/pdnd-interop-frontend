@@ -58,7 +58,8 @@ vi.mock('@/router', () => ({
   ),
 }))
 
-vi.mock('@/utils/tenant.utils', () => ({
+vi.mock('@/utils/tenant.utils', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/utils/tenant.utils')>()),
   formatHierarchyWithoutParentRoot: (node: { name: string; subUnitType?: string }) => node.name,
   getRootTenantFromHierarchy: (parentTenants: Array<{ name: string }> | undefined) => {
     if (!parentTenants || parentTenants.length === 0) return null
