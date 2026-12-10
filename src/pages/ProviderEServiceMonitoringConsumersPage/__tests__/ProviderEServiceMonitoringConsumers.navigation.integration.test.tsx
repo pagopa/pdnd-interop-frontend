@@ -1,5 +1,5 @@
 import { Suspense } from 'react'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { act, cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createInstance, type Resource } from 'i18next'
 import { I18nextProvider } from 'react-i18next'
@@ -18,11 +18,7 @@ import itEservice from '@/static/locales/it/eservice.json'
 import enEservice from '@/static/locales/en/eservice.json'
 import itShared from '@/static/locales/it/shared-components.json'
 import enShared from '@/static/locales/en/shared-components.json'
-import {
-  getMockProducerEServiceMonitoring,
-  getMockProducerEServiceMonitoringArchiving,
-  getMockProducerEServiceMonitoringSaturation,
-} from '../../../../__mocks__/data/producer-monitoring.mocks'
+import { getMockProducerEServiceMonitoringSaturation } from '../../../../__mocks__/data/producer-monitoring.mocks'
 
 vi.unmock('react-i18next')
 
@@ -32,18 +28,19 @@ const localeModules = import.meta.glob<{ default: Record<string, unknown> }>(
   '/src/static/locales/{it,en}/*.json',
   { eager: true }
 )
+let client: QueryClient
 
 beforeEach(() => {
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   mockUseJwt({ currentRoles: ['admin'] })
   vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
-  vi.spyOn(ProducerServices, 'getEServiceMonitoring').mockImplementation(async (params) =>
-    getMockProducerEServiceMonitoring(params)
+  // These independent blocks must not gate navigation. Keep their real loading UI instead of
+  // rendering unrelated charts/archiving rows on each leg of this routing test.
+  vi.spyOn(ProducerServices, 'getEServiceMonitoring').mockImplementation(
+    () => new Promise(() => {})
   )
-  vi.spyOn(ProducerServices, 'getEServiceMonitoringSaturation').mockImplementation(async (params) =>
-    getMockProducerEServiceMonitoringSaturation(params)
-  )
-  vi.spyOn(ProducerServices, 'getEServiceMonitoringArchiving').mockImplementation(async (params) =>
-    getMockProducerEServiceMonitoringArchiving(params)
+  vi.spyOn(ProducerServices, 'getEServiceMonitoringArchiving').mockImplementation(
+    () => new Promise(() => {})
   )
   vi.spyOn(EServiceServices, 'getDescriptorProvider').mockImplementation(
     () => new Promise(() => {})
@@ -52,6 +49,8 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  // Also dispose queries/timers when an assertion fails, not just at the end of a passing test.
+  client.clear()
   vi.restoreAllMocks()
   window.history.replaceState(null, '', '/')
 })
@@ -72,6 +71,28 @@ it.each([
 ] as const)(
   'navigates from the monitoring tab to consumption with localized breadcrumbs in $language',
   async ({ language, eservice, labels, active }) => {
+    // One consumer exercises the real table and navigation; pagination/row variants belong
+    // to the monitoring table/page tests, not to this localized round trip.
+    const data = getMockProducerEServiceMonitoringSaturation({
+      eserviceId: ESERVICE_ID,
+      descriptorId: DESCRIPTOR_ID,
+      offset: 0,
+      limit: 1,
+    })
+    const saturation = {
+      ...data,
+      activeConsumers: 1,
+      pagination: { ...data.pagination, totalCount: 1 },
+    }
+    let resolveSaturation!: () => void
+    vi.spyOn(ProducerServices, 'getEServiceMonitoringSaturation')
+      .mockResolvedValue(saturation)
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveSaturation = () => resolve(saturation)
+          })
+      )
     const resources = Object.fromEntries(
       Object.entries(localeModules)
         .filter(([path]) => path.includes(`/locales/${language}/`))
@@ -83,7 +104,6 @@ it.each([
       fallbackLng: false,
       resources: { [language]: resources } as Resource,
     })
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })
     const parentPath = `/${language}/erogazione/e-service/${ESERVICE_ID}/${DESCRIPTOR_ID}`
     const consumptionPath = `${parentPath}/monitoraggio/consumi-previsti`
     window.history.replaceState(null, '', parentPath)
@@ -113,15 +133,25 @@ it.each([
         </I18nextProvider>
       </QueryClientProvider>
     )
+    const consumersSection = () =>
+      within(screen.getByRole('region', { name: eservice.read.monitoring.consumers.title }))
+    const viewAllName = eservice.read.monitoring.consumers.viewAll
+    expect(
+      consumersSection().getByRole('status', { name: eservice.read.monitoring.consumers.loading })
+    ).toBeVisible()
+    expect(consumersSection().queryByRole('button', { name: viewAllName })).not.toBeInTheDocument()
+    await act(async () => resolveSaturation())
 
-    await user.click(
-      await screen.findByRole('button', { name: eservice.read.monitoring.consumers.viewAll })
-    )
+    await user.click(await consumersSection().findByRole('button', { name: viewAllName }))
     await screen.findByRole('heading', {
       level: 1,
       name: eservice.read.monitoring.consumers.title,
     })
     expect(window.location.pathname).toBe(consumptionPath)
+    const table = screen.getByRole('table', { name: eservice.read.monitoring.consumers.title })
+    expect(
+      await within(table).findByRole('cell', { name: saturation.results[0].consumer.name })
+    ).toBeVisible()
 
     const items = within(screen.getByRole('navigation', { name: 'breadcrumbs' })).getAllByRole(
       'listitem'
@@ -144,9 +174,12 @@ it.each([
 
     await user.click(parent)
     expect(window.location.pathname).toBe(parentPath)
+    expect(await consumersSection().findByRole('button', { name: viewAllName })).toBeVisible()
     expect(
-      await screen.findByRole('button', { name: eservice.read.monitoring.consumers.viewAll })
+      screen.getAllByRole('status', { name: eservice.read.monitoring.cards.loading })
+    ).toHaveLength(2)
+    expect(
+      screen.getByRole('status', { name: eservice.read.monitoring.archiving.loading })
     ).toBeVisible()
-    client.clear()
   }
 )
