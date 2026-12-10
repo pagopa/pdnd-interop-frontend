@@ -203,14 +203,6 @@ export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new In
     authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
   })
   .addRoute({
-    key: 'PROVIDE_ESERVICE_LIST',
-    path: '/erogazione/e-service',
-    element: <ProviderEServiceListPage />,
-    public: false,
-    hideSideNav: false,
-    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
-  })
-  .addRoute({
     // Monitoring-origin alias: nested under PROVIDE_ESERVICE_MANAGE so breadcrumbs derive from the URL.
     key: 'PROVIDE_ESERVICE_MONITORING_CONSUMER_DETAIL',
     path: '/erogazione/e-service/:eserviceId/:descriptorId/monitoraggio/fruitori/:consumerId',
@@ -222,7 +214,7 @@ export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new In
   .addRoute({
     key: 'PROVIDE_ESERVICE_MONITORING_CONSUMERS',
     path: '/erogazione/e-service/:eserviceId/:descriptorId/monitoraggio/consumi-previsti',
-    element: <ProviderEServiceMonitoringConsumersPage />,
+    ...producerDashboardRoute(<ProviderEServiceMonitoringConsumersPage />),
     public: false,
     hideSideNav: false,
     authLevels: ['admin', 'support', 'api', 'viewer'],
