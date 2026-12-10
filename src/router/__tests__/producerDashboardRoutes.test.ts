@@ -16,6 +16,7 @@ describe('producer dashboard routes with the feature disabled', () => {
     'PROVIDE_DASHBOARD_CONSUMER_ESERVICE_DETAIL',
     'PROVIDE_SATURATION_RATE',
     'PROVIDE_ESERVICE_MONITORING_CONSUMER_DETAIL',
+    'PROVIDE_ESERVICE_MONITORING_CONSUMERS',
     'PROVIDE_ESERVICE_MONITORING_ARCHIVING_VERSIONS_CONSUMERS',
   ] as const)('redirects %s to the existing e-service list', (key) => {
     expect(routes[key]).toHaveProperty('redirect', 'PROVIDE_ESERVICE_LIST')
