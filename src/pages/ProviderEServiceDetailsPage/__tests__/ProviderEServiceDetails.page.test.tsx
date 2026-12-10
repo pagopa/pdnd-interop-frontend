@@ -6,10 +6,19 @@ import { mockUseJwt, renderWithApplicationContext } from '@/utils/testing.utils'
 import ProviderEServiceDetailsPage from '../ProviderEServiceDetails.page'
 import type * as ReactQuery from '@tanstack/react-query'
 import type * as Stores from '@/stores'
+import type * as Env from '@/config/env'
 
-const { mockedGetDescriptorProvider, mockedUseQuery } = vi.hoisted(() => ({
+const { mockedGetDescriptorProvider, mockedUseQuery, flags } = vi.hoisted(() => ({
   mockedGetDescriptorProvider: vi.fn(),
   mockedUseQuery: vi.fn(),
+  flags: { producerDashboard: true },
+}))
+
+vi.mock('@/config/env', async (importOriginal) => ({
+  ...(await importOriginal<typeof Env>()),
+  get FEATURE_FLAG_PRODUCER_DASHBOARD() {
+    return flags.producerDashboard
+  },
 }))
 
 const mockedNavigate = vi.fn()
@@ -112,6 +121,7 @@ function renderPage(search = '') {
 
 describe('ProviderEServiceDetailsPage', () => {
   beforeEach(() => {
+    flags.producerDashboard = true
     mockUseJwt()
     mockedGetDescriptorProvider.mockReturnValue({ queryKey: ['EServiceGetDescriptorProvider'] })
     mockedUseQuery.mockReturnValue({
@@ -126,6 +136,15 @@ describe('ProviderEServiceDetailsPage', () => {
         },
       },
     })
+  })
+
+  it('shows e-service details at a monitoring deep link when the dashboard is disabled', () => {
+    flags.producerDashboard = false
+    renderPage('?tab=monitoring')
+
+    expect(screen.queryByRole('tab', { name: 'tabs.monitoring' })).not.toBeInTheDocument()
+    expect(screen.queryByTestId('eservice-monitoring-tab')).not.toBeInTheDocument()
+    expect(screen.getByTestId('eservice-details-tab')).toBeInTheDocument()
   })
 
   it('passes the loaded e-service name and configured threshold to monitoring', () => {
