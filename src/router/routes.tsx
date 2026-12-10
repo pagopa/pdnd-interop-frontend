@@ -1,7 +1,7 @@
 import React from 'react'
 import { FEATURE_FLAG_PRODUCER_DASHBOARD } from '@/config/env'
 import { type InferRouteKey, InteropRouterBuilder } from '@pagopa/interop-fe-commons'
-import { createBrowserRouter, Navigate, useLocation, useRouteError } from 'react-router-dom'
+import { createBrowserRouter, useRouteError } from 'react-router-dom'
 import { Box } from '@mui/material'
 import {
   PartyRegistryPage,
@@ -128,18 +128,12 @@ const RouterErrorPage = () => {
   )
 }
 
-const ProducerDashboardDisabledRedirect = () => {
-  const { pathname } = useLocation()
-  const language = pathname.split('/')[1]
-  return <Navigate to={`/${language}/erogazione/e-service`} replace />
-}
-
 const producerDashboardRoute = (element: React.ReactElement) =>
-  FEATURE_FLAG_PRODUCER_DASHBOARD ? { element } : { element: <ProducerDashboardDisabledRedirect /> }
+  FEATURE_FLAG_PRODUCER_DASHBOARD ? { element } : { element: <NotFoundPage /> }
 
 const legacyProducerDashboardConsumerRoute = FEATURE_FLAG_PRODUCER_DASHBOARD
   ? { redirect: 'PROVIDE_DASHBOARD_CONSUMERS' as const }
-  : { element: <ProducerDashboardDisabledRedirect /> }
+  : { element: <NotFoundPage /> }
 
 export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new InteropRouterBuilder<
   LangCode,
