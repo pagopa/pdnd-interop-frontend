@@ -107,6 +107,7 @@
     }
   },
   "status": {
+    "dashboardWaitingForApproval": "in approvazione",
     "eservice": {
       "PUBLISHED": "attivo",
       "DRAFT": "in bozza",
@@ -211,6 +212,6 @@
   },
   "reviewerUnknown": "Valutatore non disponibile",
   "ariaLabels": {
-    "downloadDocument": "Scarica il documento {{name}}"
+    "downloadDocument": "{{name}}, scarica l'allegato"
   }
 }

@@ -56,11 +56,11 @@ vi.mock('@/api/agreement', () => ({
     useDownloadSignedContract: () => mockDownloadSignedContract,
   },
 }))
-function mockUseConsumerAgreementDetailsContext() {
+function mockUseConsumerAgreementDetailsContext(agreement = agreementMock) {
   const useConsumerAgreementDetailsContextSpy = vi
     .spyOn(ConsumerAgreementContext, 'useConsumerAgreementDetailsContext')
     .mockReturnValue({
-      agreement: agreementMock,
+      agreement,
       descriptorAttributes: {
         certified: [],
         declared: [],
@@ -116,8 +116,29 @@ describe('ConsumerPurposeDetailsGeneralInfoSection', () => {
     expect(consumerAgreementName).toBeInTheDocument()
   })
 
+  it('should not show signed agreement download while the agreement is pending', () => {
+    mockUseConsumerAgreementDetailsContext({
+      ...agreementMock,
+      state: 'PENDING',
+      isDocumentReady: false,
+    })
+    const screen = renderWithApplicationContext(<ConsumerAgreementDetailsGeneralInfoSection />, {
+      withReactQueryContext: true,
+      withRouterContext: true,
+    })
+
+    expect(
+      screen.queryByRole('button', {
+        name: /agreement.consumerRead.sections.generalInformations.documentation.link.label/i,
+      })
+    ).not.toBeInTheDocument()
+  })
+
   it('should not be available download of signed agreement if document is not ready yet', () => {
-    mockUseConsumerAgreementDetailsContext()
+    mockUseConsumerAgreementDetailsContext({
+      ...agreementMock,
+      isDocumentReady: false,
+    })
     const screen = renderWithApplicationContext(<ConsumerAgreementDetailsGeneralInfoSection />, {
       withReactQueryContext: true,
       withRouterContext: true,

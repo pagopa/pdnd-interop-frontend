@@ -1,8 +1,8 @@
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
-import { Box, useTheme } from '@mui/material'
+import { Box, Stack, useTheme } from '@mui/material'
 import { MIButton } from '@pagopa/mui-italia'
 import { useId } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { AuthHooks } from '@/api/auth'
 import { ProducerQueries } from '@/api/producer'
@@ -17,6 +17,8 @@ import { MonitoringCardsGrid, type MonitoringCard } from './MonitoringCardsGrid'
 import { MonitoringSectionHeader } from './MonitoringSectionHeader'
 import { ProviderEServiceMonitoringArchivingTable } from './ProviderEServiceMonitoringArchivingTable'
 import { ProviderEServiceMonitoringConsumersTable } from './ProviderEServiceMonitoringConsumersTable'
+import ArrowForward from '@mui/icons-material/ArrowForward'
+import { usePagination } from '@/hooks/usePagination'
 
 /**
  * "Monitoraggio" tab of the classic provider e-service details page. Every block owns its query
@@ -36,12 +38,42 @@ export function ProviderEServiceMonitoringTab({
   const archivingTitleId = useId()
   const consumptionTitleId = useId()
   const versionsTitleId = useId()
+  const viewAllDescriptionId = useId()
   const locale = i18n.language === 'en' ? 'en-US' : 'it-IT'
 
-  const monitoringQuery = useQuery(
-    ProducerQueries.getEServiceMonitoring({ eserviceId, descriptorId })
-  )
+  const monitoringQuery = useQuery({
+    ...ProducerQueries.getEServiceMonitoring({ eserviceId, descriptorId }),
+    refetchInterval: 60_000,
+  })
   const monitoring = monitoringQuery.data
+
+  const { paginationProps, getTotalPageCount } = usePagination({
+    limit: 5,
+    limitOptions: [5, 10, 15],
+  })
+
+  const { data, isPending, isFetching, isError, refetch } = useQuery({
+    ...ProducerQueries.getEServiceMonitoringSaturation({
+      eserviceId,
+      descriptorId,
+      offset: paginationProps.offset,
+      limit: paginationProps.limit,
+    }),
+    refetchInterval: 60_000,
+    placeholderData: keepPreviousData,
+    throwOnError: false,
+  })
+
+  const tablePagination =
+    data && data.pagination.totalCount > 0
+      ? {
+          page: paginationProps.page,
+          onChange: (_: React.ChangeEvent<unknown>, page: number) =>
+            paginationProps.onPageChange(page),
+          count: getTotalPageCount(data.pagination.totalCount),
+          itemsPerPageOptions: paginationProps.itemsPerPageOptions,
+        }
+      : undefined
 
   const canViewAgreements = routes.PROVIDE_AGREEMENT_LIST.authLevels.some((role) =>
     currentRoles.includes(role)
@@ -170,16 +202,23 @@ export function ProviderEServiceMonitoringTab({
         content: {
           kind: 'metrics',
           metrics: [
-            { id: 'pa', value: consumersByKind.pa, label: t('versions.byKindCard.pa') },
+            {
+              id: 'pa',
+              value: consumersByKind.pa,
+              label: t('versions.byKindCard.pa'),
+              labelStyle: 'category',
+            },
             {
               id: 'gspScp',
               value: consumersByKind.gspScp,
               label: t('versions.byKindCard.gspScp'),
+              labelStyle: 'category',
             },
             {
               id: 'private',
               value: consumersByKind.private,
               label: t('versions.byKindCard.private'),
+              labelStyle: 'category',
             },
           ],
         },
@@ -242,6 +281,7 @@ export function ProviderEServiceMonitoringTab({
           id={consumptionTitleId}
           title={t('consumption.title')}
           description={t('consumption.description')}
+          descriptionTypographyProps={{ sx: { fontSize: '1rem' } }}
           action={
             // TODO: Implement export of monitoring data.
             <MIButton
@@ -263,12 +303,40 @@ export function ProviderEServiceMonitoringTab({
           title={t('consumers.title')}
           description={t('consumers.description')}
           aria-labelledby={consumersTitleId}
-          titleTypographyProps={{ id: consumersTitleId }}
+          titleTypographyProps={{
+            id: consumersTitleId,
+            // Explicitly override h6 at both breakpoints; its theme size changes at `sm`.
+            sx: { fontSize: { xs: '1.125rem', sm: '1.125rem' } },
+          }}
         >
           <ProviderEServiceMonitoringConsumersTable
             eserviceId={eserviceId}
             descriptorId={descriptorId}
+            consumersData={data}
+            isLoading={isPending}
+            isFetching={isFetching}
+            isError={isError}
+            onRetry={() => refetch()}
+            pagination={tablePagination}
           />
+          {data && data.pagination.totalCount !== 0 && (
+            <Stack spacing={0.5} alignItems="flex-start" sx={{ mt: 2 }}>
+              <MIButton
+                type="button"
+                variant="text"
+                color="primary"
+                endIcon={<ArrowForward />}
+                aria-describedby={viewAllDescriptionId}
+                onClick={() =>
+                  navigate('PROVIDE_ESERVICE_MONITORING_CONSUMERS', {
+                    params: { eserviceId, descriptorId },
+                  })
+                }
+              >
+                {t('consumers.viewAll')}
+              </MIButton>
+            </Stack>
+          )}
         </SectionContainer>
       </Box>
       <Box component="section" aria-labelledby={versionsTitleId} sx={{ mt: 6 }}>
@@ -285,7 +353,11 @@ export function ProviderEServiceMonitoringTab({
           title={t('archiving.title')}
           description={t('archiving.description')}
           aria-labelledby={archivingTitleId}
-          titleTypographyProps={{ id: archivingTitleId }}
+          titleTypographyProps={{
+            id: archivingTitleId,
+            // Explicitly override h6 at both breakpoints; its theme size changes at `sm`.
+            sx: { fontSize: { xs: '1.125rem', sm: '1.125rem' } },
+          }}
         >
           <ProviderEServiceMonitoringArchivingTable eserviceId={eserviceId} />
         </SectionContainer>

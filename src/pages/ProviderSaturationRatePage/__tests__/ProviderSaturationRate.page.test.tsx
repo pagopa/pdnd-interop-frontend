@@ -17,7 +17,6 @@ import type {
 import { ProducerServices } from '@/api/producer'
 import ProviderSaturationRatePage from '../ProviderSaturationRate.page'
 import itDashboard from '@/static/locales/it/dashboard.json'
-import itCommon from '@/static/locales/it/common.json'
 import itFilters from '@/static/locales/it/filters.json'
 import itSharedComponents from '@/static/locales/it/shared-components.json'
 
@@ -108,7 +107,6 @@ const renderPage = async (search = '', productionAdapter = false) => {
     resources: {
       it: {
         dashboard: itDashboard,
-        common: itCommon,
         filters: itFilters,
         'shared-components': itSharedComponents,
       },
@@ -170,12 +168,9 @@ describe('ProviderSaturationRatePage', () => {
   it('renders the actual dashboard intro, outlined search and named table without false results', async () => {
     await renderPage()
     expect(screen.getByRole('heading', { level: 1, name: copy.title })).toHaveClass(
-      'MuiTypography-h6'
+      'MuiTypography-h4'
     )
     expect(screen.getByText(copy.description)).toBeVisible()
-    expect(screen.getByRole('button', { name: itCommon.actions.export })).toHaveClass(
-      'MuiButton-outlined'
-    )
     expect(screen.getByRole('button', { name: itFilters.button })).toHaveClass('MuiButton-outlined')
     expect(
       await screen.findByRole('table', { name: copy.table.headlabels.eserviceAndVersion })

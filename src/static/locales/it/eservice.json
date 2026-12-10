@@ -1,4 +1,389 @@
 {
+  "consumer": {
+    "detail": {
+      "alerts": {
+        "deprecated": "Questa versione dell’e-service è obsoleta, ma è ancora attiva. È disponibile una nuova versione.",
+        "deprecatedArchivingDescriptorWithAgreements": "Questa versione dell’e-service sarà archiviata il giorno {{date}}. Dopo questa data potrai utilizzare solo la nuova versione per scambiare dati con l’e-service.",
+        "deprecatedArchivingDescriptorWithoutAgreements": "Questa versione è in fase di archiviazione. Sarà archiviata il giorno {{date}} e non può accettare nuove richieste di fruizione.",
+        "deprecatedArchivingEServiceWithAgreements": "Questo e-service è in fase di archiviazione e sarà archiviato il giorno {{date}}.",
+        "deprecatedArchivingEServiceWithoutAgreements": "Questo e-service è in fase di archiviazione. Sarà archiviato il giorno {{date}} e non può accettare nuove richieste di fruizione.",
+        "suspended": "Questa versione è al momento sospesa. Fino alla sua riattivazione non può accettare nuove richieste di fruizione.",
+        "suspendedWithAgreements": "Questa versione è al momento sospesa. Fino alla sua riattivazione non potrai scambiare dati.",
+        "archivingEService": "Questo e-service è in fase di archiviazione. Sarà archiviato il giorno {{date}} e non può accettare nuove richieste di fruizione.",
+        "archivingEServiceWithAgreements": "Questo e-service è in fase di archiviazione e sarà archiviato il giorno {{date}}.",
+        "missingProducerKeychain": "L’erogatore non ha ancora collegato il portachiavi a questo e-service asincrono. Lo scambio dati non è al momento disponibile.",
+        "missingProducerKeychainKeys": "L’erogatore non ha ancora collegato le chiavi al portachiavi di questo e-service asincrono. Lo scambio dati non è al momento disponibile.",
+        "viewProducerKeychains": "Collega portachiavi",
+        "missingCertifiedAttribute": {
+          "content": "Il tuo ente non possiede gli attributi necessari per richiedere la fruizione.",
+          "action": "Verifica i requisiti di accesso"
+        }
+      },
+      "actions": {
+        "version": {
+          "change": "Vedi ultima versione"
+        },
+        "agreements": {
+          "update": "Aggiorna a nuova versione",
+          "subscribe": "Richiedi fruizione",
+          "inspect": "Visualizza richiesta",
+          "edit": "Completa richiesta"
+        }
+      },
+      "dialogs": {
+        "agreements": {
+          "common": {
+            "fields": {
+              "consumer": {
+                "label": "Seleziona ente",
+                "placeholder": "Ente fruitore",
+                "error": "Seleziona un altro ente"
+              }
+            }
+          },
+          "subscribe": {
+            "title": "Richiedi fruizione dell’e-service",
+            "description": {
+              "base": "Seleziona il tuo ente o un ente da cui hai ricevuto una delega. L’ente deve possedere gli attributi certificati richiesti dall’e-service.",
+              "owned": "Seleziona l’ente per cui vuoi fare una richiesta di fruizione."
+            },
+            "alerts": {
+              "missingAttributes": "Il tuo ente non possiede gli attributi certificati richiesti dall’e-service. Puoi fare richiesta per un ente che ti ha delegato, se possiede gli attributi richiesti.",
+              "missingAttributesDelegated": "L’ente selezionato non possiede gli attributi certificati richiesti dall’e-service, seleziona un altro ente.",
+              "delegated": "L’ente selezionato possiede gli attributi certificati richiesti dall’e-service. Per l’approvazione saranno verificati anche gli altri requisiti di accesso.",
+              "owned": "Il tuo ente ha creato questo e-service: la richiesta di fruizione sarà approvata automaticamente, anche senza possedere gli attributi necessari.",
+              "ownedDelegated": "Stai facendo richiesta di fruizione del tuo e-service per un ente che ti ha delegato: per l’approvazione saranno considerati i suoi attributi. "
+            }
+          },
+          "update": {
+            "title": "Aggiorna richiesta di fruizione",
+            "description": "Seleziona l’ente per cui vuoi aggiornare la richiesta di fruizione.",
+            "actions": {
+              "confirm": "Aggiorna richiesta"
+            },
+            "alerts": {
+              "missingAttributes": "Il tuo ente non possiede gli attributi certificati richiesti dalla nuova versione dell’e-service. Puoi fare richiesta per un ente che ti ha delegato, se possiede gli attributi richiesti.",
+              "missingAttributesDelegated": "L’ente selezionato non possiede gli attributi certificati richiesti dalla nuova versione dell'e-service, seleziona un altro ente.",
+              "delegated": "L’ente selezionato possiede gli attributi certificati richiesti dalla nuova versione dell’e-service. Per l’approvazione saranno verificati anche gli altri requisiti di accesso."
+            }
+          },
+          "inspect": {
+            "title": "Visualizza richiesta di fruizione",
+            "description": "Seleziona l’ente per cui vuoi visualizzare la richiesta di fruizione.",
+            "actions": {
+              "confirm": "Visualizza richiesta"
+            }
+          },
+          "edit": {
+            "title": "Completa richiesta di fruizione",
+            "description": "Seleziona l’ente per cui vuoi completare una richiesta di fruizione."
+          },
+          "updateConfirm": {
+            "title": "Aggiornamento richiesta di fruizione",
+            "description": "È stata pubblicata una versione più recente dell’e-service <1>{{eservice}}, versione {{version}}</1>, erogata da {{producer}}.",
+            "paragraph": {
+              "title": "Cosa significa?",
+              "content": "Quando un erogatore pubblica una nuova versione di un e-service, ci sono variazioni rispetto alla precedente. Queste modifiche possono essere di natura amministrativa, tecnica, o entrambe. Hai dubbi? <1>Consulta la guida</1>."
+            },
+            "checkboxes": {
+              "title": "Cosa è consigliato di fare prima di aggiornare?",
+              "items": {
+                "check1": "Gli amministrativi hanno verificato l’aderenza ai requisiti (attributi) richiesti dall’erogatore.",
+                "check2": "I tecnici hanno verificato che la tua integrazione corrisponda all’API aggiornata dell’e-service.",
+                "check3": "I tecnici hanno testato l’integrazione con l’e-service aggiornato in ambiente di collaudo (se disponibile)."
+              }
+            }
+          },
+          "subscribeConfirm": {
+            "title": "Richiedi fruizione dell’e-service",
+            "description": {
+              "base": "Conferma per procedere con la richiesta di fruizione.",
+              "owned": "Il tuo ente ha creato questo e-service: la richiesta di fruizione sarà approvata automaticamente, anche senza possedere gli attributi necessari."
+            }
+          }
+        }
+      },
+      "version": "Versione",
+      "tabs": {
+        "ariaLabel": "Quattro tabs differenti per la gestione dei dettagli dell’e-service",
+        "generalInfo": "Informazioni generali",
+        "purposeTemplates": "Template finalità",
+        "entryRequirements": "Requisiti di accesso",
+        "technicalSpecs": "Specifiche tecniche"
+      },
+      "generalInfo": {
+        "eserviceInfo": {
+          "title": "Informazioni e-service",
+          "sections": {
+            "details": {
+              "title": "Dettagli",
+              "fields": {
+                "name": "Nome dell'e-service",
+                "description": "Descrizione dell'e-service",
+                "template": "Riferimento al template",
+                "producer": "Erogatore"
+              }
+            },
+            "config": {
+              "title": "Configurazione",
+              "fields": {
+                "exchange": {
+                  "label": "Tipologia scambio dati",
+                  "SYNC": "Sincrono",
+                  "ASYNC": "Asincrono / massivo"
+                },
+                "mode": {
+                  "label": "Tipologia e-service",
+                  "DELIVER": "Eroga",
+                  "RECEIVE": "Riceve"
+                },
+                "personalData": {
+                  "RECEIVE": {
+                    "label": "Riceve dati personali"
+                  },
+                  "DELIVER": {
+                    "label": "Eroga dati personali"
+                  },
+                  "value": {
+                    "true": "Sì",
+                    "false": "No"
+                  }
+                }
+              }
+            },
+            "termsOfUse": {
+              "title": "Modalità di fruizione",
+              "fields": {
+                "delegable": {
+                  "label": "Gestione pratiche ad altra PA",
+                  "description": "Consenti ai fruitori di affidare la gestione delle pratiche ad altra PA",
+                  "value": {
+                    "true": "Sì",
+                    "false": "No"
+                  }
+                },
+                "dataAccessDelegable": {
+                  "label": "Accesso dati a enti delegati",
+                  "description": "Consenti che gli enti delegati dai fruitori accedano ai dati",
+                  "value": {
+                    "true": "Sì",
+                    "false": "No"
+                  }
+                }
+              }
+            },
+            "contacts": {
+              "title": "Contatti dell'erogatore",
+              "fields": {
+                "email": "Email di contatto",
+                "notes": "Note"
+              }
+            }
+          }
+        },
+        "versionInfo": {
+          "title": "Informazioni versione",
+          "sections": {
+            "details": {
+              "title": "Dettagli",
+              "fields": {
+                "description": "Descrizione della versione"
+              }
+            },
+            "fruition": {
+              "title": "Richieste di fruizione",
+              "fields": {
+                "approval": {
+                  "label": "Approvazione richieste",
+                  "value": {
+                    "MANUAL": "Manuale",
+                    "AUTOMATIC": "Automatica"
+                  }
+                }
+              }
+            },
+            "lifecycle": {
+              "title": "Ciclo di vita",
+              "fields": {
+                "publishedAt": "Data pubblicazione",
+                "suspendedAt": "Data sospensione",
+                "archivedAt": "Data archiviazione",
+                "deprecatedAt": "Data deprecazione",
+                "lastVersionPublishedAt": "Data ultima versione"
+              }
+            }
+          }
+        },
+        "usefulLinks": {
+          "title": "Link utili",
+          "integration": "Come faccio a integrare un e-service?",
+          "checksum": "Come calcolo autonomamente il checksum del file di interfaccia?"
+        }
+      },
+      "entryRequirements": {
+        "title": "SOGLIE E ATTRIBUTI",
+        "description": "Qui trovi le soglie e gli attributi che sono richiesti per la fruizione di questo e-service.",
+        "sections": {
+          "thresholds": {
+            "title": "Soglie di chiamate API",
+            "fields": {
+              "dailyCallsPerConsumer": "Soglia giornaliera per fruitore",
+              "dailyCallsTotal": "Soglia giornaliera totale"
+            }
+          }
+        }
+      },
+      "technicalSpecs": {
+        "specs": {
+          "title": "Specifiche tecniche",
+          "sections": {
+            "identifiers": {
+              "title": "Indentificativi",
+              "fields": {
+                "id": "ID e-service",
+                "keychain": "Portachiavi"
+              }
+            },
+            "interface": {
+              "title": "Interfaccia",
+              "fields": {
+                "interface": "File",
+                "checksum": "Checksum file di interfaccia"
+              }
+            },
+            "voucher": {
+              "title": "Voucher",
+              "fields": {
+                "lifespan": {
+                  "label": "Durata del voucher",
+                  "value_one": "{{count}} minuto",
+                  "value_other": "{{count}} minuti"
+                },
+                "audience": "Audience"
+              }
+            },
+            "others": {
+              "title": "Altre specifiche",
+              "fields": {
+                "approval": {
+                  "label": "Approvazione richieste",
+                  "value": {
+                    "AUTOMATIC": "Automatica",
+                    "MANUAL": "Manuale"
+                  }
+                },
+                "exchange": {
+                  "label": "Tipologia scambio dati",
+                  "value": {
+                    "SYNC": "Sincrono",
+                    "ASYNC": "Asincrono / massivo"
+                  }
+                },
+                "mode": {
+                  "label": "Tipologia e-service",
+                  "value": {
+                    "DELIVER": "Eroga",
+                    "RECEIVE": "Riceve"
+                  }
+                },
+                "technology": "Tecnologia"
+              }
+            },
+            "asyncExchange": {
+              "title": "Scambi asincroni",
+              "fields": {
+                "interface": "File",
+                "responseTime": {
+                  "label": "Tempo massimo di elaborazione",
+                  "value_one": "{{count}} secondo",
+                  "value_other": "{{count}} secondi"
+                },
+                "maxResultSet": "Limite massimo di entità per risposta",
+                "resourceAvailableTime": {
+                  "label": "Tempo disponibilità della risorsa",
+                  "value_one": "{{count}} secondo",
+                  "value_other": "{{count}} secondi"
+                },
+                "confirmation": {
+                  "label": "Richiesta conferma di ricezione",
+                  "value": {
+                    "true": "Sì",
+                    "false": "No"
+                  }
+                },
+                "bulk": {
+                  "label": "Download a blocchi",
+                  "value": {
+                    "true": "Sì",
+                    "false": "No"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "signalHub": {
+          "title": "Signal Hub",
+          "description": "Signal Hub è <1>un servizio integrato</1> che informa i fruitori quando i dati dell'e-service cambiano.",
+          "fields": {
+            "enabled": {
+              "label": "Disponibilità del servizio",
+              "value": {
+                "true": "Sì, è disponibile",
+                "false": "No, non è disponibile"
+              }
+            }
+          }
+        },
+        "documentation": {
+          "title": "Documentazione tecnica",
+          "fields": {
+            "document": "Elenco documenti",
+            "noDocuments": "Non sono stati forniti documenti"
+          }
+        }
+      },
+      "purposeTemplates": {
+        "title": "Template per la compilazione agevolata delle finalità",
+        "description": "Questa funzionalità ti guida durante l'analisi del rischio con annotazioni, documenti di supporto e alcune risposte precompilate. Il modello agevolato è reso disponibile per il riuso da altri enti e può essere usato senza vincoli.",
+        "filters": {
+          "name": {
+            "label": "Nome template"
+          },
+          "creator": {
+            "label": "Nome creatore"
+          },
+          "recipient": {
+            "label": "Destinatario",
+            "options": {
+              "PA": "Pubbliche amministrazioni",
+              "PRIVATE": "Gestori di pubblici servizi, Società a controllo pubblico, Privati"
+            }
+          }
+        },
+        "table": {
+          "columns": {
+            "name": "Nome template finalità",
+            "creator": "Nome creatore",
+            "recipient": {
+              "label": "Destinatario",
+              "value": {
+                "PA": "Pubbliche amministrazioni",
+                "PRIVATE": "Gestori di pubblici servizi, Società a controllo pubblico, Privati"
+              }
+            },
+            "actions": {
+              "navigate": "Vai al template {{templateName}}"
+            }
+          }
+        },
+        "empty": {
+          "title": "Non ci sono elementi da mostrare",
+          "description": "Al momento non è disponibile nessun template finalità"
+        }
+      }
+    }
+  },
   "backToListBtn": "Torna agli e-service",
   "backToEServiceBtn": "Torna all'e-service",
   "create": {
@@ -583,10 +968,14 @@
     "sorting": {
       "CREATED_AT_ASC": "Dal meno recente",
       "CREATED_AT_DESC": "Dal più recente",
-      "NAME_ASC": "Nome e-service A-Z",
-      "NAME_DESC": "Nome e-service Z-A"
+      "NAME_ASC": "Nome e-service (A-Z)",
+      "NAME_DESC": "Nome e-service (Z-A)",
+      "RELEVANCE": "Per rilevanza"
     },
     "filters": {
+      "nameField": {
+        "label": "Cerca per nome"
+      },
       "keywordField": {
         "label": "Cerca per parola chiave"
       },
@@ -659,12 +1048,12 @@
         },
         "delegationAndSignalHub": {
           "title": "Deleghe e notifiche modifica dati",
-          "requesterDelegationRolesField": {
-            "label": "Deleghe",
+          "delegationsField": {
+            "label": "Deleghe in fruizione",
             "options": {
               "ALL": "Tutti",
-              "DELEGATE": "E-service ricevuti in delega",
-              "DELEGATOR": "E-service affidati in delega"
+              "DELEGATED": "E-service fruibili con delega",
+              "NOT_DELEGATED": "E-service non fruibili con delega"
             }
           },
           "onlySignalHubEnabledField": {
@@ -703,8 +1092,61 @@
       }
     },
     "disabledTooltip": "E-service di test archiviato dal catalogo e non utilizzabile",
-    "inspectCollection": "Vedi raccolta",
+    "inspectCollection": "Vai alla raccolta",
     "collectionBadge": "{{ count }} e-service"
+  },
+  "eserviceTemplateInstancesGroup": {
+    "banner": {
+      "title": "Questa è una raccolta di e-service",
+      "description": "Tutti gli e-service di questa pagina sono stati creati dal template {{templateName}} di {{templateProducerName}}.",
+      "buttonLabel": "Visualizza template"
+    }
+  },
+  "featuredList": {
+    "emptyStateBanner": {
+      "eservices": {
+        "error": {
+          "title": "Gli e-service suggeriti non sono disponibili",
+          "description": "Al momento non riusciamo a caricare gli e-service suggeriti. Il problema è temporaneo e stiamo lavorando per risolverlo. Intanto puoi prendere spunto dagli esempi pratici o esplorare tutti gli e-service."
+        },
+        "noResults": {
+          "title": "Qui troverai gli e-service suggeriti",
+          "description": "Per ora non ci sono suggerimenti da mostrarti. Quando saranno pronti, li troverai qui. Intanto puoi prendere spunto dagli esempi pratici o esplorare tutti gli e-service."
+        },
+        "goToCatalogButtonLabel": "Vai a catalogo"
+      },
+      "useCases": {
+        "title": "Gli esempi pratici di uso degli e-service non sono disponibili",
+        "description": "Al momento non riusciamo a caricare esempi da mostrarti. Il problema è temporaneo e stiamo lavorando per risolverlo. Intanto puoi esplorare gli e-service suggeriti o consultare tutti gli e-service."
+      },
+      "eservicesAndUseCases": {
+        "title": "Qui troverai alcuni e-service suggeriti ed esempi pratici",
+        "description": "Quando saranno disponibili, li vedrai qui. Intanto puoi esplorare tutti gli e-service."
+      }
+    },
+    "useCases": {
+      "list": {
+        "title": "Esempi pratici",
+        "subtitle": "Esplora una raccolta di casi d'uso e scopri come gli e-service aiutano gli enti a semplificare processi e rispondere a bisogni reali."
+      },
+      "card": {
+        "eservicesChipLabel": "{{count}} e-service",
+        "buttonLabel": "Scopri di più",
+        "field": {
+          "CITIZEN_SERVICES": "Servizi al cittadino",
+          "WELFARE": "Welfare",
+          "MOBILITY": "Mobilità e Trasporti",
+          "EDUCATION": "Istruzione",
+          "HEALTHCARE": "Sanità"
+        }
+      },
+      "drawer": {
+        "readButtonLabel": "Leggi tutto",
+        "readButtonAriaLabel": "Leggi tutto",
+        "useCaseEServicesTitle": "E-service collegati a questo caso d'uso",
+        "useCaseSubscribedEServicesTitle": "E-service già in fruizione"
+      }
+    }
   },
   "read": {
     "dialogs": {
@@ -753,18 +1195,18 @@
           "thresholdHeading": "Soglia definita per fruitore",
           "thresholdUnit": "chiamate API/giorno",
           "unit": "finalità",
-          "action": "Vedi finalità"
+          "action": "Vai alle finalità da approvare"
         },
         "quotaChangesCard": {
           "heading": "Richieste di cambio stima in attesa di approvazione",
           "empty": "Non hai richieste di cambio stima da approvare",
           "unit": "richieste",
-          "action": "Vedi richieste"
+          "action": "Vai alle richieste da approvare"
         }
       },
       "consumers": {
         "title": "Consumi previsti della soglia per fruitore",
-        "description": "Vedi i fruitori di questa versione ordinati per consumo previsto della soglia di chiamate API.",
+        "description": "Vedi i fruitori dell’e-service ordinati per i consumi previsti della loro soglia di chiamate API.",
         "columns": {
           "consumer": "Nome fruitore",
           "purposes": "Finalità create",
@@ -776,15 +1218,24 @@
         "percentage": "{{value}}%",
         "dailyCalls": "{{approved}} / {{total}}",
         "viewConsumerAriaLabel": "Vedi consumi previsti e finalità del fruitore {{name}}",
-        "viewAll": "Vedi tutti i consumi per fruitore",
+        "viewAll": "Vai a tutti i consumi previsti",
         "loading": "Caricamento dei consumi previsti per fruitore",
         "loadError": "Non è stato possibile caricare i consumi previsti per fruitore.",
         "retry": "Riprova",
-        "empty": "Non ci sono fruitori con finalità attive per questo e-service"
+        "empty": "Non ci sono fruitori con finalità attive per questo e-service",
+        "monitoringConsumersPage": {
+          "eservice": "E-service",
+          "dailyCallsPerConsumer": "Soglia per fruitore",
+          "customizedQuotaConsumersOnConsumers": "Soglie personalizzate/numero totale di fruitori",
+          "dailyCallsTotal": "Soglia totale",
+          "goToAnotherVersion": "Vai a un’altra versione",
+          "editThreshold": "Modifica soglia",
+          "callsForDay": "{{count}} chiamate/giorno"
+        }
       },
       "versions": {
         "title": "Versioni dell’e-service e richieste di fruizione",
-        "description": "Vedi come sono distribuiti i fruitori tra le versioni e quante richieste di fruizione sono in attesa.",
+        "description": "Segui l’andamento dell’e-service e di tutte le versioni.",
         "byVersionCard": {
           "heading": "Fruitori dell’e-service",
           "totalLabel": "fruitori",
@@ -796,20 +1247,20 @@
         "byKindCard": {
           "heading": "Dettaglio fruitori per tipologia",
           "pa": "Pubbliche amministrazioni",
-          "gspScp": "Gestori di pubblico servizio e società a controllo pubblico",
-          "private": "Privati",
+          "gspScp": "GPS/SCP",
+          "private": "Aziende private",
           "total": "Totale fruitori: {{total}}"
         },
         "pendingAgreementsCard": {
           "heading": "Richieste di fruizione in attesa di approvazione",
           "empty": "Non hai richieste di fruizione da approvare",
           "unit": "richieste",
-          "action": "Vedi richieste di fruizione"
+          "action": "Vai alle richieste da approvare"
         }
       },
       "archiving": {
         "title": "Versioni in fase di archiviazione",
-        "description": "Vedi le versioni di questo e-service che stanno per essere archiviate e quanti fruitori ci sono.",
+        "description": "Vedi quanti fruitori ci sono nelle versioni che stanno per essere archiviate.",
         "columns": {
           "version": "Versione",
           "consumers": "Fruitori",
@@ -946,7 +1397,6 @@
     },
     "actions": {
       "goBack": "Torna indietro",
-      "backToListLabel": "Torna agli e-service",
       "backToCatalogLabel": "Torna al catalogo",
       "suspendVersion": "Sospendi versione",
       "reactivateVersion": "Riattiva versione",
@@ -968,6 +1418,21 @@
     "sections": {
       "generalInformations": {
         "title": "Informazioni generali",
+        "nameAndDescription": {
+          "title": "Nome e descrizione"
+        },
+        "updateMetadataDrawer": {
+          "title": "Modifica nome e descrizione",
+          "description": "Qui puoi aggiornare il nome e la descrizione dell’e-service. Per scegliere nomi chiari e rendere gli e-service facili da trovare, consulta le <1>linee guida</1>.",
+          "nameField": {
+            "label": "Nome dell'e-service",
+            "helperText": "Min 5 caratteri, max 60 caratteri"
+          },
+          "descriptionField": {
+            "label": "Descrizione dell'e-service",
+            "helperText": "Descrivi quali dati il fruitore deve fornire e quali dati l’e-service restituisce. Min 10 caratteri, max {{maxLength}} caratteri"
+          }
+        },
         "producer": {
           "label": "Erogatore"
         },
@@ -1271,7 +1736,7 @@
           "label": "Nome e-service",
           "infoLabel": "Min 5 caratteri, max 60 caratteri",
           "validation": {
-            "sameValue": "Il nome dell'e-service deve essere diverso da quella attuale"
+            "sameValue": "Il nome dell'e-service deve essere diverso da quello attuale"
           }
         }
       },

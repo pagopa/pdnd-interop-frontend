@@ -1,6 +1,7 @@
 import React from 'react'
 import type {
   CatalogEServiceDescriptor,
+  MonitoringSelectableVersion,
   ProducerEServiceDescriptor,
 } from '@/api/api.generatedTypes'
 import { Drawer } from '@/components/shared/Drawer'
@@ -12,14 +13,18 @@ type EServiceVersionSelectorDrawerProps = {
   isOpen: boolean
   onClose: VoidFunction
   descriptor: CatalogEServiceDescriptor | ProducerEServiceDescriptor
+  targetRoute?: 'PROVIDE_ESERVICE_MONITORING_CONSUMERS'
   onVersionChange?: (descriptorId: string) => void
+  otherVersions?: MonitoringSelectableVersion[]
 }
 
 export const EServiceVersionSelectorDrawer: React.FC<EServiceVersionSelectorDrawerProps> = ({
   isOpen,
   onClose,
   descriptor,
+  targetRoute,
   onVersionChange,
+  otherVersions,
 }) => {
   const { t } = useTranslation('eservice', { keyPrefix: 'read.drawers.versionSelectorDrawer' })
   const { mode } = useCurrentRoute()
@@ -33,7 +38,9 @@ export const EServiceVersionSelectorDrawer: React.FC<EServiceVersionSelectorDraw
 
   const numVersions = descriptorsWithoutDraftVersion.length
 
-  const versionOptions = Array.from({ length: numVersions }, (_, index) => index + 1)
+  const versionOptions = otherVersions
+    ? otherVersions.map((v) => Number(v.version))
+    : Array.from({ length: numVersions }, (_, index) => index + 1)
 
   const handleReset = () => {
     setSelectedVersion(Number(descriptor.version))
@@ -49,7 +56,8 @@ export const EServiceVersionSelectorDrawer: React.FC<EServiceVersionSelectorDraw
         onVersionChange(selectedDescriptor.id)
       } else {
         const path: RouteKey =
-          mode === 'provider' ? 'PROVIDE_ESERVICE_MANAGE' : 'SUBSCRIBE_CATALOG_VIEW'
+          targetRoute ??
+          (mode === 'provider' ? 'PROVIDE_ESERVICE_MANAGE' : 'SUBSCRIBE_CATALOG_VIEW')
         navigate(path, {
           params: { eserviceId: descriptor.eservice.id, descriptorId: selectedDescriptor.id },
         })

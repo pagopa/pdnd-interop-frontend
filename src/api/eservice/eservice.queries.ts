@@ -2,6 +2,7 @@ import { queryOptions } from '@tanstack/react-query'
 import { EServiceServices } from './eservice.services'
 import type {
   CatalogFilterPayload,
+  GetCompactCatalogEServicesParams,
   GetConsumersParams,
   GetEServicesCatalogParams,
   GetProducerEServicesParams,
@@ -26,6 +27,27 @@ function getAllCatalogEServices(params: Omit<GetEServicesCatalogParams, 'offset'
   return queryOptions({
     queryKey: ['EServiceGetAllCatalogList', params],
     queryFn: () => EServiceServices.getAllCatalogEServices(params),
+  })
+}
+
+function getCompactCatalogList(params: GetCompactCatalogEServicesParams) {
+  return queryOptions({
+    queryKey: ['EServiceGetCompactCatalogList', params],
+    queryFn: () => EServiceServices.getCompactCatalogList(params),
+  })
+}
+
+function getFeaturedEServicesCatalog() {
+  return queryOptions({
+    queryKey: ['EServiceGetFeaturedEServicesCatalog'],
+    queryFn: () => EServiceServices.getFeaturedEServicesCatalog(),
+  })
+}
+
+function getCatalogUseCases() {
+  return queryOptions({
+    queryKey: ['EServiceGetCatalogUseCases'],
+    queryFn: () => EServiceServices.getCatalogUseCases(),
   })
 }
 
@@ -92,6 +114,7 @@ function getIsEServiceNameAvailable(eserviceName: string) {
 export const EServiceQueries = {
   getCatalogList,
   getAllCatalogEServices,
+  getCompactCatalogList,
   getProviderList,
   getDescriptorCatalog,
   getDescriptorProvider,
@@ -101,4 +124,6 @@ export const EServiceQueries = {
   getEServiceRiskAnalysis,
   getIsEServiceNameAvailable,
   queryCatalogList,
+  getFeaturedEServicesCatalog,
+  getCatalogUseCases,
 }

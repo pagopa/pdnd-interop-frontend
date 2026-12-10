@@ -1,6 +1,7 @@
 import type { LANGUAGES } from '@/config/constants'
 import type { SvgIconComponent } from '@mui/icons-material'
 import type { ButtonProps } from '@mui/material'
+import type { MIButtonProps } from '@pagopa/mui-italia'
 
 export type PagoPAEnvVars = {
   STAGE: 'DEV' | 'PROD' | 'UAT' | 'ATT' | 'QA' | 'DEV_REF'
@@ -59,10 +60,10 @@ export type ActionItem = {
   icon?: SvgIconComponent
 }
 export type ActionItemButton = ActionItem & {
-  color?: ButtonProps['color']
+  color?: Extract<ButtonProps['color'], MIButtonProps['color']>
   tooltip?: string
   disabled?: boolean
-  variant?: ButtonProps['variant']
+  variant?: Extract<ButtonProps['variant'], MIButtonProps['variant']>
   onPointerEnter?: VoidFunction
   onFocusVisible?: VoidFunction
 }

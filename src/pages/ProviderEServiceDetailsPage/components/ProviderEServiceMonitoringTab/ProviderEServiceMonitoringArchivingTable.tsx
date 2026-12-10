@@ -1,15 +1,17 @@
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
-import { Alert, Box, Button, Typography } from '@mui/material'
-import { MIIconButton, MITable, type MITableColumn } from '@pagopa/mui-italia'
-import { useQuery } from '@tanstack/react-query'
+import { Box, Typography } from '@mui/material'
+import { MIAlert, MIIconButton, MITable, type MITableColumn } from '@pagopa/mui-italia'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ProducerQueries } from '@/api/producer'
 import type { MonitoringArchivingRow } from '@/api/api.generatedTypes'
 import { ArchivingDateCell } from '@/components/shared/ArchivingDateCell'
 import { EmptyTableState } from '@/components/shared/EmptyTableState/EmptyTableState'
 import { useNavigate } from '@/router'
+import { usePagination } from '@/hooks/usePagination'
 import { formatThousands } from '@/utils/format.utils'
 
+const ARCHIVING_PAGE_SIZE = 50
 type ProviderEServiceMonitoringArchivingTableProps = {
   eserviceId: string
 }
@@ -20,9 +22,15 @@ export function ProviderEServiceMonitoringArchivingTable({
 }: Readonly<ProviderEServiceMonitoringArchivingTableProps>) {
   const { t } = useTranslation('eservice', { keyPrefix: 'read.monitoring.archiving' })
   const navigate = useNavigate()
-  const { data, isPending, isError, isFetching, refetch } = useQuery(
-    ProducerQueries.getEServiceMonitoringArchiving({ eserviceId })
-  )
+  const { paginationParams, paginationProps, getTotalPageCount } = usePagination({
+    limit: ARCHIVING_PAGE_SIZE,
+    limitOptions: [ARCHIVING_PAGE_SIZE],
+  })
+  const { data, isPending, isError, isFetching, refetch } = useQuery({
+    ...ProducerQueries.getEServiceMonitoringArchiving({ eserviceId, ...paginationParams }),
+    placeholderData: keepPreviousData,
+    refetchInterval: 60_000,
+  })
 
   const getVersionLabel = (row: MonitoringArchivingRow) =>
     row.version ? t('version', { version: row.version }) : ''
@@ -52,11 +60,11 @@ export function ProviderEServiceMonitoringArchivingTable({
       header: t('columns.actions'),
       isAction: true,
       renderCell: (row) => {
-        const descriptorId = row.descriptorId
+        const { descriptorId, version } = { ...row }
         return (
           <MIIconButton
             aria-label={
-              row.version
+              version
                 ? t('viewConsumersAriaLabel', { version: getVersionLabel(row) })
                 : t('viewConsumersUnnumberedAriaLabel')
             }
@@ -79,17 +87,14 @@ export function ProviderEServiceMonitoringArchivingTable({
 
   if (isError) {
     return (
-      <Alert
+      <MIAlert
+        variant="default"
         severity="error"
         sx={{ mt: 3 }}
-        action={
-          <Button color="inherit" size="small" onClick={() => refetch()} disabled={isFetching}>
-            {t('retry')}
-          </Button>
-        }
+        action={{ label: t('retry'), onClick: () => refetch(), disabled: isFetching }}
       >
         {t('loadError')}
-      </Alert>
+      </MIAlert>
     )
   }
 
@@ -100,7 +105,7 @@ export function ProviderEServiceMonitoringArchivingTable({
       role={isPending ? 'status' : undefined}
       aria-label={isPending ? t('loading') : undefined}
     >
-      {!isPending && data?.results.length === 0 ? (
+      {!isPending && data?.pagination.totalCount === 0 ? (
         <EmptyTableState message={t('empty')} />
       ) : (
         <MITable
@@ -110,6 +115,15 @@ export function ProviderEServiceMonitoringArchivingTable({
           getRowId={(row, index) => `${row.descriptorId ?? 'eservice'}-${index}`}
           desktopTableProps={{ 'aria-label': t('title'), 'aria-busy': isFetching }}
           mobileTableProps={{ 'aria-label': t('title'), 'aria-busy': isFetching }}
+          pagination={
+            data && data.pagination.totalCount > 0
+              ? {
+                  page: paginationProps.page,
+                  count: getTotalPageCount(data.pagination.totalCount),
+                  onChange: (_, page) => paginationProps.onPageChange(page),
+                }
+              : undefined
+          }
         />
       )}
     </Box>

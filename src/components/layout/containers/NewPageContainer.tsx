@@ -1,27 +1,17 @@
 import React from 'react'
 import type { SxProps } from '@mui/material'
-import { Box, Button, Skeleton, Stack, Tooltip, Typography } from '@mui/material'
+import { Avatar, Box, Button, Skeleton, Stack, Tooltip, Typography, useTheme } from '@mui/material'
 import type { ActionItemButton } from '@/types/common.types'
-import { Breadcrumbs } from '../Breadcrumbs'
 import { StatusChip } from '@/components/shared/StatusChip'
 import type { useParams } from '@/router'
 import { Link, type RouteKey } from '@/router'
-import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import { ActionMenu } from '@/components/shared/ActionMenu'
 import { ArchivingScheduleBadge } from '@/components/shared/ArchivingScheduleBadge'
 import type { ArchivingScope } from '@/api/api.generatedTypes'
+import { PageNavigation, type PageNavigationProps } from './PageNavigation'
 import { ByDelegationChip } from '@/components/shared/ByDelegationChip'
 
 type RouteParams<TRouteKey extends RouteKey> = ReturnType<typeof useParams<TRouteKey>>
-
-export type PageBackToAction = {
-  [K in RouteKey]: {
-    label: string
-    to: K // the specified route
-    params?: RouteParams<K> // params corresponding to that route
-    urlParams?: Record<string, string>
-  }
-}[RouteKey]
 
 type ActionsSectionProps = {
   primaryAction?: ActionItemButton
@@ -29,8 +19,8 @@ type ActionsSectionProps = {
   menuActions?: Array<ActionItemButton>
 }
 
-type BreadcrumbsSectionProps = {
-  backToAction?: PageBackToAction
+type NavigationSectionProps = {
+  navigation?: PageNavigationProps
 }
 
 type ShortCutProps =
@@ -61,6 +51,7 @@ type HeaderInfoSectionProps = {
 }
 
 type IntroProps = {
+  avatarIcon?: React.ReactNode
   title?: string
   description?: string | React.ReactNode
   statusChip?: React.ComponentProps<typeof StatusChip>
@@ -72,12 +63,12 @@ export type PageContainerProps = {
   isLoading?: boolean
   sx?: SxProps
   children: React.ReactNode
-} & BreadcrumbsSectionProps &
+} & NavigationSectionProps &
   IntroProps
 
 type PageContainerSkeletonProps = {
   children?: React.ReactNode
-  backToAction?: PageBackToAction
+  navigation?: PageNavigationProps
 }
 
 type SubtitleProps = {
@@ -91,7 +82,7 @@ export const NewPageContainer: React.FC<PageContainerProps> = ({
 }) => {
   return (
     <Stack direction="column" spacing={3}>
-      <BreadcrumbsSection {...props} />
+      <NavigationSection {...props} />
       {isLoading ? <IntroSkeleton /> : <Intro {...props} />}
       <Box>{children}</Box>
     </Stack>
@@ -100,18 +91,52 @@ export const NewPageContainer: React.FC<PageContainerProps> = ({
 
 export const PageContainerSkeleton: React.FC<PageContainerSkeletonProps> = ({
   children,
-  backToAction,
+  navigation,
 }) => {
   return (
     <Box>
-      <BreadcrumbsSection backToAction={backToAction} />
+      <NavigationSection navigation={navigation} />
       <IntroSkeleton />
       <Box sx={{ mt: 1 }}>{children}</Box>
     </Box>
   )
 }
 
+export const TitleAvatar: React.FC<{ avatarIcon: React.ReactNode }> = ({ avatarIcon }) => {
+  const theme = useTheme()
+  return (
+    <Avatar
+      sx={{
+        position: 'relative',
+        width: 40,
+        height: 40,
+        backgroundColor: 'transparent',
+        boxSizing: 'border-box',
+        padding: theme.spacing(0.9),
+        color: theme.colors.blue[500],
+        '& .MuiAvatar-img': {
+          objectFit: 'contain',
+          objectPosition: 'center',
+        },
+        '&:after': {
+          content: "''",
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          top: 0,
+          bottom: 0,
+          boxShadow: `inset 0 0 0 1px ${theme.palette.divider}`,
+          borderRadius: 'inherit',
+        },
+      }}
+    >
+      {avatarIcon}
+    </Avatar>
+  )
+}
+
 const Intro: React.FC<IntroProps> = ({
+  avatarIcon,
   title,
   description,
   statusChip,
@@ -123,25 +148,30 @@ const Intro: React.FC<IntroProps> = ({
 }) => {
   return (
     <Box sx={{ flex: 1 }}>
-      <Stack direction="row" alignItems="center" spacing={2}>
-        {title && (
-          <Typography component="h1" variant="h4" maxWidth="50%">
-            {title}
-          </Typography>
-        )}
-        {statusChip && (
-          <Box>
-            <StatusChip {...statusChip} />
-          </Box>
-        )}
-        {byDelegationChip && <ByDelegationChip {...byDelegationChip} />}
-        <ActionsSection
-          primaryAction={primaryAction}
-          secondaryAction={secondaryAction}
-          menuActions={menuActions}
-        />
+      <Stack direction="row" spacing={2}>
+        {avatarIcon && <TitleAvatar avatarIcon={avatarIcon} />}
+        <Stack direction="column" spacing={1} flex={1}>
+          <Stack direction="row" alignItems="center" spacing={2}>
+            {title && (
+              <Typography component="h1" variant="h4" maxWidth="50%">
+                {title}
+              </Typography>
+            )}
+            {statusChip && (
+              <Box>
+                <StatusChip {...statusChip} />
+              </Box>
+            )}
+            {byDelegationChip && <ByDelegationChip {...byDelegationChip} />}
+            <ActionsSection
+              primaryAction={primaryAction}
+              secondaryAction={secondaryAction}
+              menuActions={menuActions}
+            />
+          </Stack>
+          {description && <Subtitle description={description} />}
+        </Stack>
       </Stack>
-      {description && <Subtitle description={description} />}
       {infoSection && <HeaderInfoSection {...infoSection} />}
     </Box>
   )
@@ -156,26 +186,9 @@ const Subtitle: React.FC<SubtitleProps> = ({ description }) => {
     description
   )
 }
-const BreadcrumbsSection: React.FC<BreadcrumbsSectionProps> = ({ backToAction }) => {
-  return (
-    <Stack direction="row" alignItems="center" spacing={2} sx={{ mb: 1 }}>
-      {backToAction && (
-        <Link
-          to={backToAction.to}
-          params={backToAction.params}
-          options={backToAction.urlParams ? { urlParams: backToAction.urlParams } : undefined}
-          as="button"
-          startIcon={<ArrowBackIcon />}
-          size="small"
-          variant="naked"
-        >
-          {backToAction.label}
-        </Link>
-      )}
-      <Breadcrumbs />
-    </Stack>
-  )
-}
+const NavigationSection: React.FC<NavigationSectionProps> = ({ navigation }) => (
+  <PageNavigation {...(navigation ?? {})} />
+)
 
 const ActionsSection: React.FC<ActionsSectionProps> = ({
   primaryAction,
@@ -244,7 +257,7 @@ export const HeaderInfoSection: React.FC<HeaderInfoSectionProps> = ({
   actions = [],
 }) => {
   return (
-    <Box bgcolor="grey.100" py={2} pl={3} pr={0} borderRadius={1} mt={3}>
+    <Box bgcolor="white" py={2} pl={3} pr={0} borderRadius={1} mt={3}>
       <Stack direction="row" alignItems="center" justifyContent="space-between">
         <Stack direction="row" spacing={4} alignItems="center">
           <Typography component="h2" variant="body2" textTransform="uppercase">

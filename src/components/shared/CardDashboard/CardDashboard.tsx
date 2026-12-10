@@ -9,6 +9,8 @@ import { PieChart } from '@mui/x-charts/PieChart'
 export type CardDashboardMetric = {
   value: number
   label: string
+  labelStyle?: 'default' | 'category'
+  preserveLineBreaks?: boolean
 }
 
 export type CardDashboardStatus = {
@@ -255,8 +257,10 @@ export function CardDashboard({
                     flex: '1 1 0',
                     minWidth: 0,
                     overflowWrap: 'anywhere',
-                    fontSize: '0.875rem',
-                    fontWeight: 600,
+                    whiteSpace: metric.preserveLineBreaks ? 'pre-line' : 'normal',
+                    fontSize: metric.labelStyle === 'category' ? '0.75rem' : '0.875rem',
+                    fontWeight: metric.labelStyle === 'category' ? 700 : 600,
+                    ...(metric.labelStyle === 'category' && { textTransform: 'uppercase' }),
                   }}
                 >
                   {metric.label}

@@ -14,7 +14,7 @@
       "eservices": "Your e-service status",
       "pendingAgreements": "Fruition requests awaiting approval",
       "purposesAwaitingApproval": "Purposes awaiting approval",
-      "activeAgreements": "Active fruition requests",
+      "activeAgreements": "Consumers of your e-services",
       "agreementsAndPurposes": "Consumer breakdown by fruition status and purpose",
       "average": "Average purposes per e-service"
     },
@@ -27,7 +27,7 @@
     "metrics": {
       "activeAgreementAndPurpose": "organizations with an active fruition request and at least one active purpose",
       "activeAgreementWithoutActivePurpose": "organizations with an active fruition request but no active purpose or a suspended purpose",
-      "activePurposeWithSuspendedAgreement": "organizations with at least one active purpose but a suspended request"
+      "activePurposeWithSuspendedAgreement": "organizations with at least one active purpose\nbut a suspended fruition request"
     },
     "units": {
       "eservices": "total e-services",
@@ -87,12 +87,12 @@
       "agreements": "View requests for approval",
       "purposesAwaitingApproval": "View purposes for approval",
       "purposesReceived": "View received purposes",
-      "activeAgreements": "View consumer details"
+      "activeAgreements": "View consumer list"
     }
   },
   "providerDashboardConsumerList": {
     "title": "Consumers of your e-services",
-    "description": "View all consumers of your e-services, the number of e-services used and purposes.",
+    "description": "See all consumers of your e-services, how many e-services they use, and how many purposes they have created.",
     "summary": "Total consumers of your e-services",
     "searchPlaceholder": "Search consumer name",
     "export": "Export",
@@ -117,7 +117,7 @@
   },
   "providerDashboardConsumerDetail": {
     "fallbackTitle": "Consumer detail",
-    "description": "View all your e-services used by this entity",
+    "description": "See which of your e-services this entity uses.",
     "summary": "Total e-services used",
     "searchPlaceholder": "Search e-service name",
     "export": "Export",
@@ -157,7 +157,7 @@
       "otherVersionAriaLabel": "View version {{version}}",
       "versionShort": "V{{version}}",
       "threshold": "Threshold per consumer",
-      "approvedCalls": "Estimated total approved calls",
+      "approvedCalls": "Estimated total requested calls",
       "dailyCalls": "{{value}} calls/day",
       "customizedThreshold": "customized threshold",
       "attributeTooltip": "{{kind}}: {{name}}",
@@ -212,23 +212,28 @@
   },
   "consumerEServiceCatalog": {
     "title": "E-service Catalog",
-    "description": "The e-service catalog contains all the databases that other entities have made available. You can subscribe to those of interest to you."
+    "description": "Explore the e-services that may be of interest to your organization, suggested based on attributes or new releases, or <1>search among all the e-services</1> made available on PDND.",
+    "tabs": {
+      "ariaLabel": "Two different tabs for featured e-services and for all e-services",
+      "featured": "Featured",
+      "allEServices": "All e-services"
+    }
   },
   "consumerAgreementsList": {
-    "title": "Your Submitted Requests",
-    "description": "Submitted requests will be collected in this area."
+    "title": "Submitted requests",
+    "description": "View and manage the fruition requests you have submitted to exchange data with the e-services."
   },
   "providerEServiceList": {
-    "title": "My E-services",
-    "description": "Manage and provide new e-services from this dedicated area."
+    "title": "My e-services",
+    "description": "Create and manage your e-services."
   },
   "providerAgreementsList": {
-    "title": "Received Requests",
-    "description": "In this area you can manage all the requests that have been sent to you by entities that wish to use your e-services. Received requests are collected here."
+    "title": "Received requests",
+    "description": "View and manage the requests that other entities have sent you to use your e-services."
   },
   "consumerPurposesList": {
-    "title": "My Submitted Purposes",
-    "description": "When your fruition requests are accepted, you will need to fill a purpose to describe how you will process the data you receive. Your purposes are collected in this area."
+    "title": "Submitted purposes",
+    "description": "When your fruition requests are approved, you will need to fill in a purpose describing how you will process the data you receive. Here you can manage them or create new ones."
   },
   "consumerClientList": {
     "title": "My E-service API Clients",

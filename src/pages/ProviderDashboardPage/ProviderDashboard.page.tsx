@@ -25,6 +25,8 @@ type DashboardDestination =
 
 export default function ProviderDashboardPage() {
   const { t } = useTranslation('pages', { keyPrefix: 'dashboard' })
+  const { t: tPurpose } = useTranslation('purpose')
+  const { t: tAgreement } = useTranslation('agreement')
   const theme = useTheme()
   const navigate = useNavigate()
   const { currentRoles } = AuthHooks.useJwt()
@@ -42,6 +44,7 @@ export default function ProviderDashboardPage() {
       ...paginationParams,
       sortBy: 'PERCENTAGE_DESC',
     }),
+    refetchInterval: 60_000,
     placeholderData: keepPreviousData,
     throwOnError: false,
   })
@@ -58,10 +61,15 @@ export default function ProviderDashboardPage() {
 
   const linkAction = (
     destination: DashboardDestination,
-    text: string
+    text: string,
+    urlParams?: Record<string, string>
   ): CardDashboardAction | undefined =>
     routes[destination].authLevels.some((role: UserProductRole) => currentRoles.includes(role))
-      ? { type: 'link', text, action: () => navigate(destination) }
+      ? {
+          type: 'link',
+          text,
+          action: () => (urlParams ? navigate(destination, { urlParams }) : navigate(destination)),
+        }
       : undefined
 
   const eservicesAction = linkAction('PROVIDE_ESERVICE_LIST', t('actions.eservices'))
@@ -75,10 +83,22 @@ export default function ProviderDashboardPage() {
           action: () => navigate('PROVIDE_ESERVICE_CREATE'),
         }
       : undefined
-  const agreementsAction = linkAction('PROVIDE_AGREEMENT_LIST', t('actions.agreements'))
+  const agreementsAction = linkAction('PROVIDE_AGREEMENT_LIST', t('actions.agreements'), {
+    states: JSON.stringify([
+      [tAgreement('list.filters.statusField.optionLabels.PENDING'), 'PENDING'],
+    ]),
+  })
   const purposesAwaitingApprovalAction = linkAction(
     'PROVIDE_PURPOSE_LIST',
-    t('actions.purposesAwaitingApproval')
+    t('actions.purposesAwaitingApproval'),
+    {
+      states: JSON.stringify([
+        [
+          tPurpose('list.filters.statusField.optionLabels.WAITING_FOR_APPROVAL'),
+          'WAITING_FOR_APPROVAL',
+        ],
+      ]),
+    }
   )
   const purposesReceivedAction = linkAction('PROVIDE_PURPOSE_LIST', t('actions.purposesReceived'))
   const activeAgreementsAction = linkAction(
@@ -126,6 +146,7 @@ export default function ProviderDashboardPage() {
       id: 'activePurposeWithSuspendedAgreement',
       value: dashboard.alignment.purposesWithoutAgreement,
       label: t('metrics.activePurposeWithSuspendedAgreement'),
+      preserveLineBreaks: true,
     },
   ]
   const cards: (CardDashboardProps & { id: string })[] = [

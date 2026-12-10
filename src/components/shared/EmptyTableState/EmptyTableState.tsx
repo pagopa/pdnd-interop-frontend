@@ -16,6 +16,7 @@ export function EmptyTableState({ message }: Readonly<{ message: string }>) {
         borderColor: theme.colors.neutral.grey[100],
         borderRadius: 0,
         bgcolor: 'background.paper',
+        padding: '6px 16px',
         flexDirection: 'column',
         justifyContent: 'center',
         textAlign: 'center',

@@ -1,17 +1,11 @@
+import type { Problem } from '@/api/api.generatedTypes'
+
 /**
  * This error is thrown when a query to the api returns a 404 status code.
  */
-export class NotFoundError extends Error {}
-
-export class RiskAnalysisAlreadyApprovedError extends Error {
-  constructor() {
-    super('Risk analysis already approved')
-  }
-}
-
-export class RiskAnalysisAlreadyRejectedError extends Error {
-  constructor() {
-    super('Risk analysis already rejected')
+export class NotFoundError extends Error {
+  constructor(public readonly problem?: Problem) {
+    super(problem?.detail)
   }
 }
 

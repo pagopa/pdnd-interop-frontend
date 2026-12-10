@@ -1,4 +1,4 @@
-import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
+import UploadFileOutlinedIcon from '@mui/icons-material/UploadFileOutlined'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import { Alert, Box, Button, IconButton, Skeleton, Stack, Typography } from '@mui/material'
 import { MIButton, MITable, type MITableColumn } from '@pagopa/mui-italia'
@@ -30,6 +30,7 @@ const sortByOptions: ConsumerEServicesSortBy[] = [
 
 export default function ProviderDashboardConsumerDetail() {
   const { t } = useTranslation('pages', { keyPrefix: 'providerDashboardConsumerDetail' })
+  const { t: tCommon } = useTranslation('common')
   const { consumerId } = useParams<'PROVIDE_DASHBOARD_CONSUMER_DETAIL'>()
   const generatePath = useGeneratePath()
   const filtersHandlers = useFilters<{ q: string }>([
@@ -74,7 +75,12 @@ export default function ProviderDashboardConsumerDetail() {
       id: 'agreement',
       header: t('columns.agreementState'),
       renderCell: (row) => (
-        <StatusChip component="span" for="agreementState" state={row.agreement.state} />
+        <StatusChip
+          component="span"
+          for="agreementState"
+          state={row.agreement.state}
+          waitingForApprovalLabel={tCommon('status.dashboardWaitingForApproval')}
+        />
       ),
     },
     {
@@ -123,25 +129,20 @@ export default function ProviderDashboardConsumerDetail() {
       breadcrumbRouteLabelOverrides={{
         PROVIDE_DASHBOARD_CONSUMER_DETAIL: consumer?.name ?? t('fallbackTitle'),
       }}
-    >
-      {!isPending && (
-        <Stack
-          direction="row"
-          alignItems="center"
-          justifyContent="flex-end"
-          sx={{ minHeight: 40, mb: 1 }}
-        >
+      titleAction={
+        !isPending && (
           <MIButton
             onClick={() => undefined}
             variant="outlined"
             size="small"
             color="primary"
-            startIcon={<FileDownloadOutlinedIcon />}
+            startIcon={<UploadFileOutlinedIcon />}
           >
             {t('export')}
           </MIButton>
-        </Stack>
-      )}
+        )
+      }
+    >
       <Box
         sx={{
           display: 'grid',
@@ -155,7 +156,7 @@ export default function ProviderDashboardConsumerDetail() {
         <Typography component="span" variant="body1">
           {t('summary')}
         </Typography>
-        <Typography component="span" variant="h4" sx={{ fontWeight: 700 }}>
+        <Typography component="span" variant="body2" sx={{ fontWeight: 600 }}>
           {summaryTotal}
         </Typography>
       </Box>

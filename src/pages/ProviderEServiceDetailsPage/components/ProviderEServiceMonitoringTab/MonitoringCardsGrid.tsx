@@ -1,4 +1,5 @@
-import { Alert, Box, Button, Grid, Skeleton } from '@mui/material'
+import { Box, Grid, Skeleton } from '@mui/material'
+import { MIAlert } from '@pagopa/mui-italia'
 import { useTranslation } from 'react-i18next'
 import {
   CardDashboard,
@@ -29,17 +30,14 @@ export function MonitoringCardsGrid({
 
   if (isError) {
     return (
-      <Alert
+      <MIAlert
+        variant="default"
         severity="error"
         sx={{ mt: 3 }}
-        action={
-          <Button color="inherit" size="small" onClick={onRetry} disabled={isFetching}>
-            {t('retry')}
-          </Button>
-        }
+        action={{ label: t('retry'), onClick: onRetry, disabled: isFetching }}
       >
         {t('loadError')}
-      </Alert>
+      </MIAlert>
     )
   }
 

@@ -107,6 +107,7 @@
     }
   },
   "status": {
+    "dashboardWaitingForApproval": "Pending approval",
     "eservice": {
       "PUBLISHED": "active",
       "DRAFT": "draft",
@@ -211,6 +212,6 @@
   },
   "reviewerUnknown": "Reviewer not available",
   "ariaLabels": {
-    "downloadDocument": "Download document {{name}}"
+    "downloadDocument": "{{name}}, download attached document"
   }
 }

@@ -1,6 +1,7 @@
 import { Alert, Box, Button, Typography } from '@mui/material'
 import { MITable, type MITableColumn } from '@pagopa/mui-italia'
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { ProducerQueries } from '@/api/producer'
 import type { MonitoringArchivingRow } from '@/api/api.generatedTypes'
@@ -9,12 +10,35 @@ import { EmptyTableState } from '@/components/shared/EmptyTableState/EmptyTableS
 import { formatThousands } from '@/utils/format.utils'
 import { DashboardEServiceAction } from './DashboardEServiceAction'
 
+const ARCHIVING_LIMIT_OPTIONS = [5, 10, 15]
+
 /** Preserve backend order and independently optional descriptor and version fields. */
 export function ProviderDashboardArchivingTable() {
   const { t } = useTranslation('pages', { keyPrefix: 'dashboard.sections.archiving' })
-  const { data, isPending, isError, isFetching, refetch } = useQuery(
-    ProducerQueries.getDashboardArchiving()
-  )
+  const [limit, setLimit] = React.useState(ARCHIVING_LIMIT_OPTIONS[0])
+  const [page, setPage] = React.useState(1)
+  const { data, isPending, isError, isFetching, refetch } = useQuery({
+    ...ProducerQueries.getDashboardArchiving({ offset: (page - 1) * limit, limit }),
+    placeholderData: keepPreviousData,
+    refetchInterval: 60_000,
+  })
+  const totalCount = data?.pagination.totalCount ?? 0
+  const pagination =
+    totalCount > 0
+      ? {
+          page,
+          onChange: (_: React.ChangeEvent<unknown>, newPage: number) => setPage(newPage),
+          count: Math.ceil(totalCount / limit),
+          itemsPerPageOptions: {
+            options: ARCHIVING_LIMIT_OPTIONS,
+            onLimitChange: (newLimit: number) => {
+              setLimit(newLimit)
+              setPage(1)
+            },
+            limit,
+          },
+        }
+      : undefined
 
   const columns: MITableColumn<MonitoringArchivingRow>[] = [
     {
@@ -52,6 +76,7 @@ export function ProviderDashboardArchivingTable() {
       isAction: true,
       renderCell: (row) => (
         <DashboardEServiceAction
+          eserviceName={row.eservice.name}
           eserviceId={row.eservice.id}
           descriptorId={row.descriptorId}
           versionAriaLabel={
@@ -96,6 +121,7 @@ export function ProviderDashboardArchivingTable() {
           columns={columns}
           rows={data?.results ?? []}
           isLoading={isPending}
+          pagination={pagination}
           getRowId={(row, index) => `${row.eservice.id}-${row.descriptorId ?? 'eservice'}-${index}`}
           desktopTableProps={{ 'aria-label': t('columns.eservice'), 'aria-busy': isFetching }}
           mobileTableProps={{ 'aria-label': t('columns.eservice'), 'aria-busy': isFetching }}

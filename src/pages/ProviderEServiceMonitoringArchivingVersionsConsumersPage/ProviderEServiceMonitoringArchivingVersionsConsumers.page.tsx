@@ -17,6 +17,7 @@ import { InformationContainer } from '@pagopa/interop-fe-commons'
 import { useDrawerState } from '@/hooks/useDrawerState'
 import { EServiceVersionSelectorDrawer } from '@/components/shared/EServiceVersionSelectorDrawer'
 import { ProviderEServiceMonitoringArchivingVersionsConsumersTable } from './components/ProviderEServiceMonitoringArchivingVersionsConsumersTable'
+import { formatDateStringNumeric } from '@/utils/format.utils'
 
 const sortByOptions: DateNameSortBy[] = ['DATE_DESC', 'DATE_ASC', 'NAME_ASC', 'NAME_DESC']
 
@@ -90,7 +91,8 @@ const ProviderEServiceMonitoringArchivingVersionsConsumersPage: React.FC = () =>
         }
       : undefined
 
-  const hasSingleVersion = !data?.otherVersions.length
+  const otherVersions = data?.otherVersions || []
+  const hasSingleVersion = otherVersions.length === 0
   const eserviceInformationContainerContent = hasSingleVersion ? (
     `${data?.eservice.name}, V${data?.version}`
   ) : (
@@ -102,7 +104,7 @@ const ProviderEServiceMonitoringArchivingVersionsConsumersPage: React.FC = () =>
     </Stack>
   )
 
-  console.log('isOpen', isOpen)
+  const archivableOn = data ? formatDateStringNumeric(data?.archivableOn) : '-'
 
   return (
     <PageContainer
@@ -134,7 +136,7 @@ const ProviderEServiceMonitoringArchivingVersionsConsumersPage: React.FC = () =>
               isFetching ? (
                 <Skeleton variant="text" sx={{ fontSize: '1rem', width: '200px' }} />
               ) : (
-                (data?.archivableOn ?? '-')
+                archivableOn
               )
             }
           />
@@ -164,6 +166,7 @@ const ProviderEServiceMonitoringArchivingVersionsConsumersPage: React.FC = () =>
           isOpen={isOpen}
           onClose={closeDrawer}
           descriptor={descriptor}
+          otherVersions={otherVersions}
           onVersionChange={(nextDescriptorId) =>
             navigate('PROVIDE_ESERVICE_MONITORING_ARCHIVING_VERSIONS_CONSUMERS', {
               params: { eserviceId, descriptorId: nextDescriptorId },
