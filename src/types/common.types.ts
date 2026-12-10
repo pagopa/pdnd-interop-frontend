@@ -27,6 +27,7 @@ export type PagoPAEnvVars = {
   AVATAR_BASEPATH: string
   SELFCARE_PRODUCT_ID: string
   FEATURE_FLAG_ATTRIBUTE_CERTIFIED_DISCRETE: string
+  FEATURE_FLAG_PRODUCER_DASHBOARD: string
 }
 
 export type ExtendedWindow = Window & {

@@ -1,4 +1,5 @@
 import React from 'react'
+import { FEATURE_FLAG_PRODUCER_DASHBOARD } from '@/config/env'
 import { type InferRouteKey, InteropRouterBuilder } from '@pagopa/interop-fe-commons'
 import { createBrowserRouter, useRouteError } from 'react-router-dom'
 import { Box } from '@mui/material'
@@ -127,6 +128,13 @@ const RouterErrorPage = () => {
   )
 }
 
+const producerDashboardRoute = (element: React.ReactElement) =>
+  FEATURE_FLAG_PRODUCER_DASHBOARD ? { element } : { element: <NotFoundPage /> }
+
+const legacyProducerDashboardConsumerRoute = FEATURE_FLAG_PRODUCER_DASHBOARD
+  ? { redirect: 'PROVIDE_DASHBOARD_CONSUMERS' as const }
+  : { element: <NotFoundPage /> }
+
 export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new InteropRouterBuilder<
   LangCode,
   UserProductRole,
@@ -202,7 +210,7 @@ export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new In
     // Monitoring-origin alias: nested under PROVIDE_ESERVICE_MANAGE so breadcrumbs derive from the URL.
     key: 'PROVIDE_ESERVICE_MONITORING_CONSUMER_DETAIL',
     path: '/erogazione/e-service/:eserviceId/:descriptorId/monitoraggio/fruitori/:consumerId',
-    element: <ProviderDashboardConsumerEServiceDetail origin="monitoring" />,
+    ...producerDashboardRoute(<ProviderDashboardConsumerEServiceDetail origin="monitoring" />),
     public: false,
     hideSideNav: false,
     authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
@@ -210,7 +218,7 @@ export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new In
   .addRoute({
     key: 'PROVIDE_ESERVICE_MONITORING_CONSUMERS',
     path: '/erogazione/e-service/:eserviceId/:descriptorId/monitoraggio/consumi-previsti',
-    element: <ProviderEServiceMonitoringConsumersPage />,
+    ...producerDashboardRoute(<ProviderEServiceMonitoringConsumersPage />),
     public: false,
     hideSideNav: false,
     authLevels: ['admin', 'support', 'api', 'viewer'],
@@ -218,7 +226,7 @@ export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new In
   .addRoute({
     key: 'PROVIDE_DASHBOARD',
     path: '/erogazione/panoramica',
-    element: <ProviderDashboardPage />,
+    ...producerDashboardRoute(<ProviderDashboardPage />),
     public: false,
     hideSideNav: false,
     authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
@@ -226,7 +234,7 @@ export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new In
   .addRoute({
     key: 'PROVIDE_DASHBOARD_CONSUMERS',
     path: '/erogazione/panoramica/fruitori',
-    element: <ProviderDashboardConsumerList />,
+    ...producerDashboardRoute(<ProviderDashboardConsumerList />),
     public: false,
     hideSideNav: false,
     authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
@@ -234,7 +242,7 @@ export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new In
   .addRoute({
     key: 'PROVIDE_DASHBOARD_CONSUMER_DETAIL_LEGACY',
     path: '/erogazione/panoramica/fruitori/dettaglio',
-    redirect: 'PROVIDE_DASHBOARD_CONSUMERS',
+    ...legacyProducerDashboardConsumerRoute,
     public: false,
     hideSideNav: false,
     authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
@@ -242,7 +250,7 @@ export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new In
   .addRoute({
     key: 'PROVIDE_DASHBOARD_CONSUMER_DETAIL',
     path: '/erogazione/panoramica/fruitori/:consumerId',
-    element: <ProviderDashboardConsumerDetail />,
+    ...producerDashboardRoute(<ProviderDashboardConsumerDetail />),
     public: false,
     hideSideNav: false,
     authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
@@ -251,7 +259,7 @@ export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new In
     // Dashboard-origin alias: nested under PROVIDE_DASHBOARD_CONSUMER_DETAIL so breadcrumbs derive from the URL.
     key: 'PROVIDE_DASHBOARD_CONSUMER_ESERVICE_DETAIL',
     path: '/erogazione/panoramica/fruitori/:consumerId/e-service/:eserviceId/:descriptorId',
-    element: <ProviderDashboardConsumerEServiceDetail origin="dashboard" />,
+    ...producerDashboardRoute(<ProviderDashboardConsumerEServiceDetail origin="dashboard" />),
     public: false,
     hideSideNav: false,
     authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
@@ -259,7 +267,7 @@ export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new In
   .addRoute({
     key: 'PROVIDE_SATURATION_RATE',
     path: '/erogazione/panoramica/tasso-di-saturazione',
-    element: <ProviderSaturationRatePage />,
+    ...producerDashboardRoute(<ProviderSaturationRatePage />),
     public: false,
     hideSideNav: false,
     authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
@@ -267,10 +275,10 @@ export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new In
   .addRoute({
     key: 'PROVIDE_ESERVICE_MONITORING_ARCHIVING_VERSIONS_CONSUMERS',
     path: '/erogazione/e-service/:eserviceId/:descriptorId/monitoraggio/versioni-in-archiviazione',
-    element: <ProviderEServiceMonitoringArchivingVersionsConsumersPage />,
+    ...producerDashboardRoute(<ProviderEServiceMonitoringArchivingVersionsConsumersPage />),
     public: false,
     hideSideNav: false,
-    authLevels: ['admin', 'support', 'api', 'viewer'],
+    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
   })
   .addRoute({
     key: 'PROVIDE_ESERVICE_LIST',
