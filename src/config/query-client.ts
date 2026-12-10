@@ -26,10 +26,27 @@ const getHideOverlay = () => useLoadingOverlayStore.getState().hideOverlay
 const getOpenDialog = () => useDialogStore.getState().openDialog
 const getSetErrorData = () => useErrorDataStore.getState().setErrorData
 
-const getBackendErrorLabel = (error: unknown): string | undefined => {
-  if (!isAxiosError<Problem>(error)) return undefined
+const getBackendProblem = (error: unknown): Problem | undefined => {
+  if (error instanceof NotFoundError) return error.problem
+  return isAxiosError<Problem>(error) ? error.response?.data : undefined
+}
 
-  return error.response?.data?.userMessage
+/** Shows the backend `userMessage` when available, otherwise the fallback label. */
+export const showBackendErrorToast = (
+  error: unknown,
+  fallbackLabel?: string,
+  skipDetails = false
+) => {
+  const problem = getBackendProblem(error)
+  const errorToastLabel =
+    (skipDetails ? fallbackLabel : (problem?.userMessage ?? fallbackLabel)) ||
+    configuredI18n.t('error:default.title')
+  const correlationId = problem?.correlationId
+  const errorCode = problem?.errors?.[0]?.code
+  if (correlationId && errorCode) {
+    getSetErrorData()(correlationId, errorCode)
+  }
+  getShowToast()(errorToastLabel, 'error', skipDetails ? undefined : correlationId)
 }
 
 const resolveMeta = (query: {
@@ -55,7 +72,15 @@ const resolveMeta = (query: {
       ? meta.errorToastLabel(error, variables, context)
       : meta.errorToastLabel
 
-  const errorToastLabel = getBackendErrorLabel(error) ?? fallbackLabel
+  const skipErrorToastDetails =
+    typeof meta.skipErrorToastDetails === 'function'
+      ? meta.skipErrorToastDetails(error, variables, context)
+      : meta.skipErrorToastDetails
+
+  const errorToastLabel =
+    (skipErrorToastDetails
+      ? fallbackLabel
+      : (getBackendProblem(error)?.userMessage ?? fallbackLabel)) ?? undefined
 
   const resolveConfirmationDialog = (confirmationDialog: ConfirmationDialogMeta) => {
     const title =
@@ -87,6 +112,7 @@ const resolveMeta = (query: {
     loadingLabel,
     successToastLabel,
     errorToastLabel,
+    skipErrorToastDetails,
     confirmationDialog,
     skipActiveQueriesPolling: meta.skipActiveQueriesPolling,
   }
@@ -198,17 +224,7 @@ mutationCache.config.onError = (error, variables, context, mutation) => {
   if (error instanceof CancellationError) return
 
   const meta = resolveMeta({ mutation, error, variables, context })
-  const errorToastLabel = meta.errorToastLabel || configuredI18n.t('error:default.title')
-  let correlationId
-  let errorCode
-  if (isAxiosError<Problem>(error)) {
-    correlationId = error.response?.data?.correlationId
-    errorCode = error.response?.data?.errors?.[0]?.code
-  }
-  if (correlationId && errorCode) {
-    getSetErrorData()(correlationId, errorCode)
-  }
-  getShowToast()(errorToastLabel, 'error', correlationId)
+  showBackendErrorToast(error, meta.errorToastLabel, meta.skipErrorToastDetails)
 }
 
 mutationCache.config.onSettled = (data, error, variables, context, mutation) => {

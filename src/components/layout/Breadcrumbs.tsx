@@ -1,9 +1,17 @@
 import { useTranslation } from 'react-i18next'
-import { Breadcrumbs as CommonBreadcrumbs, type RouteKey } from '@/router'
+import {
+  Breadcrumbs as CommonBreadcrumbs,
+  PARENT_QUERY_PARAMS_STATE_KEY,
+  type RouteKey,
+} from '@/router'
 import { useCurrentRoute } from '@/router/hooks/useCurrentRoute'
 import type sharedComponentsNs from '@/static/locales/en/shared-components.json'
 
-export function Breadcrumbs() {
+type BreadcrumbsProps = {
+  routeLabelOverrides?: Partial<Record<RouteKey, string | false>>
+}
+
+export function Breadcrumbs({ routeLabelOverrides }: BreadcrumbsProps) {
   const { t } = useTranslation('shared-components')
   const routeLabels = t('routeLabels', {
     returnObjects: true,
@@ -76,11 +84,19 @@ export function Breadcrumbs() {
       routeKey === 'SUBSCRIBE_RISK_ANALYSIS_LIST'
         ? false
         : routeLabels.SUBSCRIBE_RISK_ANALYSIS_LIST,
-    SUBSCRIBE_RISK_ANALYSIS_INFO_COMPILE:
-      routeKey === 'SUBSCRIBE_RISK_ANALYSIS_APPROVAL'
-        ? false
-        : routeLabels.SUBSCRIBE_RISK_ANALYSIS_INFO_COMPILE,
+    SUBSCRIBE_RISK_ANALYSIS_INFO_COMPILE: [
+      'SUBSCRIBE_RISK_ANALYSIS_APPROVAL',
+      'SUBSCRIBE_RISK_ANALYSIS_DETAILS',
+    ].includes(routeKey)
+      ? false
+      : routeLabels.SUBSCRIBE_RISK_ANALYSIS_INFO_COMPILE,
+    ...routeLabelOverrides,
   }
 
-  return <CommonBreadcrumbs routeLabels={labels} />
+  return (
+    <CommonBreadcrumbs
+      parentQueryParamsStateKey={PARENT_QUERY_PARAMS_STATE_KEY}
+      routeLabels={labels}
+    />
+  )
 }

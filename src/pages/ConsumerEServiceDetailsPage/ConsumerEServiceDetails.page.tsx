@@ -1,30 +1,31 @@
 import React from 'react'
 import { EServiceQueries } from '@/api/eservice'
-import useGetEServiceConsumerActions from '@/hooks/useGetEServiceConsumerActions'
-import { useParams } from '@/router'
+import { useNavigate, useParams } from '@/router'
 import { useTranslation } from 'react-i18next'
-import { Tab } from '@mui/material'
+import { Tab, useTheme } from '@mui/material'
 import { useTrackPageViewEvent } from '@/config/tracking'
 import { useQuery } from '@tanstack/react-query'
-import { DelegationQueries } from '@/api/delegation'
-import { AuthHooks } from '@/api/auth'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import { useActiveTab } from '@/hooks/useActiveTab'
-import ConsumerEServiceDetailsTab from './components/ConsumerEServiceDetailsTab/ConsumerEServiceDetailsTab'
-import ConsumerLinkedPurposeTemplatesTab from './components/ConsumerLinkedPurposeTemplatesTab.tsx/ConsumerLinkedPurposeTemplatesTab'
 import { useMarkNotificationsAsRead } from '@/hooks/useMarkNotificationsAsRead'
 import { NewPageContainer } from '@/components/layout/containers/NewPageContainer'
 import { useDialog } from '@/stores'
 import { getViewLatestVersionTargetId, isDescriptorPendingArchiving } from '@/utils/eservice.utils'
-import { ConsumerEServiceDetailsAlerts } from './components/ConsumerEServiceDetailsTab/ConsumerEServiceDetailsAlerts'
-import { useRequesterEserviceAgreement } from './hooks/useRequesterEserviceAgreement'
+import { ConsumerEServiceDetailsAlerts } from './components/ConsumerEServiceDetailsAlerts'
+import GeneralInfoTab from './components/GeneralInfoTab'
+import PurposeTemplatesTab from './components/PurposeTemplatesTab'
+import TechnicalSpecsTab from './components/TechnicalSpecsTab'
+import EntryRequirementsTab from './components/EntryRequirementsTab'
+import ReplayCircleFilledIcon from '@mui/icons-material/ReplayCircleFilled'
+import { useActions } from './hooks/useActions'
 
 const ConsumerEServiceDetailsPage: React.FC = () => {
-  const { t } = useTranslation('eservice', { keyPrefix: 'read' })
+  const { t } = useTranslation('eservice', { keyPrefix: 'consumer.detail' })
   const { eserviceId, descriptorId } = useParams<'SUBSCRIBE_CATALOG_VIEW'>()
-  const { jwt, isReviewer } = AuthHooks.useJwt()
+  const theme = useTheme()
+  const navigate = useNavigate()
 
-  const { activeTab, updateActiveTab } = useActiveTab('eserviceDetail')
+  const { activeTab, updateActiveTab } = useActiveTab('generalInfo')
   const { openDialog } = useDialog()
 
   const { data: descriptor } = useQuery(
@@ -33,68 +34,37 @@ const ConsumerEServiceDetailsPage: React.FC = () => {
 
   useMarkNotificationsAsRead(`${eserviceId}/${descriptorId}`)
 
-  const { data: delegators } = useQuery({
-    ...DelegationQueries.getConsumerDelegators({
-      limit: 50,
-      offset: 0,
-      eserviceIds: [eserviceId],
-    }),
-    enabled: Boolean(jwt?.organizationId) && !isReviewer,
-    select: ({ results }) => results ?? [],
-  })
-
-  const { data: delegations = [] } = useQuery({
-    ...DelegationQueries.getList({
-      limit: 50,
-      offset: 0,
-      eserviceIds: [eserviceId],
-      kind: 'DELEGATED_CONSUMER',
-      states: ['ACTIVE'],
-      delegatorIds: [jwt?.organizationId as string],
-    }),
-    enabled: Boolean(jwt?.organizationId) && !isReviewer,
-    select: ({ results }) => results ?? [],
-  })
-
-  const isDelegator = delegations.length > 0
-
   const viewLatestVersionTargetId = React.useMemo(
     () => getViewLatestVersionTargetId(descriptor?.eservice.descriptors, descriptorId, 'consumer'),
     [descriptor?.eservice.descriptors, descriptorId]
   )
 
-  const requesterEserviceAgreement = useRequesterEserviceAgreement({
-    eserviceId,
-    activeDescriptorId: descriptor?.eservice.activeDescriptor?.id,
-    requesterTenantId: jwt?.organizationId,
-    isReviewer,
-  })
-
-  const { primaryAction, secondaryAction, menuActions, headerInfoActions } =
-    useGetEServiceConsumerActions(
-      descriptor,
-      delegators,
-      isDelegator,
-      viewLatestVersionTargetId,
-      requesterEserviceAgreement
-    )
+  const { primary, secondary, menu } = useActions()
 
   useTrackPageViewEvent('INTEROP_CATALOG_READ', {
     eserviceId: descriptor?.eservice.id,
     descriptorId: descriptor?.id,
   })
 
+  const handleViewLatestVersion = () => {
+    if (descriptor && viewLatestVersionTargetId) {
+      navigate('SUBSCRIBE_CATALOG_VIEW', {
+        params: { eserviceId: descriptor?.eservice.id, descriptorId: viewLatestVersionTargetId },
+      })
+    }
+  }
+
   return (
     <NewPageContainer
       title={descriptor?.eservice.name || ''}
-      primaryAction={primaryAction}
-      secondaryAction={secondaryAction}
-      menuActions={menuActions}
+      primaryAction={primary}
+      secondaryAction={secondary}
+      menuActions={menu}
       isLoading={!descriptor}
       infoSection={
         descriptor
           ? {
-              label: t('versionHeaderLabel'),
+              label: t('version'),
               shortcut: {
                 type: 'button',
                 label: descriptor.version,
@@ -108,7 +78,15 @@ const ConsumerEServiceDetailsPage: React.FC = () => {
                     routeKey: 'SUBSCRIBE_CATALOG_VIEW',
                   }),
               },
-              actions: headerInfoActions,
+              actions: viewLatestVersionTargetId
+                ? [
+                    {
+                      action: handleViewLatestVersion,
+                      label: t('actions.version.change'),
+                      icon: ReplayCircleFilledIcon,
+                    },
+                  ]
+                : [],
               statusChip: {
                 for: 'descriptor',
                 state: descriptor.state,
@@ -127,29 +105,41 @@ const ConsumerEServiceDetailsPage: React.FC = () => {
           : undefined
       }
     >
-      <ConsumerEServiceDetailsAlerts descriptor={descriptor} />
-      {isReviewer ? (
-        <ConsumerEServiceDetailsTab />
-      ) : (
-        <TabContext value={activeTab}>
-          <TabList
-            onChange={updateActiveTab}
-            aria-label={t('tabs.ariaLabelEserviceDetail')}
-            variant="fullWidth"
-          >
-            <Tab label={t('tabs.eserviceDetail')} value="eserviceDetail" />
-            <Tab label={t('tabs.purposeTemplate')} value="linkedPurposeTemplates" />
-          </TabList>
+      <ConsumerEServiceDetailsAlerts
+        descriptor={descriptor}
+        updateTab={(tab: string) => updateActiveTab({}, tab)}
+      />
+      <TabContext value={activeTab}>
+        <TabList
+          sx={{
+            '& .MuiTab-root.Mui-selected': {
+              color: theme.colors.blue[500],
+              borderBottomColor: theme.colors.blue[500],
+            },
+          }}
+          onChange={updateActiveTab}
+          aria-label={t('tabs.ariaLabel')}
+          variant="fullWidth"
+        >
+          <Tab label={t('tabs.generalInfo')} value="generalInfo" />
+          <Tab label={t('tabs.entryRequirements')} value="entryRequirements" />
+          <Tab label={t('tabs.technicalSpecs')} value="technicalSpecs" />
+          <Tab label={t('tabs.purposeTemplates')} value="purposeTemplates" />
+        </TabList>
 
-          <TabPanel value="eserviceDetail">
-            <ConsumerEServiceDetailsTab delegators={delegators} />
-          </TabPanel>
-
-          <TabPanel value="linkedPurposeTemplates">
-            <ConsumerLinkedPurposeTemplatesTab />
-          </TabPanel>
-        </TabContext>
-      )}
+        <TabPanel value="generalInfo">
+          <GeneralInfoTab />
+        </TabPanel>
+        <TabPanel value="entryRequirements">
+          <EntryRequirementsTab />
+        </TabPanel>
+        <TabPanel value="technicalSpecs">
+          <TechnicalSpecsTab />
+        </TabPanel>
+        <TabPanel value="purposeTemplates">
+          <PurposeTemplatesTab />
+        </TabPanel>
+      </TabContext>
     </NewPageContainer>
   )
 }

@@ -238,9 +238,9 @@
   },
   "dialogRequestRiskAnalysisCompilation": {
     "title": "Richiedi compilazione e approvazione",
-    "description_one": "Se confermi, assegnerai la compilazione e l'approvazione dell'analisi del rischio a {{reviewerNames}}.",
-    "description_other": "Se confermi, assegnerai la compilazione e l'approvazione dell'analisi del rischio a {{reviewerNames}}.",
-    "descriptionWithRiskAnalysis": "Se confermi, assegnerai la compilazione e l’approvazione dell’analisi del rischio a {{reviewerNames}} e perderai tutte le informazioni dell’analisi del rischio già compilate."
+    "description_one": "Se confermi, assegnerai la compilazione e l'approvazione dell'analisi del rischio a <strong>{{reviewerNames}}</strong>.",
+    "description_other": "Se confermi, assegnerai la compilazione e l'approvazione dell'analisi del rischio a <strong>{{reviewerNames}}</strong>.",
+    "descriptionWithRiskAnalysis": "Se confermi, assegnerai la compilazione e l’approvazione dell’analisi del rischio a <strong>{{reviewerNames}}</strong> e perderai tutte le informazioni dell’analisi del rischio già compilate."
   },
   "dialogRejectDelegatedVersionDraft": {
     "title": "Rifiuta pubblicazione",
@@ -625,6 +625,15 @@
     "PROVIDE_ESERVICE_SUMMARY": "Riepilogo",
     "PROVIDE_ESERVICE_EDIT": "Modifica e-service",
     "PROVIDE_ESERVICE_MANAGE": "Gestisci e-service",
+    "PROVIDE_DASHBOARD": "Panoramica",
+    "PROVIDE_DASHBOARD_CONSUMERS": "Lista fruitori",
+    "PROVIDE_DASHBOARD_CONSUMER_DETAIL": "Dettaglio fruitore",
+    "PROVIDE_DASHBOARD_CONSUMER_DETAIL_LEGACY": "Dettaglio fruitore",
+    "PROVIDE_SATURATION_RATE": "Consumi previsti",
+    "PROVIDE_DASHBOARD_CONSUMER_ESERVICE_DETAIL": "Consumi previsti e finalità",
+    "PROVIDE_ESERVICE_MONITORING_CONSUMER_DETAIL": "Consumi previsti e finalità",
+    "PROVIDE_ESERVICE_MONITORING_CONSUMERS": "Consumi previsti per fruitore",
+    "PROVIDE_ESERVICE_MONITORING_ARCHIVING_VERSIONS_CONSUMERS": "Visualizza versioni",
     "PROVIDE_ESERVICE_LIST": "I miei e-service",
     "PROVIDE_AGREEMENT_READ": "Gestisci richiesta",
     "PROVIDE_AGREEMENT_LIST": "Richieste ricevute",
@@ -633,6 +642,7 @@
     "PROVIDE": "Erogazione",
     "SUBSCRIBE_CATALOG_VIEW": "Visualizza e-service",
     "SUBSCRIBE_CATALOG_LIST": "Catalogo e-service",
+    "SUBSCRIBE_ESERVICE_TEMPLATE_INSTANCES_GROUP": "Visualizza raccolta",
     "SUBSCRIBE_PURPOSE_CREATE": "Crea finalità",
     "SUBSCRIBE_PURPOSE_EDIT": "Modifica finalità",
     "SUBSCRIBE_PURPOSE_SUMMARY": "Crea finalità",

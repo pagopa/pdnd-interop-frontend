@@ -5,6 +5,10 @@ import { Box } from '@mui/material'
 import {
   PartyRegistryPage,
   ConsumerEServiceCatalogPage,
+  ProviderDashboardPage,
+  ProviderDashboardConsumerList,
+  ProviderDashboardConsumerDetail,
+  ProviderDashboardConsumerEServiceDetail,
   ProviderEServiceListPage,
   ProviderAgreementsListPage,
   ConsumerAgreementsListPage,
@@ -57,6 +61,7 @@ import {
   PublishThankYouPage,
   ConsumerPurposePublishThankYouPage,
   ErrorPage,
+  ConsumerEServiceTemplateInstancesGroupPage,
 } from '@/pages'
 import RoutesWrapper from './components/RoutesWrapper'
 import type { LangCode } from '@/types/common.types'
@@ -82,7 +87,10 @@ import RiskAnalysisRejectThankYouPage from '@/pages/RiskAnalysisRejectThankYouPa
 
 import { z } from 'zod'
 import { AuthHooks } from '@/api/auth'
+import { ProviderSaturationRatePage } from '@/pages/ProviderSaturationRatePage'
+import ProviderEServiceMonitoringConsumersPage from '@/pages/ProviderEServiceMonitoringConsumersPage/ProviderEServiceMonitoringConsumers.page'
 import { isLocalIdentitySelectionEnabled } from '@/config/local-development'
+import { ProviderEServiceMonitoringArchivingVersionsConsumersPage } from '@/pages/ProviderEServiceMonitoringArchivingVersionsConsumersPage'
 
 const languages = ['it', 'en'] as const
 export const AllowedLanguage = z.enum(languages)
@@ -191,6 +199,80 @@ export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new In
     authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
   })
   .addRoute({
+    // Monitoring-origin alias: nested under PROVIDE_ESERVICE_MANAGE so breadcrumbs derive from the URL.
+    key: 'PROVIDE_ESERVICE_MONITORING_CONSUMER_DETAIL',
+    path: '/erogazione/e-service/:eserviceId/:descriptorId/monitoraggio/fruitori/:consumerId',
+    element: <ProviderDashboardConsumerEServiceDetail origin="monitoring" />,
+    public: false,
+    hideSideNav: false,
+    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+  })
+  .addRoute({
+    key: 'PROVIDE_ESERVICE_MONITORING_CONSUMERS',
+    path: '/erogazione/e-service/:eserviceId/:descriptorId/monitoraggio/consumi-previsti',
+    element: <ProviderEServiceMonitoringConsumersPage />,
+    public: false,
+    hideSideNav: false,
+    authLevels: ['admin', 'support', 'api', 'viewer'],
+  })
+  .addRoute({
+    key: 'PROVIDE_DASHBOARD',
+    path: '/erogazione/panoramica',
+    element: <ProviderDashboardPage />,
+    public: false,
+    hideSideNav: false,
+    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+  })
+  .addRoute({
+    key: 'PROVIDE_DASHBOARD_CONSUMERS',
+    path: '/erogazione/panoramica/fruitori',
+    element: <ProviderDashboardConsumerList />,
+    public: false,
+    hideSideNav: false,
+    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+  })
+  .addRoute({
+    key: 'PROVIDE_DASHBOARD_CONSUMER_DETAIL_LEGACY',
+    path: '/erogazione/panoramica/fruitori/dettaglio',
+    redirect: 'PROVIDE_DASHBOARD_CONSUMERS',
+    public: false,
+    hideSideNav: false,
+    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+  })
+  .addRoute({
+    key: 'PROVIDE_DASHBOARD_CONSUMER_DETAIL',
+    path: '/erogazione/panoramica/fruitori/:consumerId',
+    element: <ProviderDashboardConsumerDetail />,
+    public: false,
+    hideSideNav: false,
+    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+  })
+  .addRoute({
+    // Dashboard-origin alias: nested under PROVIDE_DASHBOARD_CONSUMER_DETAIL so breadcrumbs derive from the URL.
+    key: 'PROVIDE_DASHBOARD_CONSUMER_ESERVICE_DETAIL',
+    path: '/erogazione/panoramica/fruitori/:consumerId/e-service/:eserviceId/:descriptorId',
+    element: <ProviderDashboardConsumerEServiceDetail origin="dashboard" />,
+    public: false,
+    hideSideNav: false,
+    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+  })
+  .addRoute({
+    key: 'PROVIDE_SATURATION_RATE',
+    path: '/erogazione/panoramica/tasso-di-saturazione',
+    element: <ProviderSaturationRatePage />,
+    public: false,
+    hideSideNav: false,
+    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+  })
+  .addRoute({
+    key: 'PROVIDE_ESERVICE_MONITORING_ARCHIVING_VERSIONS_CONSUMERS',
+    path: '/erogazione/e-service/:eserviceId/:descriptorId/monitoraggio/versioni-in-archiviazione',
+    element: <ProviderEServiceMonitoringArchivingVersionsConsumersPage />,
+    public: false,
+    hideSideNav: false,
+    authLevels: ['admin', 'support', 'api', 'viewer'],
+  })
+  .addRoute({
     key: 'PROVIDE_ESERVICE_LIST',
     path: '/erogazione/e-service',
     element: <ProviderEServiceListPage />,
@@ -242,6 +324,14 @@ export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new In
     key: 'SUBSCRIBE_CATALOG_LIST',
     path: '/catalogo-e-service',
     element: <ConsumerEServiceCatalogPage />,
+    public: false,
+    hideSideNav: false,
+    authLevels: ['admin', 'support', 'security', 'api', 'reviewer', 'viewer'],
+  })
+  .addRoute({
+    key: 'SUBSCRIBE_ESERVICE_TEMPLATE_INSTANCES_GROUP',
+    path: '/catalogo-e-service/:templateInstancesGroupId',
+    element: <ConsumerEServiceTemplateInstancesGroupPage />,
     public: false,
     hideSideNav: false,
     authLevels: ['admin', 'support', 'security', 'api', 'reviewer', 'viewer'],

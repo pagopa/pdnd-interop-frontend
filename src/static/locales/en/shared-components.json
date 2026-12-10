@@ -238,9 +238,9 @@
   },
   "dialogRequestRiskAnalysisCompilation": {
     "title": "Request compilation and approval",
-    "description_one": "If you confirm, you will assign the compilation and approval of the risk analysis to {{reviewerNames}}.",
-    "description_other": "If you confirm, you will assign the compilation and approval of the risk analysis to {{reviewerNames}}.",
-    "descriptionWithRiskAnalysis": "If you confirm, you will assign the compilation and approval of the risk analysis to {{reviewerNames}} and lose all the risk analysis information already entered."
+    "description_one": "If you confirm, you will assign the compilation and approval of the risk analysis to <strong>{{reviewerNames}}</strong>.",
+    "description_other": "If you confirm, you will assign the compilation and approval of the risk analysis to <strong>{{reviewerNames}}</strong>.",
+    "descriptionWithRiskAnalysis": "If you confirm, you will assign the compilation and approval of the risk analysis to <strong>{{reviewerNames}}</strong> and lose all the risk analysis information already entered."
   },
   "dialogRejectDelegatedVersionDraft": {
     "title": "Reject Publication",
@@ -623,6 +623,15 @@
     "PROVIDE_ESERVICE_SUMMARY": "Summary",
     "PROVIDE_ESERVICE_EDIT": "Edit E-service",
     "PROVIDE_ESERVICE_MANAGE": "View E-service",
+    "PROVIDE_DASHBOARD": "Dashboard",
+    "PROVIDE_DASHBOARD_CONSUMERS": "Consumer list",
+    "PROVIDE_DASHBOARD_CONSUMER_DETAIL": "Consumer detail",
+    "PROVIDE_DASHBOARD_CONSUMER_DETAIL_LEGACY": "Consumer detail",
+    "PROVIDE_SATURATION_RATE": "Projected consumption",
+    "PROVIDE_DASHBOARD_CONSUMER_ESERVICE_DETAIL": "Projected consumption and purposes",
+    "PROVIDE_ESERVICE_MONITORING_CONSUMER_DETAIL": "Projected consumption and purposes",
+    "PROVIDE_ESERVICE_MONITORING_CONSUMERS": "Projected consumption",
+    "PROVIDE_ESERVICE_MONITORING_ARCHIVING_VERSIONS_CONSUMERS": "View versions",
     "PROVIDE_ESERVICE_LIST": "My E-services",
     "PROVIDE_AGREEMENT_READ": "Manage Request",
     "PROVIDE_AGREEMENT_LIST": "Received Requests",
@@ -631,6 +640,7 @@
     "PROVIDE": "Producing",
     "SUBSCRIBE_CATALOG_VIEW": "View E-service",
     "SUBSCRIBE_CATALOG_LIST": "E-service Catalog",
+    "SUBSCRIBE_ESERVICE_TEMPLATE_INSTANCES_GROUP": "View collection",
     "SUBSCRIBE_PURPOSE_CREATE": "Create Purpose",
     "SUBSCRIBE_PURPOSE_EDIT": "Edit Purpose",
     "SUBSCRIBE_PURPOSE_SUMMARY": "Create Purpose",
