@@ -20,8 +20,9 @@ import type {
   GetProducerEServiceMonitoringArchivingAgreementsParams,
 } from '../api.generatedTypes'
 import type { MonitoringConsumerPurposes } from './producer.types'
-import type { GetProducerEServiceMonitoringSaturationRequest } from '@/types/monitoring.types'
-import { withDefaultEServiceMonitoringSaturationParams } from '@/utils/monitoring.utils'
+import {
+  type GetProducerEServiceMonitoringSaturationRequest,
+} from '@/types/monitoring.types'
 
 async function getDashboard(): Promise<ProducerDashboard> {
   const response = await axiosInstance.get<ProducerDashboard>(
@@ -110,19 +111,14 @@ async function getEServiceMonitoringArchiving({
 async function getEServiceMonitoringSaturation({
   eserviceId,
   descriptorId,
-  ...params
+  offset = 0,
+  limit = 5,
+  sortBy = 'PERCENTAGE_DESC',
+  q,
 }: GetProducerEServiceMonitoringSaturationRequest): Promise<ProducerEServiceMonitoringSaturation> {
-  const resolvedParams = withDefaultEServiceMonitoringSaturationParams({
-    eserviceId,
-    descriptorId,
-    ...params,
-  })
-  const { offset, limit, sortBy, q } = resolvedParams
-  const requestParams = { offset, limit, sortBy, ...(q !== undefined ? { q } : {}) }
-
   const response = await axiosInstance.get<ProducerEServiceMonitoringSaturation>(
     `${BACKEND_FOR_FRONTEND_URL}/producers/eservices/${eserviceId}/descriptors/${descriptorId}/monitoring/saturation`,
-    { params: requestParams }
+    { params: { offset, limit, sortBy, ...(q !== undefined ? { q } : {}) } }
   )
   return response.data
 }

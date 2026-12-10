@@ -14,7 +14,6 @@ import {
 import { routes, useNavigate } from '@/router'
 import { ProviderDashboardSaturationTable } from './components/ProviderDashboardSaturationTable'
 import { ProviderDashboardArchivingTable } from './components/ProviderDashboardArchivingTable'
-import { usePagination } from '@/hooks/usePagination'
 import type { UserProductRole } from '@/types/party.types'
 
 type DashboardDestination =
@@ -35,29 +34,18 @@ export default function ProviderDashboardPage() {
     ...ProducerQueries.getDashboardConsumers({ offset: 0, limit: 1 }),
     refetchInterval: 60_000,
   })
-  const { paginationParams, paginationProps, getTotalPageCount } = usePagination({
-    limit: 5,
-    limitOptions: [5, 10, 15],
-  })
+
   const saturation = useQuery({
     ...ProducerQueries.getDashboardSaturation({
-      ...paginationParams,
       sortBy: 'PERCENTAGE_DESC',
+      offset: 0,
+      limit: 5,
     }),
     refetchInterval: 60_000,
     placeholderData: keepPreviousData,
     throwOnError: false,
   })
-  const saturationPagination =
-    saturation.data && saturation.data.pagination.totalCount > 0
-      ? {
-          page: paginationProps.page,
-          onChange: (_: React.ChangeEvent<unknown>, page: number) =>
-            paginationProps.onPageChange(page),
-          count: getTotalPageCount(saturation.data.pagination.totalCount),
-          itemsPerPageOptions: paginationProps.itemsPerPageOptions,
-        }
-      : undefined
+
 
   const linkAction = (
     destination: DashboardDestination,
@@ -243,7 +231,6 @@ export default function ProviderDashboardPage() {
           <ProviderDashboardSaturationTable
             dashboard
             saturationItems={saturation.data?.results ?? []}
-            pagination={saturationPagination}
             isLoading={saturation.isPending}
             isFetching={saturation.isFetching}
             isError={saturation.isError}

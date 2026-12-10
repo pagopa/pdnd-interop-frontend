@@ -121,7 +121,6 @@ export function ProviderDashboardArchivingTable() {
           columns={columns}
           rows={data?.results ?? []}
           isLoading={isPending}
-          pagination={pagination}
           getRowId={(row, index) => `${row.eservice.id}-${row.descriptorId ?? 'eservice'}-${index}`}
           desktopTableProps={{ 'aria-label': t('columns.eservice'), 'aria-busy': isFetching }}
           mobileTableProps={{ 'aria-label': t('columns.eservice'), 'aria-busy': isFetching }}

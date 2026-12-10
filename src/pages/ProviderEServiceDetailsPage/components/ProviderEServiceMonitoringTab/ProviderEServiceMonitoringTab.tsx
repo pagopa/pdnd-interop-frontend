@@ -63,16 +63,6 @@ export function ProviderEServiceMonitoringTab({
     throwOnError: false,
   })
 
-  const tablePagination =
-    data && data.pagination.totalCount > 0
-      ? {
-          page: paginationProps.page,
-          onChange: (_: React.ChangeEvent<unknown>, page: number) =>
-            paginationProps.onPageChange(page),
-          count: getTotalPageCount(data.pagination.totalCount),
-          itemsPerPageOptions: paginationProps.itemsPerPageOptions,
-        }
-      : undefined
 
   const canViewAgreements = routes.PROVIDE_AGREEMENT_LIST.authLevels.some((role) =>
     currentRoles.includes(role)
@@ -310,7 +300,6 @@ export function ProviderEServiceMonitoringTab({
             isFetching={isFetching}
             isError={isError}
             onRetry={() => refetch()}
-            pagination={tablePagination}
           />
           {data && data.pagination.totalCount !== 0 && (
             <Stack spacing={0.5} alignItems="flex-start" sx={{ mt: 2 }}>
