@@ -3573,7 +3573,7 @@ export interface ProducerEServiceMonitoringConsumerPurposesItem {
   suspendedByConsumer?: boolean;
   suspendedByProducer?: boolean;
   /** @format date-time */
-  updatedAt: string;
+  submittedAt: string;
   hasPendingQuotaChange: boolean;
 }
 

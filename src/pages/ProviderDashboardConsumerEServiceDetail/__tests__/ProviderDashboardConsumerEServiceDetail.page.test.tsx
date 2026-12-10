@@ -27,6 +27,7 @@ import itFilters from '@/static/locales/it/filters.json'
 import enFilters from '@/static/locales/en/filters.json'
 import itPurpose from '@/static/locales/it/purpose.json'
 import enPurpose from '@/static/locales/en/purpose.json'
+import { formatDateStringNumeric } from '@/utils/format.utils'
 
 vi.unmock('react-i18next')
 vi.mock('@/api/producer/producer.services', () => ({
@@ -97,7 +98,7 @@ const buildResponse = (
             title: 'Finalità Roma',
             dailyCalls: 10,
             state: 'ACTIVE',
-            updatedAt: '2025-02-01T10:00:00Z',
+            submittedAt: '2025-02-01T10:00:00Z',
             hasPendingQuotaChange: false,
           },
         ]
@@ -107,7 +108,7 @@ const buildResponse = (
             title: 'Verifica residenza',
             dailyCalls: 1200,
             state: 'ACTIVE',
-            updatedAt: '2025-03-01T10:00:00Z',
+            submittedAt: '2025-03-01T10:00:00Z',
             hasPendingQuotaChange: false,
           },
           {
@@ -116,7 +117,7 @@ const buildResponse = (
             dailyCalls: 300,
             state: 'SUSPENDED',
             suspendedByConsumer: true,
-            updatedAt: '2025-02-01T10:00:00Z',
+            submittedAt: '2025-02-01T10:00:00Z',
             hasPendingQuotaChange: false,
           },
         ],
@@ -281,9 +282,10 @@ describe('ProviderDashboardConsumerEServiceDetail', () => {
       labels.columns.title,
       labels.columns.dailyCalls,
       labels.columns.state,
-      labels.columns.updatedAt,
+      labels.columns.submittedAt,
     ])
     expect(within(table).getAllByRole('row')).toHaveLength(3)
+    expect(within(table).getByText(formatDateStringNumeric('2025-03-01T10:00:00Z'))).toBeVisible()
 
     //TODO FOR NOW I COMMENT THE EXPORT BUTTON TESTS
 
@@ -648,6 +650,30 @@ describe('ProviderDashboardConsumerEServiceDetail', () => {
       await waitFor(() => expect(trigger).toHaveFocus())
     }
   )
+
+  it('renders request dates from submittedAt rather than a legacy updatedAt value', async () => {
+    getPurposes.mockImplementation(async (params) => {
+      const response = buildResponse(params)
+      return {
+        ...response,
+        results: response.results.map((purpose) => ({
+          ...purpose,
+          updatedAt: '2024-06-15T12:00:00Z',
+        })),
+      }
+    })
+    await renderPage()
+    const table = await screen.findByRole('table')
+    const row = within(table).getByText('Verifica residenza').closest('tr')!
+    expect(within(row).getAllByRole('cell')[3]).toHaveTextContent(
+      formatDateStringNumeric('2025-03-01T10:00:00Z')
+    )
+    expect(within(row).queryByText(formatDateStringNumeric('2024-06-15T12:00:00Z'))).toBeNull()
+    const otherRow = within(table).getByText('Controllo ISEE').closest('tr')!
+    expect(within(otherRow).getAllByRole('cell')[3]).toHaveTextContent(
+      formatDateStringNumeric('2025-02-01T10:00:00Z')
+    )
+  })
 
   it('changes sort and resets the page', async () => {
     const user = userEvent.setup()

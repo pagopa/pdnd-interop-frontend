@@ -393,7 +393,7 @@ function buildMockConsumerPurposes(
       title: `Consultazione ${consumerName} ${index + 1}`,
       dailyCalls: 1000 * (index + 1),
       state: 'ACTIVE',
-      updatedAt: new Date(Date.UTC(2026, 10, 15 - index)).toISOString(),
+      submittedAt: new Date(Date.UTC(2026, 10, 15 - index)).toISOString(),
       hasPendingQuotaChange: hasPendingQuotaChange && index === 0,
     })
   )
@@ -405,7 +405,7 @@ function buildMockConsumerPurposes(
       title: `${state === 'DRAFT' ? 'Bozza' : state === 'SUSPENDED' ? 'Sospesa' : 'Archiviata'} ${consumerName}`,
       dailyCalls: 0,
       state,
-      updatedAt: new Date(Date.UTC(2026, 10, 12 - index)).toISOString(),
+      submittedAt: new Date(Date.UTC(2026, 10, 12 - index)).toISOString(),
       hasPendingQuotaChange: false,
     }))
   )
@@ -417,7 +417,7 @@ function buildMockConsumerPurposes(
       title: `Nuova finalità ${consumerName}`,
       dailyCalls: waitingForApprovalDailyCalls,
       state: 'WAITING_FOR_APPROVAL',
-      updatedAt: new Date(Date.UTC(2026, 10, 16)).toISOString(),
+      submittedAt: new Date(Date.UTC(2026, 10, 16)).toISOString(),
       hasPendingQuotaChange: false,
     })
   }
@@ -507,7 +507,7 @@ export function getMockProducerEServiceMonitoringConsumerPurposes(
     let comparison: number
     switch (sortBy as DateNameSortBy) {
       case 'DATE_ASC':
-        comparison = a.updatedAt.localeCompare(b.updatedAt)
+        comparison = a.submittedAt.localeCompare(b.submittedAt)
         break
       case 'NAME_ASC':
         comparison = nameComparison
@@ -516,7 +516,7 @@ export function getMockProducerEServiceMonitoringConsumerPurposes(
         comparison = -nameComparison
         break
       default:
-        comparison = b.updatedAt.localeCompare(a.updatedAt)
+        comparison = b.submittedAt.localeCompare(a.submittedAt)
     }
     return comparison || nameComparison || a.purposeId.localeCompare(b.purposeId)
   })

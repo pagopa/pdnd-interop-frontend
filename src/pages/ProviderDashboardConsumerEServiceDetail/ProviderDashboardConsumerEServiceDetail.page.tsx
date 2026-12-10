@@ -204,9 +204,9 @@ export default function ProviderDashboardConsumerEServiceDetail({
       ),
     },
     {
-      id: 'updatedAt',
-      header: t('columns.updatedAt'),
-      renderCell: (row) => formatDateStringNumeric(row.updatedAt),
+      id: 'submittedAt',
+      header: t('columns.submittedAt'),
+      renderCell: (row) => formatDateStringNumeric(row.submittedAt),
     },
     {
       id: 'actions',

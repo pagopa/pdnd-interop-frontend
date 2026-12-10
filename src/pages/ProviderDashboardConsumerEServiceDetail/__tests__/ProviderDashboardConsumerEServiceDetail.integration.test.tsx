@@ -21,6 +21,7 @@ import { ProducerServices } from '@/api/producer'
 import axiosInstance from '@/config/axios'
 import type * as Env from '@/config/env'
 import { mockUseJwt } from '@/utils/testing.utils'
+import { formatDateStringNumeric } from '@/utils/format.utils'
 import ProviderDashboardConsumerEServiceDetail from '../ProviderDashboardConsumerEServiceDetail.page'
 import ProviderDashboardConsumerDetail from '@/pages/ProviderDashboardConsumerDetail/ProviderDashboardConsumerDetail.page'
 import { ProviderEServiceMonitoringConsumersTable } from '@/pages/ProviderEServiceDetailsPage/components/ProviderEServiceMonitoringTab/ProviderEServiceMonitoringConsumersTable'
@@ -240,7 +241,7 @@ const buildPagedResponse = (
     title: `Finalità ${String(index + 1).padStart(2, '0')}`,
     dailyCalls: 100,
     state: (index % 3 === 0 ? 'SUSPENDED' : 'ACTIVE') as 'SUSPENDED' | 'ACTIVE',
-    updatedAt: '2026-01-01T00:00:00Z',
+    submittedAt: '2026-01-01T00:00:00Z',
     hasPendingQuotaChange: false,
   })).filter((purpose) => !params.states?.length || params.states.includes(purpose.state))
   return {
@@ -950,6 +951,46 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 
+  it('orders rendered purposes by submittedAt in both date directions', async () => {
+    const params = {
+      eserviceId: ESERVICE.id,
+      descriptorId: DESCRIPTOR_ID,
+      consumerId: LAZIO.id,
+      offset: 0,
+      limit: 10,
+      includeArchived: false,
+    }
+    const descending = getMockProducerEServiceMonitoringConsumerPurposes(params).results
+    const ascending = getMockProducerEServiceMonitoringConsumerPurposes({
+      ...params,
+      sortBy: 'DATE_ASC',
+    }).results
+    expect(descending.length).toBeGreaterThan(1)
+    expect(new Set(descending.map((purpose) => purpose.submittedAt)).size).toBeGreaterThan(1)
+    expect(descending.map((purpose) => purpose.submittedAt)).toEqual(
+      descending
+        .map((purpose) => purpose.submittedAt)
+        .sort()
+        .reverse()
+    )
+    expect(ascending.map((purpose) => purpose.submittedAt)).toEqual(
+      ascending.map((purpose) => purpose.submittedAt).sort()
+    )
+
+    const { user } = await renderApp(monitoringPath(LAZIO.id))
+    const table = await screen.findByRole('table')
+    const renderedTitles = () =>
+      within(table)
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => within(row).getAllByRole('cell')[0].textContent)
+    expect(renderedTitles()).toEqual(descending.map((purpose) => purpose.title))
+    await user.click(screen.getByRole('button', { name: copy.sorting.DATE_DESC }))
+    await user.click(screen.getByRole('menuitem', { name: copy.sorting.DATE_ASC }))
+    await waitFor(() => expect(renderedTitles()).toEqual(ascending.map((purpose) => purpose.title)))
+    expect(mainCalls().at(-1)).toEqual(expect.objectContaining({ sortBy: 'DATE_ASC', offset: 0 }))
+  })
+
   it('navigates to the provider purpose detail from the row action', async () => {
     const { user } = await renderApp(monitoringPath(LAZIO.id))
     const table = await screen.findByRole('table')
@@ -1089,8 +1130,8 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
       within(card).getByRole('definition', { name: copy.columns.dailyCalls })
     ).toBeInTheDocument()
     expect(
-      within(card).getByRole('definition', { name: copy.columns.updatedAt })
-    ).toBeInTheDocument()
+      within(card).getByRole('definition', { name: copy.columns.submittedAt })
+    ).toHaveTextContent(formatDateStringNumeric(purpose.submittedAt))
     expect(
       within(card).getByRole('link', { name: copy.goToPurpose.replace('{{title}}', purpose.title) })
     ).toHaveAttribute('href', `/it/erogazione/finalita/${purpose.purposeId}`)
