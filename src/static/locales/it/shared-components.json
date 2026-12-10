@@ -462,7 +462,8 @@
       "modifyCertifiedDiscreteAttribute": "Modifica attributo"
     },
     "removeThresholdSuccess": "Hai rimosso la soglia di chiamate API dell’attributo certificato.",
-    "na": "n/a"
+    "na": "n/a",
+    "attributePropagatedLabel": "Attributo esteso"
   },
   "attributeGroupContainer": {
     "removeGroupAriaLabel": "Rimuovi gruppo di attributi"
