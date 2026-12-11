@@ -18,7 +18,6 @@ import { MonitoringSectionHeader } from './MonitoringSectionHeader'
 import { ProviderEServiceMonitoringArchivingTable } from './ProviderEServiceMonitoringArchivingTable'
 import { ProviderEServiceMonitoringConsumersTable } from './ProviderEServiceMonitoringConsumersTable'
 import ArrowForward from '@mui/icons-material/ArrowForward'
-import { usePagination } from '@/hooks/usePagination'
 
 /**
  * "Monitoraggio" tab of the classic provider e-service details page. Every block owns its query
@@ -47,11 +46,6 @@ export function ProviderEServiceMonitoringTab({
   })
   const monitoring = monitoringQuery.data
 
-  const { paginationProps, getTotalPageCount } = usePagination({
-    limit: 5,
-    limitOptions: [5, 10, 15],
-  })
-
   const { data, isPending, isFetching, isError, refetch } = useQuery({
     ...ProducerQueries.getEServiceMonitoringSaturation({
       eserviceId,
@@ -62,17 +56,6 @@ export function ProviderEServiceMonitoringTab({
     // Handled inline below with an explicit retry instead of the route-level error boundary.
     throwOnError: false,
   })
-
-  const tablePagination =
-    data && data.pagination.totalCount > 0
-      ? {
-          page: paginationProps.page,
-          onChange: (_: React.ChangeEvent<unknown>, page: number) =>
-            paginationProps.onPageChange(page),
-          count: getTotalPageCount(data.pagination.totalCount),
-          itemsPerPageOptions: paginationProps.itemsPerPageOptions,
-        }
-      : undefined
 
   const canViewAgreements = routes.PROVIDE_AGREEMENT_LIST.authLevels.some((role) =>
     currentRoles.includes(role)
@@ -310,7 +293,6 @@ export function ProviderEServiceMonitoringTab({
             isFetching={isFetching}
             isError={isError}
             onRetry={() => refetch()}
-            pagination={tablePagination}
           />
           {data && data.pagination.totalCount !== 0 && (
             <Stack spacing={0.5} alignItems="flex-start" sx={{ mt: 2 }}>

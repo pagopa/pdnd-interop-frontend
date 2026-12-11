@@ -24,7 +24,7 @@ export function ProviderDashboardArchivingTable() {
   })
   const totalCount = data?.pagination.totalCount ?? 0
   const pagination =
-    totalCount > 0
+    totalCount > 10 // Show pagination only if there are more than 10 items
       ? {
           page,
           onChange: (_: React.ChangeEvent<unknown>, newPage: number) => setPage(newPage),
@@ -121,10 +121,10 @@ export function ProviderDashboardArchivingTable() {
           columns={columns}
           rows={data?.results ?? []}
           isLoading={isPending}
-          pagination={pagination}
           getRowId={(row, index) => `${row.eservice.id}-${row.descriptorId ?? 'eservice'}-${index}`}
           desktopTableProps={{ 'aria-label': t('columns.eservice'), 'aria-busy': isFetching }}
           mobileTableProps={{ 'aria-label': t('columns.eservice'), 'aria-busy': isFetching }}
+          pagination={pagination}
         />
       )}
     </Box>

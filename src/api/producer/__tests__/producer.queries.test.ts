@@ -96,10 +96,7 @@ describe('ProducerQueries', () => {
     ).toEqual(['ProducerGetEServiceMonitoringArchiving', monitoringArchivingParams])
     expect(
       ProducerQueries.getEServiceMonitoringSaturation(monitoringSaturationParams).queryKey
-    ).toEqual([
-      'ProducerGetEServiceMonitoringSaturation',
-      { ...monitoringSaturationParams, limit: 5, sortBy: 'PERCENTAGE_DESC' },
-    ])
+    ).toEqual(['ProducerGetEServiceMonitoringSaturation', monitoringSaturationParams])
     expect(ProducerQueries.getEServiceMonitoringConsumerPurposes(purposesParams).queryKey).toEqual([
       'ProducerGetEServiceMonitoringConsumerPurposes',
       purposesParams,
@@ -173,18 +170,13 @@ describe('ProducerQueries', () => {
       monitoringArchivingParams
     )
 
-    const resolvedSaturationParams = {
-      ...monitoringSaturationParams,
-      limit: 5,
-      sortBy: 'PERCENTAGE_DESC',
-    }
     expect(
       await executeQuery(
         ProducerQueries.getEServiceMonitoringSaturation(monitoringSaturationParams).queryFn
       )
     ).toBe(response)
     expect(ProducerServices.getEServiceMonitoringSaturation).toHaveBeenCalledWith(
-      resolvedSaturationParams
+      monitoringSaturationParams
     )
 
     expect(

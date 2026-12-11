@@ -106,20 +106,14 @@ describe('ProviderEServiceMonitoringTab', () => {
     )
   })
 
-  it('requests the selected e-service/descriptor with the dashboard preview params and query keys', async () => {
+  it('requests the selected e-service/descriptor and uses them in the query keys', async () => {
     const { client } = await renderTab()
     await waitForData()
 
     const monitoringParams = { eserviceId: ESERVICE_ID, descriptorId: DESCRIPTOR_ID }
-    const saturationParams = {
-      ...monitoringParams,
-      offset: 0,
-      limit: 5,
-      sortBy: 'PERCENTAGE_DESC',
-    }
     const archivingParams = { eserviceId: ESERVICE_ID, offset: 0, limit: 50 }
     expect(getMonitoring).toHaveBeenCalledExactlyOnceWith(monitoringParams)
-    expect(getSaturation).toHaveBeenCalledExactlyOnceWith(saturationParams)
+    expect(getSaturation).toHaveBeenCalledExactlyOnceWith(monitoringParams)
     expect(getArchiving).toHaveBeenCalledExactlyOnceWith(archivingParams)
     expect(
       client
@@ -129,7 +123,7 @@ describe('ProviderEServiceMonitoringTab', () => {
     ).toEqual(
       expect.arrayContaining([
         ['ProducerGetEServiceMonitoring', monitoringParams],
-        ['ProducerGetEServiceMonitoringSaturation', saturationParams],
+        ['ProducerGetEServiceMonitoringSaturation', monitoringParams],
         ['ProducerGetEServiceMonitoringArchiving', archivingParams],
       ])
     )
@@ -168,9 +162,6 @@ describe('ProviderEServiceMonitoringTab', () => {
       expect(getSaturation).toHaveBeenLastCalledWith({
         eserviceId: ESERVICE_ID,
         descriptorId: OLDEST_DESCRIPTOR_ID,
-        offset: 0,
-        limit: 5,
-        sortBy: 'PERCENTAGE_DESC',
       })
     )
     resolveMonitoring(
