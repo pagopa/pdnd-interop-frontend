@@ -241,7 +241,7 @@ const buildPagedResponse = (
     title: `Finalità ${String(index + 1).padStart(2, '0')}`,
     dailyCalls: 100,
     state: (index % 3 === 0 ? 'SUSPENDED' : 'ACTIVE') as 'SUSPENDED' | 'ACTIVE',
-    submittedAt: '2026-01-01T00:00:00Z',
+    purposeVersionCreatedAt: '2026-01-01T00:00:00Z',
     hasPendingQuotaChange: false,
   })).filter((purpose) => !params.states?.length || params.states.includes(purpose.state))
   return {
@@ -1129,12 +1129,73 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
     expect(
       within(card).getByRole('definition', { name: copy.columns.dailyCalls })
     ).toBeInTheDocument()
+    const createdAt = purpose.purposeVersionCreatedAt
+    expect(createdAt).toBeDefined()
     expect(
-      within(card).getByRole('definition', { name: copy.columns.submittedAt })
-    ).toHaveTextContent(formatDateStringNumeric(purpose.submittedAt))
+      within(card).getByRole('definition', { name: copy.columns.purposeVersionCreatedAt })
+    ).toHaveTextContent(formatDateStringNumeric(createdAt!))
     expect(
       within(card).getByRole('link', { name: copy.goToPurpose.replace('{{title}}', purpose.title) })
     ).toHaveAttribute('href', `/it/erogazione/finalita/${purpose.purposeId}`)
     expect(screen.getByRole('link', { name: copy.waitingApproval.action })).toBeInTheDocument()
+  })
+
+  it('sorts purposes by purpose-version creation date and forwards the date sort parameter', async () => {
+    const { user } = await renderApp(monitoringPath(LAZIO.id))
+    const table = await screen.findByRole('table')
+
+    await user.click(screen.getByRole('button', { name: copy.sorting.DATE_DESC }))
+    await user.click(screen.getByRole('menuitem', { name: copy.sorting.DATE_ASC }))
+
+    await waitFor(() => expect(mainCalls().at(-1)?.sortBy).toBe('DATE_ASC'))
+    const oldestFirst = getMockProducerEServiceMonitoringConsumerPurposes({
+      eserviceId: ESERVICE.id,
+      descriptorId: DESCRIPTOR_ID,
+      consumerId: LAZIO.id,
+      offset: 0,
+      limit: 10,
+      sortBy: 'DATE_ASC',
+      includeArchived: false,
+    })
+    await waitFor(() =>
+      expect(within(table).getAllByRole('row')[1]).toHaveTextContent(oldestFirst.results[0].title)
+    )
+  })
+
+  it('orders mock results independently by creation date in both directions before pagination', () => {
+    const params = {
+      eserviceId: ESERVICE.id,
+      descriptorId: DESCRIPTOR_ID,
+      consumerId: LAZIO.id,
+      offset: 0,
+      limit: 50,
+      includeArchived: true,
+    }
+    const ascending = getMockProducerEServiceMonitoringConsumerPurposes({
+      ...params,
+      sortBy: 'DATE_ASC',
+    }).results
+    const descending = getMockProducerEServiceMonitoringConsumerPurposes({
+      ...params,
+      sortBy: 'DATE_DESC',
+    }).results
+    const dates = ascending.map((purpose) => purpose.purposeVersionCreatedAt)
+    expect(dates.length).toBeGreaterThan(1)
+    expect(dates.every((date) => typeof date === 'string')).toBe(true)
+    expect(new Set(dates).size).toBeGreaterThan(1)
+    expect(dates).toEqual([...dates].sort())
+    expect(descending.map((purpose) => purpose.purposeVersionCreatedAt)).toEqual(
+      [...dates].reverse()
+    )
+    expect(ascending.every((purpose) => !('updatedAt' in purpose))).toBe(true)
+    expect(ascending.every((purpose) => !('submittedAt' in purpose))).toBe(true)
+    const page = getMockProducerEServiceMonitoringConsumerPurposes({
+      ...params,
+      offset: 1,
+      limit: 1,
+      sortBy: 'DATE_ASC',
+    })
+    expect(page.results).toEqual(ascending.slice(1, 2))
+    expect(page.pagination.totalCount).toBe(ascending.length)
   })
 })

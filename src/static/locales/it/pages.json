@@ -197,7 +197,7 @@
       "title": "Nome finalità",
       "dailyCalls": "Stima chiamate",
       "state": "Stato finalità",
-      "submittedAt": "Data ricezione richiesta",
+      "purposeVersionCreatedAt": "Data ricezione richiesta",
       "actions": "Azioni"
     },
     "tableAriaLabel": "Finalità di {{name}}",

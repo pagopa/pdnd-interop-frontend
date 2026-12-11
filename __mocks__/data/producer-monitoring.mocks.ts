@@ -393,7 +393,7 @@ function buildMockConsumerPurposes(
       title: `Consultazione ${consumerName} ${index + 1}`,
       dailyCalls: 1000 * (index + 1),
       state: 'ACTIVE',
-      submittedAt: new Date(Date.UTC(2026, 10, 15 - index)).toISOString(),
+      purposeVersionCreatedAt: new Date(Date.UTC(2026, 10, 15 - index)).toISOString(),
       hasPendingQuotaChange: hasPendingQuotaChange && index === 0,
     })
   )
@@ -405,7 +405,7 @@ function buildMockConsumerPurposes(
       title: `${state === 'DRAFT' ? 'Bozza' : state === 'SUSPENDED' ? 'Sospesa' : 'Archiviata'} ${consumerName}`,
       dailyCalls: 0,
       state,
-      submittedAt: new Date(Date.UTC(2026, 10, 12 - index)).toISOString(),
+      purposeVersionCreatedAt: new Date(Date.UTC(2026, 10, 12 - index)).toISOString(),
       hasPendingQuotaChange: false,
     }))
   )
@@ -417,7 +417,7 @@ function buildMockConsumerPurposes(
       title: `Nuova finalità ${consumerName}`,
       dailyCalls: waitingForApprovalDailyCalls,
       state: 'WAITING_FOR_APPROVAL',
-      submittedAt: new Date(Date.UTC(2026, 10, 16)).toISOString(),
+      purposeVersionCreatedAt: new Date(Date.UTC(2026, 10, 16)).toISOString(),
       hasPendingQuotaChange: false,
     })
   }
@@ -507,7 +507,9 @@ export function getMockProducerEServiceMonitoringConsumerPurposes(
     let comparison: number
     switch (sortBy as DateNameSortBy) {
       case 'DATE_ASC':
-        comparison = a.submittedAt.localeCompare(b.submittedAt)
+        comparison = (a.purposeVersionCreatedAt ?? '').localeCompare(
+          b.purposeVersionCreatedAt ?? ''
+        )
         break
       case 'NAME_ASC':
         comparison = nameComparison
@@ -516,7 +518,9 @@ export function getMockProducerEServiceMonitoringConsumerPurposes(
         comparison = -nameComparison
         break
       default:
-        comparison = b.submittedAt.localeCompare(a.submittedAt)
+        comparison = (b.purposeVersionCreatedAt ?? '').localeCompare(
+          a.purposeVersionCreatedAt ?? ''
+        )
     }
     return comparison || nameComparison || a.purposeId.localeCompare(b.purposeId)
   })

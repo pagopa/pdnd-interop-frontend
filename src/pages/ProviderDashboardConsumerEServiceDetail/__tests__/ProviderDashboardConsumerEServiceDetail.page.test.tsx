@@ -98,7 +98,7 @@ const buildResponse = (
             title: 'Finalità Roma',
             dailyCalls: 10,
             state: 'ACTIVE',
-            submittedAt: '2025-02-01T10:00:00Z',
+            purposeVersionCreatedAt: '2025-02-01T10:00:00Z',
             hasPendingQuotaChange: false,
           },
         ]
@@ -108,7 +108,7 @@ const buildResponse = (
             title: 'Verifica residenza',
             dailyCalls: 1200,
             state: 'ACTIVE',
-            submittedAt: '2025-03-01T10:00:00Z',
+            purposeVersionCreatedAt: '2025-03-01T10:00:00Z',
             hasPendingQuotaChange: false,
           },
           {
@@ -117,7 +117,7 @@ const buildResponse = (
             dailyCalls: 300,
             state: 'SUSPENDED',
             suspendedByConsumer: true,
-            submittedAt: '2025-02-01T10:00:00Z',
+            purposeVersionCreatedAt: '2025-02-01T10:00:00Z',
             hasPendingQuotaChange: false,
           },
         ],
@@ -282,7 +282,7 @@ describe('ProviderDashboardConsumerEServiceDetail', () => {
       labels.columns.title,
       labels.columns.dailyCalls,
       labels.columns.state,
-      labels.columns.submittedAt,
+      labels.columns.purposeVersionCreatedAt,
     ])
     expect(within(table).getAllByRole('row')).toHaveLength(3)
     expect(within(table).getByText(formatDateStringNumeric('2025-03-01T10:00:00Z'))).toBeVisible()
@@ -343,6 +343,50 @@ describe('ProviderDashboardConsumerEServiceDetail', () => {
     )
     expect(mainCalls()[0].states).toBeUndefined()
   })
+
+  it.each([
+    { origin: 'dashboard', language: 'it', label: 'Data ricezione richiesta' },
+    { origin: 'dashboard', language: 'en', label: 'Request received on' },
+    { origin: 'monitoring', language: 'it', label: 'Data ricezione richiesta' },
+    { origin: 'monitoring', language: 'en', label: 'Request received on' },
+  ] as const)(
+    'renders only the purpose version creation date in $language from $origin',
+    async ({ origin, language, label }) => {
+      getPurposes.mockImplementation(async (params) => {
+        const response = buildResponse(params)
+        const first = response.results[0]
+        const { purposeVersionCreatedAt: _removed, ...withoutDate } = response.results[1]
+        return {
+          ...response,
+          results: [
+            {
+              ...first,
+              purposeVersionCreatedAt: '2025-03-15T12:00:00Z',
+              updatedAt: '2024-06-10T12:00:00Z',
+              submittedAt: '2023-08-20T12:00:00Z',
+            },
+            { ...withoutDate, updatedAt: '2024-06-10T12:00:00Z' },
+            {
+              ...withoutDate,
+              purposeId: 'purpose-3',
+              title: 'Data non definita',
+              purposeVersionCreatedAt: undefined,
+              submittedAt: '2023-08-20T12:00:00Z',
+            },
+          ],
+          pagination: { ...response.pagination, totalCount: 3 },
+        }
+      })
+
+      await renderPage({ origin, language })
+      const table = await screen.findByRole('table')
+      expect(within(table).getByRole('columnheader', { name: label })).toBeVisible()
+      const rows = within(table).getAllByRole('row')
+      expect(within(rows[1]).getAllByRole('cell')[3]).toHaveTextContent(/^15\/03\/2025$/)
+      expect(within(rows[2]).getAllByRole('cell')[3]).toHaveTextContent(/^-\s*$/)
+      expect(within(rows[3]).getAllByRole('cell')[3]).toHaveTextContent(/^-\s*$/)
+    }
+  )
 
   it('links each row to the provider purpose detail and shows suspension origin', async () => {
     await renderPage()
