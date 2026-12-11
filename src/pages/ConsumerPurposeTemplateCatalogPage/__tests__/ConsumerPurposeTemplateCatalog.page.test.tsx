@@ -240,7 +240,7 @@ describe('ConsumerPurposeTemplateCatalogPage filters and pagination', () => {
     const user = userEvent.setup()
     expect(await screen.findByText('Template 24/6')).toBeInTheDocument()
 
-    await user.click(screen.getByRole('combobox', { name: 'Elementi per pagina' }))
+    await user.click(screen.getByRole('combobox', { name: 'Risultati per pagina' }))
     expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
       '6',
       '9',

@@ -461,7 +461,7 @@ describe('RHFTenantAutoCompleteField', () => {
       const user = userEvent.setup()
       const organizationWithLogo = {
         ...organization,
-        logoUrl: 'https://example.test/organization.png',
+        selfcareId: 'selfcare-id',
       }
       renderWithApplicationContext(<SingleForm options={[organizationWithLogo]} />, {})
 
@@ -471,7 +471,7 @@ describe('RHFTenantAutoCompleteField', () => {
       })
       expect(within(option).getByRole('img', { hidden: true })).toHaveAttribute(
         'src',
-        organizationWithLogo.logoUrl
+        expect.stringContaining('/institutions/selfcare-id/logo.png')
       )
     })
 

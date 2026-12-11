@@ -205,7 +205,7 @@ describe('ProviderAgreementsListPage filters', () => {
         limit: 10,
       })
     )
-    await user.click(screen.getByRole('combobox', { name: 'Elementi per pagina' }))
+    await user.click(screen.getByRole('combobox', { name: 'Risultati per pagina' }))
     await user.click(await screen.findByRole('option', { name: '24' }))
 
     await waitFor(() =>
