@@ -62,6 +62,7 @@
     "simulateVoucher": "Simulate obtaining the voucher"
   },
   "table": {
+    "itemsPerPage": "Items per page",
     "headData": {
       "eserviceName": "E-service",
       "clientName": "Client",
