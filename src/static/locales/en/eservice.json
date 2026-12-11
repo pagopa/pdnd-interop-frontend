@@ -1238,11 +1238,15 @@
         "description": "Track the progress of the e-service and all its versions.",
         "byVersionCard": {
           "heading": "E-service consumers",
-          "totalLabel": "consumers",
+          "totalLabel": "total consumers",
+          "zeroLabel": "consumers",
+          "latestVersion": "Latest version",
           "version": "Version {{version}}",
           "olderVersions": "Older versions",
-          "medianUpgradeDays_one": "Median upgrade time: {{count}} day",
-          "medianUpgradeDays_other": "Median upgrade time: {{count}} days"
+          "consumersCount_one": "{{formattedCount}} consumer",
+          "consumersCount_other": "{{formattedCount}} consumers",
+          "medianUpgradeDays_one": "Median time to upgrade to the latest version: <strong>{{formattedCount}} day</strong> after publication.",
+          "medianUpgradeDays_other": "Median time to upgrade to the latest version: <strong>{{formattedCount}} days</strong> after publication."
         },
         "byKindCard": {
           "heading": "Consumer breakdown by type",

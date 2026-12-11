@@ -10,8 +10,6 @@ import { useSorting } from '@/hooks/useSorting'
 import { usePagination } from '@/hooks/usePagination'
 import { Stack } from '@mui/system'
 import { Skeleton } from '@mui/material'
-import { MIButton } from '@pagopa/mui-italia'
-import UploadFileIcon from '@mui/icons-material/UploadFile'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { ProducerQueries } from '@/api/producer'
 
@@ -28,8 +26,6 @@ type SaturationSummaryKey = keyof ProducerDashboardSaturation['summary']
 
 const ProviderSaturationRatePage: React.FC = () => {
   const { t } = useTranslation('dashboard', { keyPrefix: 'providerSaturationRatePage' })
-  const { t: tCommon } = useTranslation('common', { keyPrefix: 'actions' })
-
   const { paginationParams, paginationProps, getTotalPageCount } = usePagination()
 
   const { filters, ...filtersHandlers } = useFilters<{ q: string }>([
@@ -82,22 +78,12 @@ const ProviderSaturationRatePage: React.FC = () => {
     return String(data.summary[key])
   }
 
+  // TODO: Implement export, then restore the common translation and UploadFileIcon imports:
+  // topSideActions={[
+  //   { action: handleExport, label: tCommon('export'), variant: 'outlined', icon: UploadFileIcon },
+  // ]}
   return (
-    <PageContainer
-      title={t('title')}
-      description={t('description')}
-      dashboardFlow
-      topSideActions={[
-        {
-          action: () => alert('ciao'),
-          label: 'prova',
-          variant: 'outlined',
-        },
-        // <MIButton onClick={() => {}} variant="outlined" startIcon={<UploadFileIcon />}>
-        //   {tCommon('export')}
-        // </MIButton>
-      ]}
-    >
+    <PageContainer title={t('title')} description={t('description')} dashboardFlow>
       <Stack spacing={2} sx={{ pt: 3, pb: 6 }}>
         <InformationContainer
           label={t('eserviceOverThreshold')}

@@ -48,8 +48,8 @@ const monitoring: ProducerEServiceMonitoring = {
     versions: [
       { descriptorId, version: selected.version, consumersCount: 25 },
       { descriptorId: otherDescriptorId, version: '2', consumersCount: 10 },
-      { descriptorId: oldestDescriptorId, version: '0', consumersCount: 5 },
     ],
+    olderVersionsConsumersCount: 5,
     medianUpgradeDays: 12,
   },
   consumersByKind: { total: 40, pa: 35, gspScp: 3, private: 2 },
@@ -186,7 +186,10 @@ function getKnownDescriptorFixture(
         ...structuredClone(monitoring),
         consumersByVersion: {
           total,
-          versions,
+          versions: versions.slice(0, 2),
+          ...(versions.length > 2
+            ? { olderVersionsConsumersCount: (versions.length - 2) * 25 }
+            : {}),
         },
         consumersByKind: {
           total,

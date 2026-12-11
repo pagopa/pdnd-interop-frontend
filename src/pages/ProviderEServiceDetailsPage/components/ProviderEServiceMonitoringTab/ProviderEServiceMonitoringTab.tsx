@@ -1,9 +1,8 @@
-import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
 import { Box, Stack, useTheme } from '@mui/material'
 import { MIButton } from '@pagopa/mui-italia'
 import { useId } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { AuthHooks } from '@/api/auth'
 import { ProducerQueries } from '@/api/producer'
 import type { ProducerEServiceMonitoring } from '@/api/api.generatedTypes'
@@ -39,6 +38,7 @@ export function ProviderEServiceMonitoringTab({
   const versionsTitleId = useId()
   const viewAllDescriptionId = useId()
   const locale = i18n.language === 'en' ? 'en-US' : 'it-IT'
+  const numberFormatter = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 })
 
   const monitoringQuery = useQuery({
     ...ProducerQueries.getEServiceMonitoring({ eserviceId, descriptorId }),
@@ -134,28 +134,32 @@ export function ProviderEServiceMonitoringTab({
     },
   ]
 
-  const versionColors = [
-    theme.palette.primary.main,
-    theme.colors.turquoise[600],
-    theme.palette.info.main,
-    theme.palette.warning.main,
-    theme.palette.error.dark,
-  ]
-
   const buildVersionsCards = (data: ProducerEServiceMonitoring): MonitoringCard[] => {
-    const { consumersByVersion, consumersByKind } = data
-    const statuses: CardDashboardStatus[] = consumersByVersion.versions.map((item, index) => ({
-      id: item.descriptorId,
-      label: t('versions.byVersionCard.version', { version: item.version }),
-      count: item.consumersCount,
-      color: versionColors[index % versionColors.length],
-    }))
-    if (consumersByVersion.olderVersionsConsumersCount !== undefined) {
+    const { consumersByKind, consumersByVersion } = data
+    const [latest, second] = consumersByVersion.versions
+    const statuses: CardDashboardStatus[] = []
+    if (latest) {
+      statuses.push({
+        id: 'latestVersion',
+        label: t('versions.byVersionCard.latestVersion'),
+        count: latest.consumersCount,
+        color: theme.colors.turquoise[600],
+      })
+    }
+    if (second) {
+      statuses.push({
+        id: 'secondVersion',
+        label: t('versions.byVersionCard.version', { version: second.version }),
+        count: second.consumersCount,
+        color: theme.colors.blue[500],
+      })
+    }
+    if (consumersByVersion.olderVersionsConsumersCount != null) {
       statuses.push({
         id: 'olderVersions',
         label: t('versions.byVersionCard.olderVersions'),
         count: consumersByVersion.olderVersionsConsumersCount,
-        color: theme.palette.grey[500],
+        color: theme.colors.warning[500],
       })
     }
 
@@ -166,16 +170,38 @@ export function ProviderEServiceMonitoringTab({
         locale,
         content: {
           kind: 'status',
-          statuses: consumersByVersion.total === 0 ? [] : statuses,
+          statuses: statuses.map((status) => ({
+            ...status,
+            countLabel: t('versions.byVersionCard.consumersCount', {
+              count: status.count,
+              formattedCount: numberFormatter.format(status.count),
+            }),
+          })),
           total: consumersByVersion.total,
-          totalLabel: t('versions.byVersionCard.totalLabel'),
+          totalLabel: t(
+            consumersByVersion.total === 0
+              ? 'versions.byVersionCard.zeroLabel'
+              : 'versions.byVersionCard.totalLabel'
+          ),
         },
         footer:
-          consumersByVersion.total > 0 && consumersByVersion.medianUpgradeDays !== undefined
-            ? t('versions.byVersionCard.medianUpgradeDays', {
-                count: consumersByVersion.medianUpgradeDays,
-              })
-            : undefined,
+          consumersByVersion.total > 0 && consumersByVersion.medianUpgradeDays !== undefined ? (
+            <span style={{ fontSize: '0.875rem' }}>
+              <Trans
+                ns="eservice"
+                i18nKey="read.monitoring.versions.byVersionCard.medianUpgradeDays"
+                count={consumersByVersion.medianUpgradeDays}
+                values={{
+                  formattedCount: numberFormatter.format(consumersByVersion.medianUpgradeDays),
+                }}
+                components={{
+                  strong: (
+                    <strong style={{ color: theme.palette.text.primary, fontSize: 'inherit' }} />
+                  ),
+                }}
+              />
+            </span>
+          ) : undefined,
       },
       {
         id: 'byKind',
@@ -183,6 +209,7 @@ export function ProviderEServiceMonitoringTab({
         locale,
         content: {
           kind: 'metrics',
+          labelFontSize: '0.875rem',
           metrics: [
             {
               id: 'pa',
@@ -253,23 +280,25 @@ export function ProviderEServiceMonitoringTab({
   return (
     <Box>
       <Box component="section" aria-labelledby={consumptionTitleId}>
+        {/* TODO: Implement monitoring export and restore this action on the header, along with
+            the UploadFileOutlinedIcon import from '@mui/icons-material/UploadFileOutlined'.
+           action={
+             <MIButton
+               type="button"
+               variant="outlined"
+               size="small"
+               startIcon={<UploadFileOutlinedIcon />}
+               disabled
+             >
+               {t('consumption.export')}
+             </MIButton>
+           }
+         */}
         <MonitoringSectionHeader
           id={consumptionTitleId}
           title={t('consumption.title')}
           description={t('consumption.description')}
           descriptionTypographyProps={{ sx: { fontSize: '1rem' } }}
-          action={
-            // TODO: Implement export of monitoring data.
-            <MIButton
-              type="button"
-              variant="outlined"
-              size="small"
-              startIcon={<FileDownloadOutlinedIcon />}
-              disabled
-            >
-              {t('consumption.export')}
-            </MIButton>
-          }
         />
         <MonitoringCardsGrid
           cards={monitoring ? buildConsumptionCards(monitoring) : undefined}

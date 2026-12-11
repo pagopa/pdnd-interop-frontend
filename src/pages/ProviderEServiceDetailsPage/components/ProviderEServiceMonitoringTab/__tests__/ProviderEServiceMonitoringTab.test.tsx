@@ -201,6 +201,13 @@ describe('ProviderEServiceMonitoringTab', () => {
     ]) {
       expect(screen.getByRole('region', { name: heading })).toBeInTheDocument()
     }
+    const versionCard = screen.getByRole('region', { name: labels.versions.byVersionCard.heading })
+    expect(
+      within(versionCard).getByText(language === 'en' ? 'total consumers' : 'fruitori totali')
+    ).toBeVisible()
+    expect(
+      within(versionCard).queryByText(language === 'en' ? 'consumers' : 'fruitori', { exact: true })
+    ).not.toBeInTheDocument()
     expect(screen.getByText(labels.versions.byKindCard.pa)).toBeInTheDocument()
     expect(screen.getByText(labels.consumers.title)).toBeInTheDocument()
     expect(screen.getByText(labels.archiving.title)).toBeInTheDocument()
@@ -332,11 +339,9 @@ describe('ProviderEServiceMonitoringTab', () => {
         }
       )
 
-      const exportButton = screen.getByRole('button', { name: labels.consumption.export })
-      expect(exportButton).toBeDisabled()
-      expect(exportButton).not.toHaveAttribute('aria-describedby')
-      expect(exportButton).not.toHaveAccessibleDescription()
-      exportButton.click()
+      expect(
+        screen.queryByRole('button', { name: labels.consumption.export })
+      ).not.toBeInTheDocument()
 
       for (const [heading, name] of [
         [labels.consumption.newPurposesCard.heading, labels.consumption.newPurposesCard.action],
@@ -645,12 +650,22 @@ describe('ProviderEServiceMonitoringTab', () => {
     ).toBeVisible()
     const consumers = screen.getByRole('region', { name: labels.versions.byVersionCard.heading })
     expect(within(consumers).getByText('0')).toBeVisible()
-    expect(within(consumers).getByText(labels.versions.byVersionCard.totalLabel)).toBeVisible()
     expect(
-      within(consumers).queryByText(labels.versions.byVersionCard.olderVersions)
+      within(consumers).getAllByText(language === 'en' ? '0 consumers' : '0 fruitori')
+    ).toHaveLength(2)
+    expect(within(consumers).getByText(language === 'en' ? 'consumers' : 'fruitori')).toBeVisible()
+    expect(
+      within(consumers).queryByText(language === 'en' ? 'total consumers' : 'fruitori totali')
     ).not.toBeInTheDocument()
+    expect(
+      within(consumers).getByRole('img', {
+        name: language === 'en' ? 'consumers: 0' : 'fruitori: 0',
+      })
+    ).toBeInTheDocument()
+    expect(within(consumers).getByText(labels.versions.byVersionCard.olderVersions)).toBeVisible()
+    expect(within(consumers).getByText(labels.versions.byVersionCard.latestVersion)).toBeVisible()
     expect(within(consumers).queryByText(/Version[ei] 1/)).not.toBeInTheDocument()
-    expect(consumers.querySelector('section > .MuiStack-root')).toBeNull()
+    expect(within(consumers).queryByText(/^(Tempo mediano|Median time)/)).not.toBeInTheDocument()
     for (const card of [consumption, consumers]) {
       const chart = within(card).getByRole('img')
       await waitFor(() => {
@@ -753,7 +768,149 @@ describe('ProviderEServiceMonitoringTab', () => {
     expect(screen.queryByText(copy.archiving.loadError)).not.toBeInTheDocument()
   })
 
-  it('handles optional version fields and shows them only when provided', async () => {
+  it.each<{
+    name: string
+    counts: number[]
+    expected: number[]
+    older?: number
+    language?: 'it' | 'en'
+    median?: number
+  }>([
+    { name: 'no versions or aggregate', counts: [], expected: [] },
+    { name: 'one version', counts: [7], expected: [7] },
+    { name: 'one consumer', counts: [1], expected: [1] },
+    { name: 'two versions', counts: [7, 4], expected: [7, 4] },
+    {
+      name: 'two versions and backend aggregate',
+      counts: [7, 4],
+      older: 5,
+      expected: [7, 4, 5],
+    },
+    {
+      name: 'two versions and zero aggregate',
+      counts: [7, 4],
+      older: 0,
+      expected: [7, 4, 0],
+    },
+    { name: 'one version and aggregate', counts: [7], older: 3, expected: [7, 3] },
+    { name: 'one version and zero aggregate', counts: [7], older: 0, expected: [7, 0] },
+    { name: 'zero first and second counts', counts: [0, 0], older: 3, expected: [0, 0, 3] },
+    { name: 'zero aggregate only', counts: [], older: 0, expected: [0] },
+    { name: 'positive aggregate only', counts: [], older: 5, expected: [5] },
+    ...(['it', 'en'] as const).flatMap((language) =>
+      [0, 1, 3].map((median) => ({
+        name: `${language} median ${median}`,
+        language,
+        median,
+        counts: [0, 1],
+        older: 2,
+        expected: [0, 1, 2],
+      }))
+    ),
+  ])('groups consumer versions: $name', async ({ counts, older, expected, language, median }) => {
+    const labels = (language === 'en' ? enEservice : itEservice).read.monitoring
+    getMonitoring.mockImplementation(async (params) => {
+      const data = getMockProducerEServiceMonitoring(params)
+      data.consumersByVersion = {
+        total: counts.reduce((sum, count) => sum + count, 0) + (older ?? 0),
+        versions: counts.map((consumersCount, index) => ({
+          descriptorId: `version-${index}`,
+          version: `v${index}`,
+          consumersCount,
+        })),
+        ...(older !== undefined && { olderVersionsConsumersCount: older }),
+        ...(median !== undefined && { medianUpgradeDays: median }),
+      }
+      return data
+    })
+    await renderTab({ language })
+    const card = await screen.findByRole('region', { name: labels.versions.byVersionCard.heading })
+    const rows = within(card).queryAllByRole('listitem')
+    const rowLabels = [
+      ...(counts.length > 0 ? [labels.versions.byVersionCard.latestVersion] : []),
+      ...(counts.length > 1 ? [language === 'en' ? 'Version v1' : 'Versione v1'] : []),
+      ...(older !== undefined ? [labels.versions.byVersionCard.olderVersions] : []),
+    ]
+    const colors = [
+      ...(counts.length > 0 ? [theme.colors.turquoise[600]] : []),
+      ...(counts.length > 1 ? [theme.colors.blue[500]] : []),
+      ...(older !== undefined ? [theme.colors.warning[500]] : []),
+    ]
+    expect(rows).toHaveLength(expected.length)
+    rows.forEach((row, index) => {
+      expect(within(row).getByText(rowLabels[index])).toBeVisible()
+      const unit =
+        language === 'en'
+          ? expected[index] === 1
+            ? 'consumer'
+            : 'consumers'
+          : expected[index] === 1
+            ? 'fruitore'
+            : 'fruitori'
+      expect(within(row).getByText(`${expected[index]} ${unit}`)).toBeVisible()
+      expect(row.firstElementChild).toHaveStyle({ backgroundColor: colors[index] })
+    })
+    expect(
+      within(card).getByText(String(counts.reduce((sum, count) => sum + count, 0) + (older ?? 0)))
+    ).toBeVisible()
+    if (median !== undefined) {
+      const value = within(card).getByText(new RegExp(`^${median} `), { selector: 'strong' })
+      const footer = value.parentElement
+      expect(footer).toHaveTextContent(
+        language === 'en'
+          ? `Median time to upgrade to the latest version: ${median} ${median === 1 ? 'day' : 'days'} after publication.`
+          : `Tempo mediano di aggiornamento all’ultima versione: ${median} ${median === 1 ? 'giorno' : 'giorni'} dalla pubblicazione.`
+      )
+      expect(footer?.querySelectorAll('strong')).toHaveLength(1)
+      expect(value.closest('p')).toHaveStyle({ borderTop: '1px solid black' })
+    }
+    await waitFor(() => {
+      const arcs = Array.from(within(card).getByRole('img').querySelectorAll('path.MuiPieArc-root'))
+        .filter((arc) => /a/i.test(arc.getAttribute('d') ?? ''))
+        .map((arc) => arc.getAttribute('fill'))
+      expect(arcs).toEqual(
+        expected.some((count) => count > 0)
+          ? colors.filter((_, index) => expected[index] > 0)
+          : [theme.palette.grey[200]]
+      )
+    })
+  })
+
+  it('uses the backend total and aggregate independently without changing the response', async () => {
+    const data = getMockProducerEServiceMonitoring({
+      eserviceId: ESERVICE_ID,
+      descriptorId: DESCRIPTOR_ID,
+    })
+    data.consumersByVersion = {
+      total: 99,
+      versions: [
+        { descriptorId: 'latest', version: '3', consumersCount: 2 },
+        { descriptorId: 'second', version: '2', consumersCount: 3 },
+      ],
+      olderVersionsConsumersCount: 7,
+    }
+    const original = structuredClone(data)
+    getMonitoring.mockResolvedValue(data)
+
+    const { client } = await renderTab()
+    const card = await screen.findByRole('region', { name: copy.versions.byVersionCard.heading })
+    const rows = within(card).getAllByRole('listitem')
+    expect(rows.map((row) => row.textContent)).toEqual([
+      expect.stringContaining('2 fruitori'),
+      expect.stringContaining('3 fruitori'),
+      expect.stringContaining('7 fruitori'),
+    ])
+    expect(within(card).getByText('99')).toBeVisible()
+    expect(data).toEqual(original)
+    expect(
+      client.getQueryData([
+        'ProducerGetEServiceMonitoring',
+        { eserviceId: ESERVICE_ID, descriptorId: DESCRIPTOR_ID },
+      ])
+    ).toEqual(original)
+  })
+
+  it('omits older versions and median when optional fields are absent', async () => {
     getMonitoring.mockImplementation(async (params) => {
       const data: ProducerEServiceMonitoring = getMockProducerEServiceMonitoring(params)
       delete data.consumersByVersion.medianUpgradeDays
@@ -765,7 +922,7 @@ describe('ProviderEServiceMonitoringTab', () => {
 
     expect(screen.queryByText(copy.versions.byVersionCard.olderVersions)).not.toBeInTheDocument()
     expect(screen.queryByText(/^Tempo mediano di aggiornamento/)).not.toBeInTheDocument()
-    expect(screen.getAllByText('Versione 1').length).toBeGreaterThan(0)
+    expect(screen.getByText(copy.versions.byVersionCard.latestVersion)).toBeInTheDocument()
   })
 
   it('shows optional older versions and median upgrade days when present', async () => {
@@ -773,14 +930,26 @@ describe('ProviderEServiceMonitoringTab', () => {
       const data = getMockProducerEServiceMonitoring(params)
       data.consumersByVersion.olderVersionsConsumersCount = 2
       data.consumersByVersion.medianUpgradeDays = 1
+      data.consumersByVersion.versions[0].consumersCount = 1
       return data
     })
     await renderTab({ language: 'en' })
     await waitForData(enEservice.read.monitoring)
 
+    const card = screen.getByRole('region', {
+      name: enEservice.read.monitoring.versions.byVersionCard.heading,
+    })
+    expect(within(card).getByText('Latest version')).toBeVisible()
+    expect(within(card).getByText('1 consumer')).toBeVisible()
+    expect(within(card).getByText('Version 2')).toBeVisible()
+    const older = within(card).getByText('Older versions').closest('li')
+    expect(older).not.toBeNull()
+    expect(within(older as HTMLElement).getByText('2 consumers')).toBeVisible()
     expect(
       screen.getByText(enEservice.read.monitoring.versions.byVersionCard.olderVersions)
     ).toBeInTheDocument()
-    expect(screen.getByText('Median upgrade time: 1 day')).toBeInTheDocument()
+    expect(within(card).getByText('1 day', { selector: 'strong' }).parentElement).toHaveTextContent(
+      'Median time to upgrade to the latest version: 1 day after publication.'
+    )
   })
 })
