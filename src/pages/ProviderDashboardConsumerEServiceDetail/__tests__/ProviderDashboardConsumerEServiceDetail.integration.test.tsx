@@ -951,7 +951,7 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 
-  it('orders rendered purposes by submittedAt in both date directions', async () => {
+  it('orders rendered purposes by purpose version creation date in both directions', async () => {
     const params = {
       eserviceId: ESERVICE.id,
       descriptorId: DESCRIPTOR_ID,
@@ -966,15 +966,20 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
       sortBy: 'DATE_ASC',
     }).results
     expect(descending.length).toBeGreaterThan(1)
-    expect(new Set(descending.map((purpose) => purpose.submittedAt)).size).toBeGreaterThan(1)
-    expect(descending.map((purpose) => purpose.submittedAt)).toEqual(
-      descending
-        .map((purpose) => purpose.submittedAt)
-        .sort()
-        .reverse()
-    )
-    expect(ascending.map((purpose) => purpose.submittedAt)).toEqual(
-      ascending.map((purpose) => purpose.submittedAt).sort()
+    const descendingDates = descending.map((purpose) => purpose.purposeVersionCreatedAt)
+    const ascendingDates = ascending.map((purpose) => purpose.purposeVersionCreatedAt)
+    expect(descendingDates.every((date) => typeof date === 'string')).toBe(true)
+    const toTimestamp = (date: string | undefined) =>
+      typeof date === 'string' ? Date.parse(date) : NaN
+    const descendingTimestamps = descendingDates.map(toTimestamp)
+    const ascendingTimestamps = ascendingDates.map(toTimestamp)
+    expect(descendingTimestamps.every(Number.isFinite)).toBe(true)
+    expect(new Set(descendingTimestamps).size).toBeGreaterThan(1)
+    const expectedAscending = [...descendingTimestamps].sort((a, b) => a - b)
+    expect(descendingTimestamps).toEqual([...expectedAscending].reverse())
+    expect(ascendingTimestamps).toEqual(expectedAscending)
+    expect(ascending.map((purpose) => purpose.title)).not.toEqual(
+      descending.map((purpose) => purpose.title)
     )
 
     const { user } = await renderApp(monitoringPath(LAZIO.id))

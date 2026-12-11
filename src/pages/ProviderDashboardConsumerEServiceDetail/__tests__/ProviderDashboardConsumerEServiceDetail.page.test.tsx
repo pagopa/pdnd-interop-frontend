@@ -14,7 +14,10 @@ import type {
   ProducerEServiceMonitoringConsumerPurposes,
 } from '@/api/api.generatedTypes'
 import { ProducerServices } from '@/api/producer'
-import type { MonitoringConsumerPurposes } from '@/api/producer/producer.types'
+import type {
+  MonitoringConsumerPurposeItem,
+  MonitoringConsumerPurposes,
+} from '@/api/producer/producer.types'
 import { mockUseJwt } from '@/utils/testing.utils'
 import { getParentRoutes, routes } from '@/router'
 import ProviderDashboardConsumerEServiceDetail from '../ProviderDashboardConsumerEServiceDetail.page'
@@ -72,6 +75,12 @@ const getPurposes = vi.mocked(ProducerServices.getEServiceMonitoringConsumerPurp
 const copy = itPages.providerDashboardConsumerEServiceDetail
 
 type Params = GetProducerEServiceMonitoringConsumerPurposesParams
+
+// Legacy fields are deliberately present to verify that the UI ignores them.
+type PurposeWithLegacyDates = MonitoringConsumerPurposeItem & {
+  updatedAt?: string
+  submittedAt?: string
+}
 
 const buildResponse = (
   params: Params,
@@ -356,24 +365,25 @@ describe('ProviderDashboardConsumerEServiceDetail', () => {
         const response = buildResponse(params)
         const first = response.results[0]
         const { purposeVersionCreatedAt: _removed, ...withoutDate } = response.results[1]
+        const results: PurposeWithLegacyDates[] = [
+          {
+            ...first,
+            purposeVersionCreatedAt: '2025-03-15T12:00:00Z',
+            updatedAt: '2024-06-10T12:00:00Z',
+            submittedAt: '2023-08-20T12:00:00Z',
+          },
+          { ...withoutDate, updatedAt: '2024-06-10T12:00:00Z' },
+          {
+            ...withoutDate,
+            purposeId: 'purpose-3',
+            title: 'Data non definita',
+            purposeVersionCreatedAt: undefined,
+            submittedAt: '2023-08-20T12:00:00Z',
+          },
+        ]
         return {
           ...response,
-          results: [
-            {
-              ...first,
-              purposeVersionCreatedAt: '2025-03-15T12:00:00Z',
-              updatedAt: '2024-06-10T12:00:00Z',
-              submittedAt: '2023-08-20T12:00:00Z',
-            },
-            { ...withoutDate, updatedAt: '2024-06-10T12:00:00Z' },
-            {
-              ...withoutDate,
-              purposeId: 'purpose-3',
-              title: 'Data non definita',
-              purposeVersionCreatedAt: undefined,
-              submittedAt: '2023-08-20T12:00:00Z',
-            },
-          ],
+          results,
           pagination: { ...response.pagination, totalCount: 3 },
         }
       })
@@ -695,15 +705,17 @@ describe('ProviderDashboardConsumerEServiceDetail', () => {
     }
   )
 
-  it('renders request dates from submittedAt rather than a legacy updatedAt value', async () => {
+  it('renders request dates from purposeVersionCreatedAt rather than a legacy updatedAt value', async () => {
     getPurposes.mockImplementation(async (params) => {
       const response = buildResponse(params)
       return {
         ...response,
-        results: response.results.map((purpose) => ({
-          ...purpose,
-          updatedAt: '2024-06-15T12:00:00Z',
-        })),
+        results: response.results.map(
+          (purpose): PurposeWithLegacyDates => ({
+            ...purpose,
+            updatedAt: '2024-06-15T12:00:00Z',
+          })
+        ),
       }
     })
     await renderPage()
