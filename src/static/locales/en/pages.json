@@ -78,6 +78,7 @@
         "viewVersion": "View version",
         "viewVersionAriaLabel": "View version {{version}} of {{name}}",
         "viewUnnumberedVersionAriaLabel": "View the version of {{name}}",
+        "viewReceivedRequestsAriaLabel": "Go to received agreement requests for {{name}}",
         "viewEServices": "Go to e-service list",
         "viewEServicesAriaLabel": "Go to the e-service list to find {{name}}"
       }

@@ -28,7 +28,7 @@ describe('DashboardEServiceAction', () => {
     vi.spyOn(router, 'useNavigate').mockReturnValue(navigateMock)
   })
 
-  it('navigates to the purposes list filtered by the e-service', async () => {
+  it('navigates to received agreements filtered by the e-service', async () => {
     render(
       <DashboardEServiceAction
         {...baseProps}
@@ -39,7 +39,7 @@ describe('DashboardEServiceAction', () => {
     )
 
     const user = userEvent.setup()
-    const action = screen.getByRole('button', { name: 'View version 1 of Service' })
+    const action = screen.getByRole('button', { name: baseProps.versionAriaLabel })
     expect(action).toHaveTextContent(/^$/)
     expect(within(action).getByTestId('ChevronRightIcon')).toHaveAttribute('aria-hidden', 'true')
     expect(action.children).toHaveLength(1)
@@ -47,9 +47,35 @@ describe('DashboardEServiceAction', () => {
     await user.tab()
     expect(action).toHaveFocus()
     await user.keyboard('{Enter}')
-    expect(navigateMock).toHaveBeenCalledExactlyOnceWith('PROVIDE_PURPOSE_LIST', {
+    expect(navigateMock).toHaveBeenCalledExactlyOnceWith('PROVIDE_AGREEMENT_LIST', {
       urlParams: { eservicesIds: JSON.stringify([['Service', 'es-1']]) },
     })
+  })
+
+  it('navigates to monitoring for the requested descriptor', async () => {
+    render(<DashboardEServiceAction {...baseProps} descriptorId="desc-1" />)
+
+    await userEvent.click(screen.getByRole('button', { name: baseProps.versionAriaLabel }))
+    expect(navigateMock).toHaveBeenCalledExactlyOnceWith('PROVIDE_ESERVICE_MANAGE', {
+      params: { eserviceId: 'es-1', descriptorId: 'desc-1' },
+      urlParams: { tab: 'monitoring' },
+    })
+  })
+
+  it('prefers the e-service filter when both name and descriptor are available', async () => {
+    render(<DashboardEServiceAction {...baseProps} eserviceName="Service" descriptorId="desc-1" />)
+
+    await userEvent.click(screen.getByRole('button', { name: baseProps.versionAriaLabel }))
+    expect(navigateMock).toHaveBeenCalledExactlyOnceWith('PROVIDE_AGREEMENT_LIST', {
+      urlParams: { eservicesIds: JSON.stringify([['Service', 'es-1']]) },
+    })
+  })
+
+  it('does not render an action when descriptor and list fallback are unavailable', () => {
+    const props = { descriptorId: undefined }
+    const { container } = render(<DashboardEServiceAction {...baseProps} {...props} />)
+    expect(container).toBeEmptyDOMElement()
+    expect(navigateMock).not.toHaveBeenCalled()
   })
 
   it('falls back to the list and uses the label as accessible name when no aria label', async () => {
@@ -61,6 +87,30 @@ describe('DashboardEServiceAction', () => {
     expect(action.children).toHaveLength(1)
     await userEvent.click(action)
     expect(navigateMock).toHaveBeenCalledExactlyOnceWith('PROVIDE_ESERVICE_LIST')
+  })
+
+  it('uses the explicit accessible name for the list fallback', async () => {
+    render(
+      <DashboardEServiceAction
+        {...baseProps}
+        eserviceName=""
+        listLabel="Go to list"
+        listAriaLabel="View all services"
+      />
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'View all services' }))
+    expect(navigateMock).toHaveBeenCalledExactlyOnceWith('PROVIDE_ESERVICE_LIST')
+  })
+
+  it('treats an empty e-service name as absent and navigates to the descriptor', async () => {
+    render(<DashboardEServiceAction {...baseProps} eserviceName="" descriptorId="desc-1" />)
+
+    await userEvent.click(screen.getByRole('button', { name: baseProps.versionAriaLabel }))
+    expect(navigateMock).toHaveBeenCalledExactlyOnceWith('PROVIDE_ESERVICE_MANAGE', {
+      params: { eserviceId: 'es-1', descriptorId: 'desc-1' },
+      urlParams: { tab: 'monitoring' },
+    })
   })
 
   it.each([undefined, ''])(
@@ -91,9 +141,40 @@ describe('DashboardEServiceAction', () => {
     (role) => {
       mockUseJwt({ currentRoles: [role] })
       const { rerender } = render(<DashboardEServiceAction {...baseProps} descriptorId="d" />)
-      expect(screen.getByRole('button', { name: 'View version 1 of Service' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: baseProps.versionAriaLabel })).toBeInTheDocument()
       rerender(<DashboardEServiceAction {...baseProps} listLabel="Go to list" />)
       expect(screen.getByRole('button', { name: 'Go to list' })).toBeInTheDocument()
     }
   )
+
+  it.each(['admin', 'support', 'api', 'viewer'] as const)(
+    'allows %s to access received agreements',
+    (role) => {
+      mockUseJwt({ currentRoles: [role] })
+      render(<DashboardEServiceAction {...baseProps} eserviceName="Service" />)
+      expect(screen.getByRole('button', { name: baseProps.versionAriaLabel })).toBeInTheDocument()
+    }
+  )
+
+  it('does not expose received agreements to roles without access', () => {
+    mockUseJwt({ currentRoles: ['security'] })
+    const { container } = render(
+      <DashboardEServiceAction
+        {...baseProps}
+        eserviceName="Service"
+        descriptorId="desc-1"
+        listLabel="Go to list"
+      />
+    )
+    expect(container).toBeEmptyDOMElement()
+    expect(navigateMock).not.toHaveBeenCalled()
+  })
+
+  it('allows the security role to access descriptor and list routes independently', () => {
+    mockUseJwt({ currentRoles: ['security'] })
+    const { rerender } = render(<DashboardEServiceAction {...baseProps} descriptorId="desc-1" />)
+    expect(screen.getByRole('button', { name: baseProps.versionAriaLabel })).toBeInTheDocument()
+    rerender(<DashboardEServiceAction {...baseProps} listLabel="Go to list" />)
+    expect(screen.getByRole('button', { name: 'Go to list' })).toBeInTheDocument()
+  })
 })
