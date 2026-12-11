@@ -11,26 +11,6 @@
  */
 
 /** @default "DATE_DESC" */
-<<<<<<< HEAD
-export type DateNameSortBy = 'DATE_DESC' | 'DATE_ASC' | 'NAME_ASC' | 'NAME_DESC'
-
-/** @default "NAME_ASC" */
-export type ConsumerEServicesSortBy =
-  | 'NAME_ASC'
-  | 'NAME_DESC'
-  | 'DAILY_CALLS_DESC'
-  | 'DAILY_CALLS_ASC'
-
-/** @default "NAME_ASC" */
-export type ProducerConsumersSortBy =
-  | 'NAME_ASC'
-  | 'NAME_DESC'
-  | 'ESERVICES_COUNT_DESC'
-  | 'ESERVICES_COUNT_ASC'
-
-/** @default "PERCENTAGE_DESC" */
-export type SaturationSortBy = 'PERCENTAGE_DESC' | 'PERCENTAGE_ASC' | 'NAME_ASC' | 'NAME_DESC'
-=======
 export type DateNameSortBy =
   | "DATE_DESC"
   | "DATE_ASC"
@@ -57,7 +37,6 @@ export type SaturationSortBy =
   | "PERCENTAGE_ASC"
   | "NAME_ASC"
   | "NAME_DESC";
->>>>>>> dev
 
 /** Risk analysis signing state */
 export type RiskAnalysisSigningState =
@@ -932,15 +911,6 @@ export interface Agreement {
   /** set of the certified discrete attributes belonging to this agreement, if any. */
   certifiedDiscreteAttributes: CertifiedDiscreteAttribute[];
   /** set of the declared attributes belonging to this agreement, if any. */
-<<<<<<< HEAD
-  declaredAttributes: DeclaredAttribute[]
-  suspendedByConsumer?: boolean
-  suspendedByProducer?: boolean
-  suspendedByPlatform?: boolean
-  consumerNotes?: string
-  rejectionReason?: string
-  consumerDocuments: Document[]
-=======
   declaredAttributes: DeclaredAttribute[];
   suspendedByConsumer?: boolean;
   suspendedByProducer?: boolean;
@@ -948,7 +918,6 @@ export interface Agreement {
   consumerNotes?: string;
   rejectionReason?: string;
   consumerDocuments: Document[];
->>>>>>> dev
   /** @format date-time */
   createdAt: string;
   /** @format date-time */
@@ -1319,47 +1288,33 @@ export interface PurposeEServiceSeed {
 
 export interface CompactOrganization {
   /** @format uuid */
-<<<<<<< HEAD
-  id: string
-  name: string
-  subUnitType?: TenantUnitType
+  id: string;
+  name: string;
+  subUnitType?: TenantUnitType;
   /**
    * Parent tenants, from the immediate parent up to the root, when available. Omitted when none are resolved.
    * @maxItems 2
    * @minItems 1
    */
-  parentTenants?: ParentTenant[]
-  kind?: TenantKind
-  contactMail?: Mail
-  /** Indicates if there are unread notifications for this organization */
-  hasUnreadNotifications?: boolean
-  selfcareId?: string
-=======
-  id: string;
-  name: string;
+  parentTenants?: ParentTenant[];
   kind?: TenantKind;
   contactMail?: Mail;
   /** Indicates if there are unread notifications for this organization */
   hasUnreadNotifications?: boolean;
->>>>>>> dev
+  selfcareId?: string;
 }
 
 export interface CatalogTenant {
   /** @format uuid */
-<<<<<<< HEAD
-  id: string
-  name: string
-  subUnitType?: TenantUnitType
+  id: string;
+  name: string;
+  subUnitType?: TenantUnitType;
   /**
    * Parent tenants, from the immediate parent up to the root, when available. Omitted when none are resolved.
    * @maxItems 2
    * @minItems 1
    */
-  parentTenants?: ParentTenant[]
-=======
-  id: string;
-  name: string;
->>>>>>> dev
+  parentTenants?: ParentTenant[];
   /** Indicates if there are unread notifications for this organization */
   hasUnreadNotifications?: boolean;
   /** @format uuid */
@@ -1779,20 +1734,12 @@ export interface KeySeed {
   /** Base64 UTF-8 encoding of a public key in PEM format */
   key: string;
   /** Represents the Use field of key */
-<<<<<<< HEAD
-  use: KeyUse
-=======
   use: KeyUse;
->>>>>>> dev
   /**
    * The algorithm type of the key.
    * @maxLength 20
    */
-<<<<<<< HEAD
-  alg: string
-=======
   alg: string;
->>>>>>> dev
   /**
    * Name given to the current key.
    * @minLength 5
@@ -2037,15 +1984,9 @@ export interface PurposeVersion {
    * @min 1
    * @max 1000000000
    */
-<<<<<<< HEAD
-  dailyCalls: number
-  rejectionReason?: string
-  signedContract?: PurposeVersionSignedDocument
-=======
   dailyCalls: number;
   rejectionReason?: string;
   signedContract?: PurposeVersionSignedDocument;
->>>>>>> dev
 }
 
 /** contains the purposeId and the versionId of the created resource */
@@ -2227,13 +2168,9 @@ export interface Attribute {
   origin?: string;
   name: string;
   /** @format date-time */
-<<<<<<< HEAD
-  creationTime: string
-  /** Indicates whether propagation of the main entity's IPA certified attribute to its subunits (AOO/UO) is enabled. If absent, the attribute is not considered propagable. */
-  subunitPropagationEnabled?: boolean
-=======
   creationTime: string;
->>>>>>> dev
+  /** Indicates whether propagation of the main entity's IPA certified attribute to its subunits (AOO/UO) is enabled. If absent, the attribute is not considered propagable. */
+  subunitPropagationEnabled?: boolean;
 }
 
 /**
@@ -2270,20 +2207,15 @@ export interface DeclaredAttribute {
 
 export interface RequesterCertifiedAttribute {
   /** @format uuid */
-<<<<<<< HEAD
-  tenantId: string
-  tenantName: string
-  tenantSubUnitType?: TenantUnitType
+  tenantId: string;
+  tenantName: string;
+  tenantSubUnitType?: TenantUnitType;
   /**
    * Parent tenants, from the immediate parent up to the root, when available. Omitted when none are resolved.
    * @maxItems 2
    * @minItems 1
    */
-  parentTenants?: ParentTenant[]
-=======
-  tenantId: string;
-  tenantName: string;
->>>>>>> dev
+  parentTenants?: ParentTenant[];
   /** @format uuid */
   attributeId: string;
   attributeName: string;
@@ -2374,7 +2306,7 @@ export interface MailSeed {
 
 export interface TenantContactSeed {
   /** @format email */
-  address: string
+  address: string;
 }
 
 /** Tenants */
@@ -2416,24 +2348,17 @@ export interface DelegatedConsumer {
 
 export interface CompactTenant {
   /** @format uuid */
-<<<<<<< HEAD
-  id: string
-  selfcareId?: string
-  name: string
-  logoUrl?: string
-  subUnitType?: TenantUnitType
+  id: string;
+  selfcareId?: string;
+  name: string;
+  logoUrl?: string;
+  subUnitType?: TenantUnitType;
   /**
    * Parent tenants, from the immediate parent up to the root, when available. Omitted when none are resolved.
    * @maxItems 2
    * @minItems 1
    */
-  parentTenants?: ParentTenant[]
-=======
-  id: string;
-  selfcareId?: string;
-  name: string;
-  logoUrl?: string;
->>>>>>> dev
+  parentTenants?: ParentTenant[];
 }
 
 export interface Tenant {
@@ -2452,31 +2377,24 @@ export interface Tenant {
   attributes: TenantAttributes;
   contactMail?: Mail;
   /** @format date-time */
-<<<<<<< HEAD
-  onboardedAt?: string
-  subUnitType?: TenantUnitType
+  onboardedAt?: string;
+  subUnitType?: TenantUnitType;
   /**
    * Parent tenants, from the immediate parent up to the root, when available. Omitted when none are resolved.
    * @maxItems 2
    * @minItems 1
    */
-  parentTenants?: ParentTenant[]
-  selfcareInstitutionType?: string
-  remoteIds?: TenantRemoteId[]
-=======
-  onboardedAt?: string;
-  subUnitType?: TenantUnitType;
+  parentTenants?: ParentTenant[];
   selfcareInstitutionType?: string;
   remoteIds?: TenantRemoteId[];
->>>>>>> dev
 }
 
 /** Parent tenant in the organizational hierarchy. */
 export interface ParentTenant {
   /** @format uuid */
-  id: string
-  name: string
-  subUnitType?: TenantUnitType
+  id: string;
+  name: string;
+  subUnitType?: TenantUnitType;
 }
 
 export interface TenantAttributes {
@@ -2536,13 +2454,9 @@ export interface StandardCertifiedTenantAttribute {
   /** @format date-time */
   assignmentTimestamp: string;
   /** @format date-time */
-<<<<<<< HEAD
-  revocationTimestamp?: string
-  /** Indicates whether propagation of the main entity's IPA certified attribute to its subunits (AOO/UO) is enabled. If absent, the attribute is not considered propagable. */
-  subunitPropagationEnabled?: boolean
-=======
   revocationTimestamp?: string;
->>>>>>> dev
+  /** Indicates whether propagation of the main entity's IPA certified attribute to its subunits (AOO/UO) is enabled. If absent, the attribute is not considered propagable. */
+  subunitPropagationEnabled?: boolean;
 }
 
 export interface CertifiedDiscreteTenantAttribute {
@@ -2560,13 +2474,9 @@ export interface CertifiedDiscreteTenantAttribute {
    * @min 1
    * @max 1000000000
    */
-<<<<<<< HEAD
-  discreteValue: number
-  /** Indicates whether propagation of the main entity's IPA certified attribute to its subunits (AOO/UO) is enabled. If absent, the attribute is not considered propagable. */
-  subunitPropagationEnabled?: boolean
-=======
   discreteValue: number;
->>>>>>> dev
+  /** Indicates whether propagation of the main entity's IPA certified attribute to its subunits (AOO/UO) is enabled. If absent, the attribute is not considered propagable. */
+  subunitPropagationEnabled?: boolean;
 }
 
 export interface TenantRemoteId {
@@ -2700,20 +2610,15 @@ export interface UpdateCertifiedDiscreteTenantAttributeSeed {
 
 export interface DelegationTenant {
   /** @format uuid */
-<<<<<<< HEAD
-  id: string
-  name: string
-  subUnitType?: TenantUnitType
+  id: string;
+  name: string;
+  subUnitType?: TenantUnitType;
   /**
    * Parent tenants, from the immediate parent up to the root, when available. Omitted when none are resolved.
    * @maxItems 2
    * @minItems 1
    */
-  parentTenants?: ParentTenant[]
-=======
-  id: string;
-  name: string;
->>>>>>> dev
+  parentTenants?: ParentTenant[];
 }
 
 export interface DelegationTenants {
@@ -2727,37 +2632,24 @@ export interface DelegationEService {
   name: string;
   description?: string;
   /** @format uuid */
-<<<<<<< HEAD
-  producerId: string
-  producerName: string
-  producerSubUnitType?: TenantUnitType
+  producerId: string;
+  producerName: string;
+  producerSubUnitType?: TenantUnitType;
   /**
    * Parent tenants, from the immediate parent up to the root, when available. Omitted when none are resolved.
    * @maxItems 2
    * @minItems 1
    */
-  producerParentTenants?: ParentTenant[]
-  descriptors: CompactDescriptor[]
-=======
-  producerId: string;
-  producerName: string;
+  producerParentTenants?: ParentTenant[];
   descriptors: CompactDescriptor[];
->>>>>>> dev
 }
 
 export interface Delegation {
   /** @format uuid */
-<<<<<<< HEAD
-  id: string
-  eservice?: DelegationEService
-  delegate: DelegationTenant
-  delegator: DelegationTenant
-=======
   id: string;
   eservice?: DelegationEService;
   delegate: DelegationTenant;
   delegator: DelegationTenant;
->>>>>>> dev
   /** @format date-time */
   createdAt: string;
   /** @format date-time */
@@ -2799,16 +2691,11 @@ export interface DelegationSeed {
 }
 
 export interface RejectDelegationPayload {
-<<<<<<< HEAD
   /**
    * @minLength 1
    * @maxLength 250
    */
-  rejectionReason: string
-=======
-  /** @minLength 1 */
   rejectionReason: string;
->>>>>>> dev
 }
 
 export interface EServiceTemplateNameUpdateSeed {
@@ -3095,25 +2982,17 @@ export interface EServiceTemplateInstance {
   id: string;
   name: string;
   /** @format uuid */
-<<<<<<< HEAD
-  producerId: string
-  producerName: string
-  producerSubUnitType?: TenantUnitType
+  producerId: string;
+  producerName: string;
+  producerSubUnitType?: TenantUnitType;
   /**
    * Parent tenants, from the immediate parent up to the root, when available. Omitted when none are resolved.
    * @maxItems 2
    */
-  producerParentTenants?: ParentTenant[]
-  latestDescriptor?: CompactDescriptor
-  descriptors: CompactDescriptor[]
-  instanceLabel?: string
-=======
-  producerId: string;
-  producerName: string;
+  producerParentTenants?: ParentTenant[];
   latestDescriptor?: CompactDescriptor;
   descriptors: CompactDescriptor[];
   instanceLabel?: string;
->>>>>>> dev
 }
 
 export interface EServiceTemplateInstances {
@@ -3771,7 +3650,7 @@ export interface ProducerEServiceMonitoringConsumerPurposesItem {
   suspendedByConsumer?: boolean;
   suspendedByProducer?: boolean;
   /** @format date-time */
-  updatedAt: string;
+  purposeVersionCreatedAt?: string;
   hasPendingQuotaChange: boolean;
 }
 
@@ -3795,273 +3674,6 @@ export interface ProducerEServiceMonitoringConsumerPurposes {
   waitingForApprovalPurposes: number;
   results: ProducerEServiceMonitoringConsumerPurposesItem[];
   pagination: Pagination;
-}
-
-export interface MonitoringArchivingRow {
-  eservice: CompactEServiceLight
-  /**
-   * absent if the whole e-service is being archived
-   * @format uuid
-   */
-  descriptorId?: string
-  /** absent if the whole e-service is being archived */
-  version?: string
-  /** @format int32 */
-  consumersCount: number
-  /** @format date-time */
-  archivableOn: string
-}
-
-export interface MonitoringArchiving {
-  results: MonitoringArchivingRow[]
-  pagination: Pagination
-}
-
-export interface MonitoringSelectableVersion {
-  /** @format uuid */
-  descriptorId: string
-  version: string
-}
-
-export interface MonitoringAgreement {
-  /** @format uuid */
-  id: string
-  /** Agreement State */
-  state: AgreementState
-}
-
-export interface ProducerDashboard {
-  eservices: {
-    /** @format int32 */
-    total: number
-    /** @format int32 */
-    published: number
-    /** @format int32 */
-    suspended: number
-    /** @format int32 */
-    archiving: number
-    /** @format int32 */
-    archivingSuspended: number
-  }
-  /** @format int32 */
-  pendingAgreements: number
-  /** @format int32 */
-  waitingForApprovalPurposes: number
-  /** @format int32 */
-  activeAgreements: number
-  alignment: {
-    /** @format int32 */
-    aligned: number
-    /** @format int32 */
-    agreementWithoutPurposes: number
-    /** @format int32 */
-    purposesWithoutAgreement: number
-  }
-  /** @format double */
-  averageActivePurposesPerEService: number
-}
-
-export interface ProducerDashboardSaturationItem {
-  eservice: CompactEServiceLight
-  /** @format uuid */
-  descriptorId: string
-  version: string
-  /** @format int32 */
-  activePurposesCount: number
-  /** @format int64 */
-  approvedDailyCalls: number
-  /** @format int64 */
-  dailyCallsTotal: number
-  /** @format int32 */
-  percentage: number
-  /** @format int64 */
-  waitingForApprovalDailyCalls: number
-}
-
-export interface ProducerDashboardSaturation {
-  summary: {
-    /** @format int32 */
-    overThreshold: number
-    /** @format int32 */
-    nearThreshold: number
-    /** @format int32 */
-    total: number
-  }
-  results: ProducerDashboardSaturationItem[]
-  pagination: Pagination
-}
-
-export interface ProducerDashboardConsumerItem {
-  consumer: CompactOrganization
-  /** @format int32 */
-  eservicesCount: number
-  /** @format int32 */
-  activePurposesCount: number
-}
-
-export interface ProducerDashboardConsumers {
-  /** @format int32 */
-  totalConsumers: number
-  results: ProducerDashboardConsumerItem[]
-  pagination: Pagination
-}
-
-export interface ProducerDashboardConsumerEService {
-  eservice: CompactEServiceLight
-  /** @format uuid */
-  descriptorId: string
-  version: string
-  agreement: MonitoringAgreement
-  /** @format int32 */
-  activePurposesCount: number
-  /** @format int64 */
-  approvedDailyCalls: number
-}
-
-export interface ProducerDashboardConsumer {
-  /** absent if the consumer has no relationship with the producer; in that case results is empty */
-  consumer?: CompactOrganization
-  /** @format int32 */
-  eservicesCount: number
-  results: ProducerDashboardConsumerEService[]
-  pagination: Pagination
-}
-
-export interface ProducerEServiceMonitoring {
-  /** @format int64 */
-  approvedDailyCalls: number
-  /** @format int64 */
-  dailyCallsTotal: number
-  /** @format int32 */
-  percentage: number
-  /** @format int32 */
-  waitingForApprovalNewPurposes: number
-  /** @format int32 */
-  waitingForApprovalQuotaChanges: number
-  consumersByVersion: {
-    /** @format int32 */
-    total: number
-    versions: {
-      /** @format uuid */
-      descriptorId: string
-      version: string
-      /** @format int32 */
-      consumersCount: number
-    }[]
-    /**
-     * present only if the e-service has more than 3 versions
-     * @format int32
-     */
-    olderVersionsConsumersCount?: number
-    /**
-     * absent if there are no upgrades
-     * @format int32
-     */
-    medianUpgradeDays?: number
-  }
-  consumersByKind: {
-    /** @format int32 */
-    total: number
-    /** @format int32 */
-    pa: number
-    /** @format int32 */
-    gspScp: number
-    /** @format int32 */
-    private: number
-  }
-  /** @format int32 */
-  pendingAgreements: number
-}
-
-export interface ProducerEServiceMonitoringSaturationItem {
-  consumer: CompactOrganization
-  /** @format int32 */
-  activePurposesCount: number
-  /** @format int64 */
-  approvedDailyCalls: number
-  /**
-   * effective limit of the consumer
-   * @format int64
-   */
-  dailyCallsPerConsumer: number
-  /** @format int32 */
-  percentage: number
-  /** @format int64 */
-  waitingForApprovalDailyCalls: number
-}
-
-export interface ProducerEServiceMonitoringSaturation {
-  eservice: CompactEServiceLight
-  version: string
-  otherVersions: MonitoringSelectableVersion[]
-  /** @format int64 */
-  dailyCallsPerConsumer: number
-  /** @format int64 */
-  dailyCallsTotal: number
-  /** @format int32 */
-  customizedQuotaConsumers: number
-  /** @format int32 */
-  activeConsumers: number
-  results: ProducerEServiceMonitoringSaturationItem[]
-  pagination: Pagination
-}
-
-export interface ProducerEServiceMonitoringArchivingAgreementsItem {
-  agreement: MonitoringAgreement
-  consumer: CompactOrganization
-  /**
-   * stamps.submission of the agreement
-   * @format date-time
-   */
-  submittedAt: string
-}
-
-export interface ProducerEServiceMonitoringArchivingAgreements {
-  eservice: CompactEServiceLight
-  version: string
-  /** only versions being archived */
-  otherVersions: MonitoringSelectableVersion[]
-  /** @format date-time */
-  archivableOn: string
-  results: ProducerEServiceMonitoringArchivingAgreementsItem[]
-  pagination: Pagination
-}
-
-export interface ProducerEServiceMonitoringConsumerPurposesItem {
-  /** @format uuid */
-  purposeId: string
-  title: string
-  /** @format int64 */
-  dailyCalls: number
-  /** Purpose State */
-  state: PurposeVersionState
-  suspendedByConsumer?: boolean
-  suspendedByProducer?: boolean
-  /** @format date-time */
-  updatedAt: string
-  hasPendingQuotaChange: boolean
-}
-
-export interface ProducerEServiceMonitoringConsumerPurposes {
-  eservice: CompactEServiceLight
-  version: string
-  /** absent if the consumer has no relationship with the producer; in that case results is empty */
-  consumer?: CompactOrganization
-  /**
-   * effective limit of the consumer
-   * @format int64
-   */
-  dailyCallsPerConsumer: number
-  /** present only if the threshold is customized */
-  customizedByAttribute?: CompactAttribute
-  /** @format int64 */
-  approvedDailyCalls: number
-  /** @format int32 */
-  percentage: number
-  /** @format int32 */
-  waitingForApprovalPurposes: number
-  results: ProducerEServiceMonitoringConsumerPurposesItem[]
-  pagination: Pagination
 }
 
 export interface GetConsumerAgreementsParams {
@@ -4222,11 +3834,7 @@ export interface RemoveAgreementConsumerDocumentParams {
   /** @format uuid */
   agreementId: string;
   /** @format uuid */
-<<<<<<< HEAD
-  documentId: string
-=======
   documentId: string;
->>>>>>> dev
 }
 
 export interface SubmitAgreementParams {
@@ -5320,11 +4928,7 @@ export interface CreatePurposeVersionParams {
    * the purpose id
    * @format uuid
    */
-<<<<<<< HEAD
-  purposeId: string
-=======
   purposeId: string;
->>>>>>> dev
 }
 
 export interface GetSignedDocumentParams {
@@ -5616,11 +5220,7 @@ export interface DeletePurposeTemplateParams {
    * the purpose template id
    * @format uuid
    */
-<<<<<<< HEAD
-  purposeTemplateId: string
-=======
   purposeTemplateId: string;
->>>>>>> dev
 }
 
 export interface GetRiskAnalysisTemplateSignedDocumentParams {
@@ -5898,7 +5498,7 @@ export interface SetTenantContactParams {
    * the tenant id
    * @format uuid
    */
-  tenantId: string
+  tenantId: string;
 }
 
 export interface DeleteTenantContactParams {
@@ -5906,7 +5506,7 @@ export interface DeleteTenantContactParams {
    * the tenant id
    * @format uuid
    */
-  tenantId: string
+  tenantId: string;
 }
 
 export interface GetTenantsParams {
@@ -6424,11 +6024,7 @@ export interface RevokeConsumerDelegationParams {
    * The delegation id
    * @format uuid
    */
-<<<<<<< HEAD
-  delegationId: string
-=======
   delegationId: string;
->>>>>>> dev
 }
 
 export interface GetDelegationSignedContractParams {
@@ -7045,201 +6641,6 @@ export interface GetProducerEServiceMonitoringConsumerPurposesParams {
    * @format uuid
    */
   consumerId: string;
-}
-
-export interface GetProducerDashboardArchivingParams {
-  /**
-   * @format int32
-   * @min 0
-   */
-  offset: number
-  /**
-   * @format int32
-   * @min 1
-   * @max 50
-   */
-  limit: number
-}
-
-export interface GetProducerDashboardSaturationParams {
-  /**
-   * @format int32
-   * @min 0
-   */
-  offset: number
-  /**
-   * @format int32
-   * @min 1
-   * @max 50
-   */
-  limit: number
-  /** Query to filter e-services by name */
-  q?: string
-  sortBy?: SaturationSortBy
-}
-
-export interface GetProducerDashboardConsumersParams {
-  /**
-   * @format int32
-   * @min 0
-   */
-  offset: number
-  /**
-   * @format int32
-   * @min 1
-   * @max 50
-   */
-  limit: number
-  /** Query to filter consumers by name */
-  q?: string
-  sortBy?: ProducerConsumersSortBy
-}
-
-export interface GetProducerDashboardConsumerParams {
-  /**
-   * @format int32
-   * @min 0
-   */
-  offset: number
-  /**
-   * @format int32
-   * @min 1
-   * @max 50
-   */
-  limit: number
-  /** Query to filter e-services by name */
-  q?: string
-  sortBy?: ConsumerEServicesSortBy
-  /**
-   * The identifier of the consumer
-   * @format uuid
-   */
-  consumerId: string
-}
-
-export interface GetProducerEServiceMonitoringParams {
-  /**
-   * The identifier of the e-service
-   * @format uuid
-   */
-  eserviceId: string
-  /**
-   * The identifier of the descriptor
-   * @format uuid
-   */
-  descriptorId: string
-}
-
-export interface GetProducerEServiceMonitoringArchivingParams {
-  /**
-   * @format int32
-   * @min 0
-   */
-  offset: number
-  /**
-   * @format int32
-   * @min 1
-   * @max 50
-   */
-  limit: number
-  /**
-   * The identifier of the e-service
-   * @format uuid
-   */
-  eserviceId: string
-}
-
-export interface GetProducerEServiceMonitoringSaturationParams {
-  /**
-   * @format int32
-   * @min 0
-   */
-  offset: number
-  /**
-   * @format int32
-   * @min 1
-   * @max 50
-   */
-  limit: number
-  /** Query to filter consumers by name */
-  q?: string
-  sortBy?: SaturationSortBy
-  /**
-   * The identifier of the e-service
-   * @format uuid
-   */
-  eserviceId: string
-  /**
-   * The identifier of the descriptor
-   * @format uuid
-   */
-  descriptorId: string
-}
-
-export interface GetProducerEServiceMonitoringArchivingAgreementsParams {
-  /**
-   * @format int32
-   * @min 0
-   */
-  offset: number
-  /**
-   * @format int32
-   * @min 1
-   * @max 50
-   */
-  limit: number
-  /** Query to filter consumers by name */
-  q?: string
-  sortBy?: DateNameSortBy
-  /**
-   * The identifier of the e-service
-   * @format uuid
-   */
-  eserviceId: string
-  /**
-   * The identifier of the descriptor
-   * @format uuid
-   */
-  descriptorId: string
-}
-
-export interface GetProducerEServiceMonitoringConsumerPurposesParams {
-  /**
-   * @format int32
-   * @min 0
-   */
-  offset: number
-  /**
-   * @format int32
-   * @min 1
-   * @max 50
-   */
-  limit: number
-  /** Query to filter purposes by title */
-  q?: string
-  sortBy?: DateNameSortBy
-  /**
-   * comma separated sequence of purpose version states to filter the response with
-   * @default []
-   */
-  states?: PurposeVersionState[]
-  /** @default false */
-  includeArchived?: boolean
-  /**
-   * The identifier of the e-service
-   * @format uuid
-   */
-  eserviceId: string
-  /**
-   * The identifier of the descriptor
-   * @format uuid
-   */
-  descriptorId: string
-  /**
-   * The identifier of the consumer
-   * @format uuid
-   */
-  consumerId: string
 }
 
 export namespace Consumers {
@@ -8219,348 +7620,6 @@ export namespace Producers {
     export type RequestHeaders = {};
     export type ResponseBody = ProducerEServiceMonitoringConsumerPurposes;
   }
-
-  /**
-   * @description Retrieves the aggregated producer dashboard data
-   * @tags producersDashboard
-   * @name GetProducerDashboard
-   * @summary Retrieves the producer dashboard
-   * @request GET:/producers/dashboard
-   * @secure
-   */
-  export namespace GetProducerDashboard {
-    export type RequestParams = {}
-    export type RequestQuery = {}
-    export type RequestBody = never
-    export type RequestHeaders = {}
-    export type ResponseBody = ProducerDashboard
-  }
-
-  /**
-   * @description Retrieves the producer e-services and descriptors in archiving
-   * @tags producersDashboard
-   * @name GetProducerDashboardArchiving
-   * @summary Retrieves the e-services and versions being archived
-   * @request GET:/producers/dashboard/archiving
-   * @secure
-   */
-  export namespace GetProducerDashboardArchiving {
-    export type RequestParams = {}
-    export type RequestQuery = {
-      /**
-       * @format int32
-       * @min 0
-       */
-      offset: number
-      /**
-       * @format int32
-       * @min 1
-       * @max 50
-       */
-      limit: number
-    }
-    export type RequestBody = never
-    export type RequestHeaders = {}
-    export type ResponseBody = MonitoringArchiving
-  }
-
-  /**
-   * @description Retrieves the daily calls saturation of the producer e-services
-   * @tags producersDashboard
-   * @name GetProducerDashboardSaturation
-   * @summary Retrieves the producer e-services saturation
-   * @request GET:/producers/dashboard/saturation
-   * @secure
-   */
-  export namespace GetProducerDashboardSaturation {
-    export type RequestParams = {}
-    export type RequestQuery = {
-      /**
-       * @format int32
-       * @min 0
-       */
-      offset: number
-      /**
-       * @format int32
-       * @min 1
-       * @max 50
-       */
-      limit: number
-      /** Query to filter e-services by name */
-      q?: string
-      sortBy?: SaturationSortBy
-    }
-    export type RequestBody = never
-    export type RequestHeaders = {}
-    export type ResponseBody = ProducerDashboardSaturation
-  }
-
-  /**
-   * @description Retrieves the consumers of the producer e-services
-   * @tags producersDashboard
-   * @name GetProducerDashboardConsumers
-   * @summary Retrieves the producer consumers
-   * @request GET:/producers/dashboard/consumers
-   * @secure
-   */
-  export namespace GetProducerDashboardConsumers {
-    export type RequestParams = {}
-    export type RequestQuery = {
-      /**
-       * @format int32
-       * @min 0
-       */
-      offset: number
-      /**
-       * @format int32
-       * @min 1
-       * @max 50
-       */
-      limit: number
-      /** Query to filter consumers by name */
-      q?: string
-      sortBy?: ProducerConsumersSortBy
-    }
-    export type RequestBody = never
-    export type RequestHeaders = {}
-    export type ResponseBody = ProducerDashboardConsumers
-  }
-
-  /**
-   * @description Retrieves the producer e-services used by the given consumer
-   * @tags producersDashboard
-   * @name GetProducerDashboardConsumer
-   * @summary Retrieves a consumer's e-services of the producer
-   * @request GET:/producers/dashboard/consumers/{consumerId}
-   * @secure
-   */
-  export namespace GetProducerDashboardConsumer {
-    export type RequestParams = {
-      /**
-       * The identifier of the consumer
-       * @format uuid
-       */
-      consumerId: string
-    }
-    export type RequestQuery = {
-      /**
-       * @format int32
-       * @min 0
-       */
-      offset: number
-      /**
-       * @format int32
-       * @min 1
-       * @max 50
-       */
-      limit: number
-      /** Query to filter e-services by name */
-      q?: string
-      sortBy?: ConsumerEServicesSortBy
-    }
-    export type RequestBody = never
-    export type RequestHeaders = {}
-    export type ResponseBody = ProducerDashboardConsumer
-  }
-
-  /**
-   * @description Retrieves the monitoring data of the given e-service descriptor
-   * @tags producersDashboard
-   * @name GetProducerEServiceMonitoring
-   * @summary Retrieves the monitoring data of a descriptor
-   * @request GET:/producers/eservices/{eserviceId}/descriptors/{descriptorId}/monitoring
-   * @secure
-   */
-  export namespace GetProducerEServiceMonitoring {
-    export type RequestParams = {
-      /**
-       * The identifier of the e-service
-       * @format uuid
-       */
-      eserviceId: string
-      /**
-       * The identifier of the descriptor
-       * @format uuid
-       */
-      descriptorId: string
-    }
-    export type RequestQuery = {}
-    export type RequestBody = never
-    export type RequestHeaders = {}
-    export type ResponseBody = ProducerEServiceMonitoring
-  }
-
-  /**
-   * @description Retrieves one row per descriptor being archived for the given e-service
-   * @tags producersDashboard
-   * @name GetProducerEServiceMonitoringArchiving
-   * @summary Retrieves the archiving rows of an e-service
-   * @request GET:/producers/eservices/{eserviceId}/monitoring/archiving
-   * @secure
-   */
-  export namespace GetProducerEServiceMonitoringArchiving {
-    export type RequestParams = {
-      /**
-       * The identifier of the e-service
-       * @format uuid
-       */
-      eserviceId: string
-    }
-    export type RequestQuery = {
-      /**
-       * @format int32
-       * @min 0
-       */
-      offset: number
-      /**
-       * @format int32
-       * @min 1
-       * @max 50
-       */
-      limit: number
-    }
-    export type RequestBody = never
-    export type RequestHeaders = {}
-    export type ResponseBody = MonitoringArchiving
-  }
-
-  /**
-   * @description Retrieves the daily calls saturation per consumer of the given descriptor
-   * @tags producersDashboard
-   * @name GetProducerEServiceMonitoringSaturation
-   * @summary Retrieves the consumers saturation of a descriptor
-   * @request GET:/producers/eservices/{eserviceId}/descriptors/{descriptorId}/monitoring/saturation
-   * @secure
-   */
-  export namespace GetProducerEServiceMonitoringSaturation {
-    export type RequestParams = {
-      /**
-       * The identifier of the e-service
-       * @format uuid
-       */
-      eserviceId: string
-      /**
-       * The identifier of the descriptor
-       * @format uuid
-       */
-      descriptorId: string
-    }
-    export type RequestQuery = {
-      /**
-       * @format int32
-       * @min 0
-       */
-      offset: number
-      /**
-       * @format int32
-       * @min 1
-       * @max 50
-       */
-      limit: number
-      /** Query to filter consumers by name */
-      q?: string
-      sortBy?: SaturationSortBy
-    }
-    export type RequestBody = never
-    export type RequestHeaders = {}
-    export type ResponseBody = ProducerEServiceMonitoringSaturation
-  }
-
-  /**
-   * @description Retrieves the agreements impacted by the archiving of the given descriptor
-   * @tags producersDashboard
-   * @name GetProducerEServiceMonitoringArchivingAgreements
-   * @summary Retrieves the agreements of a descriptor being archived
-   * @request GET:/producers/eservices/{eserviceId}/descriptors/{descriptorId}/monitoring/archivingAgreements
-   * @secure
-   */
-  export namespace GetProducerEServiceMonitoringArchivingAgreements {
-    export type RequestParams = {
-      /**
-       * The identifier of the e-service
-       * @format uuid
-       */
-      eserviceId: string
-      /**
-       * The identifier of the descriptor
-       * @format uuid
-       */
-      descriptorId: string
-    }
-    export type RequestQuery = {
-      /**
-       * @format int32
-       * @min 0
-       */
-      offset: number
-      /**
-       * @format int32
-       * @min 1
-       * @max 50
-       */
-      limit: number
-      /** Query to filter consumers by name */
-      q?: string
-      sortBy?: DateNameSortBy
-    }
-    export type RequestBody = never
-    export type RequestHeaders = {}
-    export type ResponseBody = ProducerEServiceMonitoringArchivingAgreements
-  }
-
-  /**
-   * @description Retrieves the purposes of the given consumer on the given descriptor
-   * @tags producersDashboard
-   * @name GetProducerEServiceMonitoringConsumerPurposes
-   * @summary Retrieves the purposes of a consumer on a descriptor
-   * @request GET:/producers/eservices/{eserviceId}/descriptors/{descriptorId}/monitoring/consumers/{consumerId}/purposes
-   * @secure
-   */
-  export namespace GetProducerEServiceMonitoringConsumerPurposes {
-    export type RequestParams = {
-      /**
-       * The identifier of the e-service
-       * @format uuid
-       */
-      eserviceId: string
-      /**
-       * The identifier of the descriptor
-       * @format uuid
-       */
-      descriptorId: string
-      /**
-       * The identifier of the consumer
-       * @format uuid
-       */
-      consumerId: string
-    }
-    export type RequestQuery = {
-      /**
-       * @format int32
-       * @min 0
-       */
-      offset: number
-      /**
-       * @format int32
-       * @min 1
-       * @max 50
-       */
-      limit: number
-      /** Query to filter purposes by title */
-      q?: string
-      sortBy?: DateNameSortBy
-      /**
-       * comma separated sequence of purpose version states to filter the response with
-       * @default []
-       */
-      states?: PurposeVersionState[]
-      /** @default false */
-      includeArchived?: boolean
-    }
-    export type RequestBody = never
-    export type RequestHeaders = {}
-    export type ResponseBody = ProducerEServiceMonitoringConsumerPurposes
-  }
 }
 
 export namespace Agreements {
@@ -8803,21 +7862,12 @@ export namespace Agreements {
       /** @format uuid */
       agreementId: string;
       /** @format uuid */
-<<<<<<< HEAD
-      documentId: string
-    }
-    export type RequestQuery = {}
-    export type RequestBody = never
-    export type RequestHeaders = {}
-    export type ResponseBody = void
-=======
       documentId: string;
     };
     export type RequestQuery = {};
     export type RequestBody = never;
     export type RequestHeaders = {};
     export type ResponseBody = void;
->>>>>>> dev
   }
 
   /**
@@ -9463,12 +8513,12 @@ export namespace Tenants {
        * the tenant id
        * @format uuid
        */
-      tenantId: string
-    }
-    export type RequestQuery = {}
-    export type RequestBody = TenantContactSeed
-    export type RequestHeaders = {}
-    export type ResponseBody = void
+      tenantId: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = TenantContactSeed;
+    export type RequestHeaders = {};
+    export type ResponseBody = void;
   }
 
   /**
@@ -9485,12 +8535,12 @@ export namespace Tenants {
        * the tenant id
        * @format uuid
        */
-      tenantId: string
-    }
-    export type RequestQuery = {}
-    export type RequestBody = never
-    export type RequestHeaders = {}
-    export type ResponseBody = void
+      tenantId: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = void;
   }
 
   /**
@@ -12084,21 +11134,12 @@ export namespace Purposes {
        * the purpose id
        * @format uuid
        */
-<<<<<<< HEAD
-      purposeId: string
-    }
-    export type RequestQuery = {}
-    export type RequestBody = PurposeVersionSeed
-    export type RequestHeaders = {}
-    export type ResponseBody = PurposeVersionResource
-=======
       purposeId: string;
     };
     export type RequestQuery = {};
     export type RequestBody = PurposeVersionSeed;
     export type RequestHeaders = {};
     export type ResponseBody = PurposeVersionResource;
->>>>>>> dev
   }
 
   /**
@@ -12737,21 +11778,12 @@ export namespace PurposeTemplates {
        * the purpose template id
        * @format uuid
        */
-<<<<<<< HEAD
-      purposeTemplateId: string
-    }
-    export type RequestQuery = {}
-    export type RequestBody = never
-    export type RequestHeaders = {}
-    export type ResponseBody = void
-=======
       purposeTemplateId: string;
     };
     export type RequestQuery = {};
     export type RequestBody = never;
     export type RequestHeaders = {};
     export type ResponseBody = void;
->>>>>>> dev
   }
 
   /**
@@ -14242,21 +13274,12 @@ export namespace Delegations {
        * The delegation id
        * @format uuid
        */
-<<<<<<< HEAD
-      delegationId: string
-    }
-    export type RequestQuery = {}
-    export type RequestBody = never
-    export type RequestHeaders = {}
-    export type ResponseBody = Delegation
-=======
       delegationId: string;
     };
     export type RequestQuery = {};
     export type RequestBody = never;
     export type RequestHeaders = {};
     export type ResponseBody = Delegation;
->>>>>>> dev
   }
 
   /**
