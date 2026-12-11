@@ -182,7 +182,6 @@ export function ProviderDashboardSaturationTable({
   }
 
   const isEmpty = !isLoading && saturationItems.length === 0 && !pagination?.count
-  const showPagination = !!pagination && (pagination.count ?? 0) > 10
   const ariaLabel =
     tableAriaLabel ??
     (dashboard ? tDashboard('columns.eservice') : t('headlabels.eserviceAndVersion'))
@@ -220,7 +219,7 @@ export function ProviderDashboardSaturationTable({
         <MITable
           columns={columns}
           rows={saturationItems}
-          pagination={showPagination ? pagination : undefined}
+          pagination={pagination}
           isLoading={isLoading}
           getRowId={(item) => `${item.eservice.id}-${item.descriptorId}`}
           desktopTableProps={{ 'aria-label': ariaLabel, 'aria-busy': isFetching }}
