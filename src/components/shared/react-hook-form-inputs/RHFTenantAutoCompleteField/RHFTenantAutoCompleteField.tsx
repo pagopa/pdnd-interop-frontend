@@ -12,6 +12,7 @@ import {
 import RHFNewAutocompleteBase, {
   type RHFNewAutocompleteBaseProps,
 } from '../RHFNewAutocomplete/RHFNewAutocompleteBase'
+import { AVATAR_BASEPATH } from '@/config/env'
 import { MIAvatar } from '@pagopa/mui-italia'
 import type { InputChangeReason } from '@pagopa/mui-italia/components/Autocomplete/Autocomplete.types'
 
@@ -35,9 +36,10 @@ const tenantLevelClampSx = {
 function TenantOption({ tenant }: { tenant: CompactTenant | CompactOrganization }) {
   const title = formatHierarchyWithoutParentRoot(tenant, tenant.parentTenants)
   const tenantRoot = getRootTenantFromHierarchy(tenant.parentTenants)
-  const logoUrl =
-    'logoUrl' in tenant && typeof tenant.logoUrl === 'string' ? tenant.logoUrl : undefined
 
+  const logoUrl = tenant.selfcareId
+    ? `${AVATAR_BASEPATH}/institutions/${tenant.selfcareId}/logo.png`
+    : undefined
   return (
     <MISingleDropdownItem
       value={tenant.id}

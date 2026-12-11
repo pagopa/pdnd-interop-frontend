@@ -22,7 +22,7 @@ window.pagopa_env = {
   ERROR_DATA_DURATION_TIME: '90000',
   DOCUMENTATION_URL:
     'https://developer.pagopa.it/pdnd-interoperabilita/guides/manuale-operativo-pdnd-interoperabilita/v1.0',
-  AVATAR_BASEPATH: 'https://selc-u-checkout-cdn-endpoint.azureedge.net',
+  AVATAR_BASEPATH: 'https://selcuweuarcheckoutst01.z6.web.core.windows.net',
   SELFCARE_PRODUCT_ID: 'prod-interop',
   FEATURE_FLAG_DPOP_CLIENT_ASSERTION_DEBUGGER: 'true',
   FEATURE_FLAG_DELEGATION_CONSTRAINT_SKIP: 'false',
