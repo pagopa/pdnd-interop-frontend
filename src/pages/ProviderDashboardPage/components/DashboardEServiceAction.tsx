@@ -40,7 +40,7 @@ export function DashboardEServiceAction({
         aria-label={versionAriaLabel}
         onClick={() =>
           navigate('PROVIDE_AGREEMENT_LIST', {
-            urlParams: { eservicesIds: JSON.stringify([eserviceId]) },
+            urlParams: { eservicesIds: eserviceId },
           })
         }
       >
