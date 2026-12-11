@@ -1,101 +1,129 @@
-import React from 'react'
-import type { useParams } from '@/router'
 import { Link } from '@/router'
 import {
-  Avatar,
   Box,
   Card,
+  CardHeader,
   CardActions,
   CardContent,
   Skeleton,
   Stack,
   Tooltip,
   Typography,
+  useTheme,
 } from '@mui/material'
+import { PartyAvatar } from '@pagopa/mui-italia'
 import { useTranslation } from 'react-i18next'
-import AccountBalanceIcon from '@mui/icons-material/AccountBalance'
-
-type EServiceTemplateCatalogCardRouteParams = ReturnType<
-  typeof useParams<'SUBSCRIBE_ESERVICE_TEMPLATE_DETAILS'>
->
+import type { CatalogEServiceTemplate } from '@/api/api.generatedTypes'
+import { formatHierarchyWithoutParentRoot, getRootTenantFromHierarchy } from '@/utils/tenant.utils'
+import { TruncatedText } from '@/components/shared/TruncatedText'
 
 interface EServiceTemplateCatalogCardProps {
-  title: string
-  description: string
-  producerName: string
+  template: CatalogEServiceTemplate
   avatarURL?: string
   prefetchFn: () => void
-  params: EServiceTemplateCatalogCardRouteParams
   disabled?: boolean
 }
 
 export function EServiceTemplateCatalogCard({
-  title,
-  description,
+  template,
   disabled,
-  producerName,
   avatarURL,
   prefetchFn,
-  params,
 }: EServiceTemplateCatalogCardProps) {
   const { t: tCommon } = useTranslation('common')
   const { t } = useTranslation('eservice')
+  const theme = useTheme()
+
+  const tenant = formatHierarchyWithoutParentRoot(
+    {
+      name: template.creator.name,
+      subUnitType: template.creator.subUnitType,
+    },
+    template.creator.parentTenants
+  )
+  const rootTenant = getRootTenantFromHierarchy(template.creator.parentTenants)
 
   return (
     <Card
-      elevation={8}
       sx={{
+        display: 'grid',
+        gridTemplateRows: 'auto auto minmax(53px, 1fr) auto',
         height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        minHeight: { xs: 'auto', sm: 410 },
+        borderRadius: theme.shape.radius[8],
         opacity: disabled ? 0.5 : 1,
       }}
     >
-      <Box
+      <CardHeader
         sx={{
-          p: { xs: 1, sm: 3 },
-          pb: { xs: 1, sm: 0 },
-          display: 'flex',
-          alignItems: 'center',
-          gap: 1,
+          px: 3,
+          pt: 3,
+          pb: 0,
         }}
-      >
-        <Avatar
-          src={avatarURL}
-          alt={producerName}
-          sx={{ bgcolor: 'background.default', flexShrink: 0 }}
-        >
-          <AccountBalanceIcon sx={{ color: '#bdbdbd' }} fontSize="small" />
-        </Avatar>
-        <Typography variant="caption" color="text.secondary">
-          {producerName}
-        </Typography>
-      </Box>
-
-      <CardContent sx={{ flexGrow: 1, p: { xs: 2, sm: 3 } }}>
-        <Typography variant="h6" color="text.primary" sx={{ marginBottom: 1 }}>
-          {title}
-        </Typography>
-        <Typography variant="body1" color="text.primary" component="div">
-          <p
-            style={{
-              WebkitLineClamp: 5,
-              WebkitBoxOrient: 'vertical',
-              display: '-webkit-box',
-              overflow: 'hidden',
+        disableTypography
+        title={
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: 'auto minmax(0, 1fr)',
+              gap: 1.5,
+              alignItems: 'center',
             }}
           >
-            {description}
-          </p>
-        </Typography>
+            <PartyAvatar customSrc={avatarURL} customAlt={template.creator.name} />
+            <Stack>
+              <TruncatedText variant="caption" color="text.secondary">
+                {tenant}
+              </TruncatedText>
+              {rootTenant && (
+                <TruncatedText variant="caption" color="text.secondary">
+                  {rootTenant}
+                </TruncatedText>
+              )}
+            </Stack>
+          </Box>
+        }
+      />
+      <CardContent sx={{ px: 3, py: 2 }}>
+        <Stack direction="column" spacing={1}>
+          <Typography
+            color="text.primary"
+            sx={{
+              display: '-webkit-box',
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: 'vertical',
+              overflow: 'hidden',
+              wordBreak: 'break-word',
+              fontWeight: 700,
+              fontSize: theme.typography.h5.fontSize,
+              lineHeight: 1.35,
+            }}
+            component="h2"
+          >
+            {template.name}
+          </Typography>
+          <Typography
+            variant="body1"
+            color="text.primary"
+            sx={{
+              display: '-webkit-box',
+              WebkitLineClamp: { xs: 2, sm: 3 },
+              WebkitBoxOrient: 'vertical',
+              overflow: 'hidden',
+              wordBreak: 'break-word',
+              minHeight: { xs: theme.spacing(6.3), sm: theme.spacing(9.45) },
+            }}
+          >
+            {template.description}
+          </Typography>
+        </Stack>
       </CardContent>
-
+      <Box sx={{ minHeight: 6.5 }} />
       <CardActions
         sx={{
-          justifyContent: { xs: 'flex-start', sm: 'flex-end' },
+          justifyContent: 'flex-end',
           alignItems: 'center',
-          p: { xs: 2, sm: 3 },
+          px: 3,
+          pb: 2.5,
           pt: 0,
         }}
       >
@@ -109,14 +137,20 @@ export function EServiceTemplateCatalogCard({
               <Link
                 as="button"
                 size="small"
-                variant="contained"
+                variant="naked"
                 to="SUBSCRIBE_ESERVICE_TEMPLATE_DETAILS"
-                params={params}
+                params={{
+                  eServiceTemplateId: template.id,
+                  eServiceTemplateVersionId: template.publishedVersion.id,
+                }}
                 onFocusVisible={prefetchFn}
                 color="primary"
                 disabled={disabled}
                 sx={{
-                  width: '100%',
+                  fontSize: theme.typography.monospaced.fontSize,
+                  lineHeight: theme.typography.monospaced.lineHeight,
+                  color: theme.colors.blue[500],
+                  '&.Mui-focusVisible': { outlineColor: theme.colors.blue[500] },
                 }}
               >
                 {tCommon('actions.inspect')}
@@ -133,9 +167,9 @@ export const EServiceTemplateCatalogCardSkeleton = () => {
   return (
     <Skeleton
       sx={{
-        borderRadius: 2,
+        borderRadius: 1,
         height: '100%',
-        minHeight: { xs: 200, sm: 410 },
+        minHeight: 295,
       }}
       variant="rectangular"
     />
