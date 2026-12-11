@@ -24,7 +24,7 @@ export function ProviderDashboardArchivingTable() {
   })
   const totalCount = data?.pagination.totalCount ?? 0
   const pagination =
-    totalCount > 0
+    totalCount > 10 // Show pagination only if there are more than 10 items
       ? {
           page,
           onChange: (_: React.ChangeEvent<unknown>, newPage: number) => setPage(newPage),

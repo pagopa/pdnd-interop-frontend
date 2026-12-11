@@ -116,7 +116,7 @@ export function ProviderEServiceMonitoringArchivingTable({
           desktopTableProps={{ 'aria-label': t('title'), 'aria-busy': isFetching }}
           mobileTableProps={{ 'aria-label': t('title'), 'aria-busy': isFetching }}
           pagination={
-            data && data.pagination.totalCount > 0
+            data && data.pagination.totalCount > 10 // Show pagination only if there are more than 10 items
               ? {
                   page: paginationProps.page,
                   count: getTotalPageCount(data.pagination.totalCount),
