@@ -125,9 +125,43 @@ describe('CatalogTab filters and query payload', () => {
         keyword: 'my-eservice',
         limit: 9,
         offset: 0,
-        sortBy: 'CREATED_AT_DESC',
+        sortBy: 'RELEVANCE',
       })
     )
+
+    await user.click(screen.getByRole('button', { name: 'remove' }))
+    await waitFor(() =>
+      expect(lastCatalogQuery()).toMatchObject({ keyword: undefined, sortBy: 'RELEVANCE' })
+    )
+  })
+
+  it('allows changing sorting after applying a keyword', async () => {
+    const user = userEvent.setup()
+    renderPage()
+
+    await user.type(screen.getByRole('textbox', { name: /keywordField\.label/ }), 'my-eservice')
+    await user.click(screen.getByRole('button', { name: 'button' }))
+    await waitFor(() => expect(lastCatalogQuery().sortBy).toBe('RELEVANCE'))
+
+    await user.click(screen.getByRole('button', { name: /sorting\.RELEVANCE/ }))
+    await user.click(await screen.findByRole('menuitem', { name: /sorting\.NAME_ASC/ }))
+    await waitFor(() => expect(lastCatalogQuery().sortBy).toBe('NAME_ASC'))
+  })
+
+  it('renders e-service modes in the requested order', async () => {
+    const user = userEvent.setup()
+    renderPage()
+
+    await user.click(screen.getByRole('button', { name: 'trigger' }))
+    const drawer = await screen.findByRole('presentation')
+    await user.click(within(drawer).getByRole('combobox', { name: /modeField\.label/ }))
+
+    const options = await screen.findAllByRole('option')
+    expect(options.map((option) => option.textContent)).toEqual([
+      expect.stringContaining('modeField.options.ALL'),
+      expect.stringContaining('modeField.options.DELIVER'),
+      expect.stringContaining('modeField.options.RECEIVE'),
+    ])
   })
 
   it('adds boolean additional filters to the payload once applied', async () => {

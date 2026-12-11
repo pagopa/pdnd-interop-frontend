@@ -35,7 +35,7 @@ const producerCategoriesOptions: EServiceProducerCategory[] = [
   'STAZIONI_APPALTANTI_GESTORI_PUBBLICI_SERVIZI',
 ]
 
-const eserviceModesOptions: (EServiceMode | 'ALL')[] = ['ALL', 'RECEIVE', 'DELIVER']
+const eserviceModesOptions: (EServiceMode | 'ALL')[] = ['ALL', 'DELIVER', 'RECEIVE']
 
 const sortByOptions: EServiceSortBy[] = [
   'CREATED_AT_ASC',
@@ -203,7 +203,19 @@ const CatalogTab: React.FC = () => {
     sortByOptions[1]
   )
 
-  const { sortBy } = sorting
+  const { sortBy, onSortingChange } = sorting
+  const { onChangeActiveFilters } = handlers
+
+  const onChangeFilters = React.useCallback<typeof handlers.onChangeActiveFilters>(
+    (values) => {
+      const keyword = values.keyword
+      if (typeof keyword === 'string' && keyword !== '' && keyword !== filters.keyword) {
+        onSortingChange('RELEVANCE')
+      }
+      onChangeActiveFilters(values)
+    },
+    [filters.keyword, onChangeActiveFilters, onSortingChange]
+  )
   const payload = useMemo(() => {
     const mappedFilters: Partial<CatalogFilterPayload> = {}
     Object.entries(filters).forEach(([key, value]) => {
@@ -300,6 +312,7 @@ const CatalogTab: React.FC = () => {
       <FiltersSection
         filters={filters}
         {...handlers}
+        onChangeActiveFilters={onChangeFilters}
         sorting={sorting}
         results={data?.pagination.totalCount}
       />
