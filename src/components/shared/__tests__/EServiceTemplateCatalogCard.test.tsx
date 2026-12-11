@@ -13,15 +13,9 @@ describe('Checks CatalogCard button', () => {
     const eserviceTemplateMock = createMockCatalogEServiceTemplate()
     const { history, ...screen } = renderWithApplicationContext(
       <EServiceTemplateCatalogCard
-        description={eserviceTemplateMock.description}
-        producerName={eserviceTemplateMock.creator.name}
+        template={eserviceTemplateMock}
         prefetchFn={() => {}}
-        title={eserviceTemplateMock.name}
         avatarURL={`${AVATAR_BASEPATH}/institutions/${eserviceTemplateMock.creator.selfcareId}/logo.png`}
-        params={{
-          eServiceTemplateId: eserviceTemplateMock.id,
-          eServiceTemplateVersionId: eserviceTemplateMock.publishedVersion.id as string,
-        }}
       />,
       {
         withRouterContext: true,
