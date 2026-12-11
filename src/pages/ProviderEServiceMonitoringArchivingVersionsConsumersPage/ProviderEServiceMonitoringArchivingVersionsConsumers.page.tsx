@@ -82,7 +82,7 @@ const ProviderEServiceMonitoringArchivingVersionsConsumersPage: React.FC = () =>
   })
 
   const tablePagination: MIPaginationProps | undefined =
-    data && data.pagination.totalCount > 0
+    data && data.pagination.totalCount > 10
       ? {
           page: paginationProps.page,
           onChange: (_, page) => paginationProps.onPageChange(page),

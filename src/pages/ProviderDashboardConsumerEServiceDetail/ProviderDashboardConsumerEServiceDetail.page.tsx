@@ -357,7 +357,7 @@ export default function ProviderDashboardConsumerEServiceDetail({
                   'aria-busy': isFetching,
                 }}
                 pagination={
-                  data.pagination.totalCount > 0
+                  data.pagination.totalCount > 10
                     ? {
                         page: paginationProps.page,
                         itemsPerPageOptions: paginationProps.itemsPerPageOptions,

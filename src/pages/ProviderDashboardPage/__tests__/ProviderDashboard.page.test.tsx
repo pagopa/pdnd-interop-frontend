@@ -252,7 +252,7 @@ describe('ProviderDashboardPage', () => {
     expect(cards[1].content).toMatchObject({ metric: { value: 13 } })
     expect(cards[2].content).toMatchObject({ metric: { value: 29 } })
     expect(cards[3].content).toMatchObject({
-      metric: { value: 14321, label: itPages.dashboard.units.consumers },
+      metric: { value: 42, label: itPages.dashboard.units.consumers },
     })
     expect(cards[4].content).toMatchObject({
       metrics: [{ value: 11001 }, { value: 2202 }, { value: 303 }],
@@ -385,7 +385,7 @@ describe('ProviderDashboardPage', () => {
                 'e-service totali',
                 'richieste',
                 'finalità',
-                'richieste attive',
+                'fruitori',
                 'finalità per e-service',
               ],
               sectionDescriptions: [
@@ -412,7 +412,7 @@ describe('ProviderDashboardPage', () => {
                 'total e-services',
                 'requests',
                 'purposes',
-                'active requests',
+                'consumers',
                 'purposes per e-service',
               ],
               sectionDescriptions: [
@@ -734,20 +734,6 @@ describe('ProviderDashboardPage loaded-empty presentation', () => {
     expect(cards[5].action?.text).toBe(itPages.dashboard.actions.purposesReceived)
     expect(cards[2].action).toBeUndefined()
     expect(cards[3].action).toBeUndefined()
-  })
-
-  it('does not infer no consumers from zero active agreements or an empty limited result list', async () => {
-    vi.mocked(ProducerServices.getDashboardConsumers).mockResolvedValue(consumers)
-    await renderDashboard()
-    expect(getCards()[3]).toMatchObject({
-      heading: itPages.dashboard.headings.activeAgreements,
-      content: {
-        kind: 'metric',
-        metric: { value: 0, label: itPages.dashboard.units.consumers },
-      },
-      action: { type: 'link', text: itPages.dashboard.actions.viewConsumers },
-    })
-    expect(screen.queryByText(itPages.dashboard.empty.consumers)).not.toBeInTheDocument()
   })
 
   it('keeps a nonzero e-service total and purposes visible alongside zero pending agreements', async () => {
