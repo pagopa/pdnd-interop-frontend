@@ -78,6 +78,7 @@
         "viewVersion": "Vedi versione",
         "viewVersionAriaLabel": "Vedi la versione {{version}} di {{name}}",
         "viewUnnumberedVersionAriaLabel": "Vedi la versione di {{name}}",
+        "viewReceivedRequestsAriaLabel": "Vai alle richieste di fruizione ricevute per {{name}}",
         "viewEServices": "Vai alla lista e-service",
         "viewEServicesAriaLabel": "Vai alla lista e-service per trovare {{name}}"
       }
@@ -199,7 +200,7 @@
       "title": "Nome finalità",
       "dailyCalls": "Stima chiamate",
       "state": "Stato finalità",
-      "updatedAt": "Data ricezione richiesta",
+      "purposeVersionCreatedAt": "Data ricezione richiesta",
       "actions": "Azioni"
     },
     "tableAriaLabel": "Finalità di {{name}}",

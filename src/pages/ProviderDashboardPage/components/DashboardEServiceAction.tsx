@@ -14,9 +14,9 @@ type DashboardEServiceActionProps = {
 }
 
 /**
- * Navigates to the e-service version detail when a descriptor is available, otherwise falls
- * back to the e-service list. Renders nothing when the user cannot access the destination
- * route or when no honest destination is available.
+ * Navigates to the received agreements filtered by e-service when a name is available,
+ * otherwise to its monitoring detail when a descriptor is available. If neither is
+ * available, the optional e-service list fallback is retained.
  */
 export function DashboardEServiceAction({
   eserviceId,
@@ -30,17 +30,16 @@ export function DashboardEServiceAction({
   const { currentRoles } = AuthHooks.useJwt()
 
   const canAccess = (
-    destination: 'PROVIDE_ESERVICE_MANAGE' | 'PROVIDE_ESERVICE_LIST' | 'PROVIDE_PURPOSE_LIST'
-  ) => routes[destination].authLevels.some((role) => currentRoles.includes(role))
+    route: 'PROVIDE_ESERVICE_MANAGE' | 'PROVIDE_ESERVICE_LIST' | 'PROVIDE_AGREEMENT_LIST'
+  ) => routes[route].authLevels.some((role) => currentRoles.includes(role))
 
   if (eserviceName) {
-    // Navigate to the purpose list if we are in archiving versions dashboard flow
-    if (!canAccess('PROVIDE_PURPOSE_LIST')) return null
+    if (!canAccess('PROVIDE_AGREEMENT_LIST')) return null
     return (
       <MIIconButton
         aria-label={versionAriaLabel}
         onClick={() =>
-          navigate('PROVIDE_PURPOSE_LIST', {
+          navigate('PROVIDE_AGREEMENT_LIST', {
             urlParams: { eservicesIds: JSON.stringify([[eserviceName, eserviceId]]) },
           })
         }
@@ -56,7 +55,10 @@ export function DashboardEServiceAction({
       <MIIconButton
         aria-label={versionAriaLabel}
         onClick={() =>
-          navigate('PROVIDE_ESERVICE_MANAGE', { params: { eserviceId, descriptorId } })
+          navigate('PROVIDE_ESERVICE_MANAGE', {
+            params: { eserviceId, descriptorId },
+            urlParams: { tab: 'monitoring' },
+          })
         }
       >
         <ChevronRightIcon />

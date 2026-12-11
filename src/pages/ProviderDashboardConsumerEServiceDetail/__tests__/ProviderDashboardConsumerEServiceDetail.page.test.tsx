@@ -14,7 +14,10 @@ import type {
   ProducerEServiceMonitoringConsumerPurposes,
 } from '@/api/api.generatedTypes'
 import { ProducerServices } from '@/api/producer'
-import type { MonitoringConsumerPurposes } from '@/api/producer/producer.types'
+import type {
+  MonitoringConsumerPurposeItem,
+  MonitoringConsumerPurposes,
+} from '@/api/producer/producer.types'
 import { mockUseJwt } from '@/utils/testing.utils'
 import { getParentRoutes, routes } from '@/router'
 import ProviderDashboardConsumerEServiceDetail from '../ProviderDashboardConsumerEServiceDetail.page'
@@ -27,6 +30,7 @@ import itFilters from '@/static/locales/it/filters.json'
 import enFilters from '@/static/locales/en/filters.json'
 import itPurpose from '@/static/locales/it/purpose.json'
 import enPurpose from '@/static/locales/en/purpose.json'
+import { formatDateStringNumeric } from '@/utils/format.utils'
 
 vi.unmock('react-i18next')
 vi.mock('@/api/producer/producer.services', () => ({
@@ -74,6 +78,12 @@ const copy = itPages.providerDashboardConsumerEServiceDetail
 
 type Params = GetProducerEServiceMonitoringConsumerPurposesParams
 
+// Legacy fields are deliberately present to verify that the UI ignores them.
+type PurposeWithLegacyDates = MonitoringConsumerPurposeItem & {
+  updatedAt?: string
+  submittedAt?: string
+}
+
 const buildResponse = (
   params: Params,
   overrides: Partial<MonitoringConsumerPurposes> = {}
@@ -99,7 +109,7 @@ const buildResponse = (
             title: 'Finalità Roma',
             dailyCalls: 10,
             state: 'ACTIVE',
-            updatedAt: '2025-02-01T10:00:00Z',
+            purposeVersionCreatedAt: '2025-02-01T10:00:00Z',
             hasPendingQuotaChange: false,
           },
         ]
@@ -109,7 +119,7 @@ const buildResponse = (
             title: 'Verifica residenza',
             dailyCalls: 1200,
             state: 'ACTIVE',
-            updatedAt: '2025-03-01T10:00:00Z',
+            purposeVersionCreatedAt: '2025-03-01T10:00:00Z',
             hasPendingQuotaChange: false,
           },
           {
@@ -118,7 +128,7 @@ const buildResponse = (
             dailyCalls: 300,
             state: 'SUSPENDED',
             suspendedByConsumer: true,
-            updatedAt: '2025-02-01T10:00:00Z',
+            purposeVersionCreatedAt: '2025-02-01T10:00:00Z',
             hasPendingQuotaChange: false,
           },
         ],
@@ -283,9 +293,10 @@ describe('ProviderDashboardConsumerEServiceDetail', () => {
       labels.columns.title,
       labels.columns.dailyCalls,
       labels.columns.state,
-      labels.columns.updatedAt,
+      labels.columns.purposeVersionCreatedAt,
     ])
     expect(within(table).getAllByRole('row')).toHaveLength(3)
+    expect(within(table).getByText(formatDateStringNumeric('2025-03-01T10:00:00Z'))).toBeVisible()
 
     //TODO FOR NOW I COMMENT THE EXPORT BUTTON TESTS
 
@@ -343,6 +354,51 @@ describe('ProviderDashboardConsumerEServiceDetail', () => {
     )
     expect(mainCalls()[0].states).toBeUndefined()
   })
+
+  it.each([
+    { origin: 'dashboard', language: 'it', label: 'Data ricezione richiesta' },
+    { origin: 'dashboard', language: 'en', label: 'Request received on' },
+    { origin: 'monitoring', language: 'it', label: 'Data ricezione richiesta' },
+    { origin: 'monitoring', language: 'en', label: 'Request received on' },
+  ] as const)(
+    'renders only the purpose version creation date in $language from $origin',
+    async ({ origin, language, label }) => {
+      getPurposes.mockImplementation(async (params) => {
+        const response = buildResponse(params)
+        const first = response.results[0]
+        const { purposeVersionCreatedAt: _removed, ...withoutDate } = response.results[1]
+        const results: PurposeWithLegacyDates[] = [
+          {
+            ...first,
+            purposeVersionCreatedAt: '2025-03-15T12:00:00Z',
+            updatedAt: '2024-06-10T12:00:00Z',
+            submittedAt: '2023-08-20T12:00:00Z',
+          },
+          { ...withoutDate, updatedAt: '2024-06-10T12:00:00Z' },
+          {
+            ...withoutDate,
+            purposeId: 'purpose-3',
+            title: 'Data non definita',
+            purposeVersionCreatedAt: undefined,
+            submittedAt: '2023-08-20T12:00:00Z',
+          },
+        ]
+        return {
+          ...response,
+          results,
+          pagination: { ...response.pagination, totalCount: 3 },
+        }
+      })
+
+      await renderPage({ origin, language })
+      const table = await screen.findByRole('table')
+      expect(within(table).getByRole('columnheader', { name: label })).toBeVisible()
+      const rows = within(table).getAllByRole('row')
+      expect(within(rows[1]).getAllByRole('cell')[3]).toHaveTextContent(/^15\/03\/2025$/)
+      expect(within(rows[2]).getAllByRole('cell')[3]).toHaveTextContent(/^-\s*$/)
+      expect(within(rows[3]).getAllByRole('cell')[3]).toHaveTextContent(/^-\s*$/)
+    }
+  )
 
   it('links each row to the provider purpose detail and shows suspension origin', async () => {
     await renderPage()
@@ -650,6 +706,32 @@ describe('ProviderDashboardConsumerEServiceDetail', () => {
       await waitFor(() => expect(trigger).toHaveFocus())
     }
   )
+
+  it('renders request dates from purposeVersionCreatedAt rather than a legacy updatedAt value', async () => {
+    getPurposes.mockImplementation(async (params) => {
+      const response = buildResponse(params)
+      return {
+        ...response,
+        results: response.results.map(
+          (purpose): PurposeWithLegacyDates => ({
+            ...purpose,
+            updatedAt: '2024-06-15T12:00:00Z',
+          })
+        ),
+      }
+    })
+    await renderPage()
+    const table = await screen.findByRole('table')
+    const row = within(table).getByText('Verifica residenza').closest('tr')!
+    expect(within(row).getAllByRole('cell')[3]).toHaveTextContent(
+      formatDateStringNumeric('2025-03-01T10:00:00Z')
+    )
+    expect(within(row).queryByText(formatDateStringNumeric('2024-06-15T12:00:00Z'))).toBeNull()
+    const otherRow = within(table).getByText('Controllo ISEE').closest('tr')!
+    expect(within(otherRow).getAllByRole('cell')[3]).toHaveTextContent(
+      formatDateStringNumeric('2025-02-01T10:00:00Z')
+    )
+  })
 
   it('changes sort and resets the page', async () => {
     const user = userEvent.setup()

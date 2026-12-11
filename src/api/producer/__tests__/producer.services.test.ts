@@ -182,10 +182,17 @@ describe('ProducerServices', () => {
       offset: 0,
       limit: 5,
       q: 'Consultazione',
+      sortBy: 'DATE_ASC',
       states: ['ACTIVE', 'DRAFT'],
       includeArchived: false,
     }
-    const response = { results: [], pagination: { offset: 0, limit: 5, totalCount: 0 } }
+    const response = {
+      results: [
+        { purposeId: 'dated', purposeVersionCreatedAt: '2025-03-15T12:00:00Z' },
+        { purposeId: 'undated' },
+      ],
+      pagination: { offset: 0, limit: 5, totalCount: 2 },
+    }
     respondWith(response)
 
     await expect(ProducerServices.getEServiceMonitoringConsumerPurposes(params)).resolves.toBe(
@@ -198,10 +205,25 @@ describe('ProducerServices', () => {
           offset: 0,
           limit: 5,
           q: 'Consultazione',
+          sortBy: 'DATE_ASC',
           states: ['ACTIVE', 'DRAFT'],
           includeArchived: false,
         },
       }
     )
+  })
+
+  it('propagates errors from the consumer purposes endpoint', async () => {
+    const error = new Error('purposes unavailable')
+    vi.mocked(axiosInstance.get).mockRejectedValueOnce(error)
+    await expect(
+      ProducerServices.getEServiceMonitoringConsumerPurposes({
+        eserviceId: 'eservice-id',
+        descriptorId: 'descriptor-id',
+        consumerId: 'consumer-id',
+        offset: 0,
+        limit: 5,
+      })
+    ).rejects.toBe(error)
   })
 })

@@ -598,11 +598,11 @@
             "na": "n/a",
             "dailyCallsPerConsumer": {
               "label": "Per consumer",
-              "value": "<strong>{{min}}</strong> available calls out of <strong>{{max}}</strong>"
+              "value": "{{min}} available calls out of {{max}}"
             },
             "dailyCallsTotal": {
               "label": "Total",
-              "value": "<strong>{{min}}</strong> available calls out of <strong>{{max}}</strong>"
+              "value": "{{min}} available calls out of {{max}}"
             }
           },
           "riskAnalysisSection": {
