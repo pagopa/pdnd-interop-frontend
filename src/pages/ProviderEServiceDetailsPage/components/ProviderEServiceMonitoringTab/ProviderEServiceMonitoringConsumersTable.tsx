@@ -15,7 +15,6 @@ import type {
   SaturationSortBy,
 } from '@/api/api.generatedTypes'
 import { SaturationDonut } from '@/components/shared/SaturationDonut/SaturationDonut'
-import { EmptyTableState } from '@/components/shared/EmptyTableState/EmptyTableState'
 import { routes, useNavigate } from '@/router'
 import { formatThousands } from '@/utils/format.utils'
 import { NoItemResults } from '@/components/shared/NoItemResults/NoItemResults'
@@ -56,7 +55,7 @@ export function ProviderEServiceMonitoringConsumersTable({
 
   const consumers = consumersData?.results ?? []
   const isEmpty = !isLoading && (!consumersData || consumers.length === 0)
-
+  const showPagination = consumers.length > 10
   const canViewConsumer = routes.PROVIDE_ESERVICE_MONITORING_CONSUMER_DETAIL.authLevels.some(
     (role) => currentRoles.includes(role)
   )
@@ -173,7 +172,7 @@ export function ProviderEServiceMonitoringConsumersTable({
           rows={consumers}
           isLoading={isLoading}
           getRowId={(row) => row.consumer.id}
-          pagination={pagination}
+          pagination={showPagination ? pagination : undefined}
           desktopTableProps={{ 'aria-label': t('title'), 'aria-busy': isFetching }}
           mobileTableProps={{ 'aria-label': t('title'), 'aria-busy': isFetching }}
         />

@@ -67,7 +67,7 @@ const ProviderSaturationRatePage: React.FC = () => {
   })
 
   const tablePagination: MIPaginationProps | undefined =
-    data && data.pagination.totalCount > 0
+    data && data.pagination.totalCount > 10
       ? {
           page: paginationProps.page,
           onChange: (_, page) => paginationProps.onPageChange(page),
@@ -111,6 +111,7 @@ const ProviderSaturationRatePage: React.FC = () => {
       </Stack>
       <FiltersSection
         filters={filters}
+        results={data?.pagination.totalCount}
         {...filtersHandlers}
         sorting={{
           ...sorting,
@@ -119,7 +120,6 @@ const ProviderSaturationRatePage: React.FC = () => {
             paginationProps.onPageChange(1)
           },
         }}
-        showResults={false}
         submitButtonVariant="outlined"
       />
       <ProviderDashboardSaturationTable
