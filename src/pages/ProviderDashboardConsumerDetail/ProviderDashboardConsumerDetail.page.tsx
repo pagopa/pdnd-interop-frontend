@@ -72,6 +72,11 @@ export default function ProviderDashboardConsumerDetail() {
       ),
     },
     {
+      id: 'purposes',
+      header: t('columns.activePurposesCount'),
+      renderCell: (row) => String(row.activePurposesCount),
+    },
+    {
       id: 'agreement',
       header: t('columns.agreementState'),
       renderCell: (row) => (
@@ -82,11 +87,6 @@ export default function ProviderDashboardConsumerDetail() {
           waitingForApprovalLabel={tCommon('status.dashboardWaitingForApproval')}
         />
       ),
-    },
-    {
-      id: 'purposes',
-      header: t('columns.activePurposesCount'),
-      renderCell: (row) => String(row.activePurposesCount),
     },
     {
       id: 'calls',
