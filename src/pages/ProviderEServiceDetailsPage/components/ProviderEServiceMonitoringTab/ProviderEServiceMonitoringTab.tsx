@@ -18,7 +18,6 @@ import { MonitoringSectionHeader } from './MonitoringSectionHeader'
 import { ProviderEServiceMonitoringArchivingTable } from './ProviderEServiceMonitoringArchivingTable'
 import { ProviderEServiceMonitoringConsumersTable } from './ProviderEServiceMonitoringConsumersTable'
 import ArrowForward from '@mui/icons-material/ArrowForward'
-import { usePagination } from '@/hooks/usePagination'
 
 /**
  * "Monitoraggio" tab of the classic provider e-service details page. Every block owns its query
@@ -46,11 +45,6 @@ export function ProviderEServiceMonitoringTab({
     refetchInterval: 60_000,
   })
   const monitoring = monitoringQuery.data
-
-  const { paginationProps, getTotalPageCount } = usePagination({
-    limit: 5,
-    limitOptions: [5, 10, 15],
-  })
 
   const { data, isPending, isFetching, isError, refetch } = useQuery({
     ...ProducerQueries.getEServiceMonitoringSaturation({

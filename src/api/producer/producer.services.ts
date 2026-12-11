@@ -19,7 +19,7 @@ import type {
   GetProducerEServiceMonitoringArchivingAgreementsParams,
 } from '../api.generatedTypes'
 import type { MonitoringConsumerPurposes } from './producer.types'
-import { type GetProducerEServiceMonitoringSaturationRequest } from '@/types/monitoring.types'
+import type { GetProducerEServiceMonitoringSaturationRequest } from '@/types/monitoring.types'
 
 async function getDashboard(): Promise<ProducerDashboard> {
   const response = await axiosInstance.get<ProducerDashboard>(
