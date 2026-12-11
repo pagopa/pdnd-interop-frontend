@@ -203,9 +203,10 @@ export default function ProviderDashboardConsumerEServiceDetail({
       ),
     },
     {
-      id: 'updatedAt',
-      header: t('columns.updatedAt'),
-      renderCell: (row) => formatDateStringNumeric(row.updatedAt),
+      id: 'purposeVersionCreatedAt',
+      header: t('columns.purposeVersionCreatedAt'),
+      renderCell: (row) =>
+        row.purposeVersionCreatedAt ? formatDateStringNumeric(row.purposeVersionCreatedAt) : '-',
     },
     {
       id: 'actions',

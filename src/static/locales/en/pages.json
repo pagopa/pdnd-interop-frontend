@@ -200,7 +200,7 @@
       "title": "Purpose name",
       "dailyCalls": "Estimated calls",
       "state": "Purpose state",
-      "updatedAt": "Request received on",
+      "purposeVersionCreatedAt": "Request received on",
       "actions": "Actions"
     },
     "tableAriaLabel": "Purposes of {{name}}",
