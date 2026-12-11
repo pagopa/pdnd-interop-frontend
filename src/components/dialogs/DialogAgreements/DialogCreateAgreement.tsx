@@ -1,7 +1,7 @@
 import { useDialog } from '@/stores'
 import type { DialogCreateAgreementProps } from '@/types/dialog.types'
 import { MIDialog as Dialog, MIAlert as Alert } from '@pagopa/mui-italia'
-import React, { useCallback, useMemo, useState } from 'react'
+import React, { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ConsumerSelector } from './components/ConsumerSelector'
 import { Stack } from '@mui/material'
@@ -19,6 +19,8 @@ export const DialogCreateAgreement: React.FC<DialogCreateAgreementProps> = ({
   consumers,
 }) => {
   const [consumerId, setConsumerId] = useState<string>('')
+  // Consumer for which the user already tried to confirm without the required certified attributes
+  const [attemptedConsumerId, setAttemptedConsumerId] = useState<string>('')
   const { t: tCommon } = useTranslation('common')
   const { t } = useTranslation('eservice', {
     keyPrefix: 'consumer.detail.dialogs.agreements.subscribe',
@@ -62,14 +64,14 @@ export const DialogCreateAgreement: React.FC<DialogCreateAgreementProps> = ({
   const { mutate: createAgreementDraft } = AgreementMutations.useCreateDraft(true, isAsyncExchange)
   const { mutate: submitToOwnEService } = AgreementMutations.useSubmitToOwnEService()
 
-  const error = useMemo(() => {
-    return (
-      Boolean(consumerId) &&
-      !isFetchingAttributes &&
-      consumerId !== descriptor?.eservice.producer.id &&
-      !hasTenantCertifiedAttributes
-    )
-  }, [consumerId, descriptor, hasTenantCertifiedAttributes, isFetchingAttributes])
+  const hasMissingAttributes =
+    Boolean(consumerId) &&
+    !isFetchingAttributes &&
+    consumerId !== descriptor?.eservice.producer.id &&
+    !hasTenantCertifiedAttributes
+
+  // The error is shown only after the user tries to confirm with a consumer lacking the attributes
+  const error = hasMissingAttributes && attemptedConsumerId === consumerId
 
   const onSubmit = useCallback(() => {
     if (!consumerId) return
@@ -77,7 +79,10 @@ export const DialogCreateAgreement: React.FC<DialogCreateAgreementProps> = ({
     if (!descriptor) return
     if (isFetchingAttributes || isFetchingDelegations || isFetchingDescriptor) return
     if (consumerId !== tenantId && delegations?.length === 0) return
-    if (consumerId !== descriptor?.eservice.producer.id && !hasTenantCertifiedAttributes) return
+    if (consumerId !== descriptor?.eservice.producer.id && !hasTenantCertifiedAttributes) {
+      setAttemptedConsumerId(consumerId)
+      return
+    }
 
     let delegationId: string | undefined = undefined
 
@@ -151,11 +156,11 @@ export const DialogCreateAgreement: React.FC<DialogCreateAgreementProps> = ({
       description={
         tenantId === descriptor?.eservice.producer.id
           ? t('description.owned')
-          : t('description.base')
+          : t('description.base', { eserviceName: descriptor?.eservice.name ?? '' })
       }
       open
       primaryAction={{
-        label: tCommon('actions.confirm'),
+        label: t('actions.confirm'),
         onClick: onSubmit,
         color: error ? 'error' : 'primary',
         disabled:
@@ -165,7 +170,6 @@ export const DialogCreateAgreement: React.FC<DialogCreateAgreementProps> = ({
           isFetchingAttributes ||
           isFetchingDelegations ||
           isFetchingDescriptor ||
-          (consumerId !== descriptor?.eservice.producer.id && !hasTenantCertifiedAttributes) ||
           (consumerId !== tenantId && delegations?.length === 0),
       }}
       secondaryAction={{
@@ -178,6 +182,7 @@ export const DialogCreateAgreement: React.FC<DialogCreateAgreementProps> = ({
           consumers={consumers}
           onChange={(consumerId: string) => setConsumerId(consumerId)}
           error={error}
+          label={t('fields.consumer.label')}
         />
         <AttributesAlert
           consumerId={consumerId}
@@ -214,7 +219,7 @@ const AttributesAlert: React.FC<{
 
     if (!hasTenantCertifiedAttributes) {
       // CONSUMER IS NOT THE PRODUCER AND HE DOES NOT HAVE CERTIFIED ATTRIBUTES
-      return <Alert severity="error">{t('alerts.missingAttributes')}</Alert>
+      return <Alert severity="info">{t('alerts.missingAttributes')}</Alert>
     }
   }
 
@@ -224,7 +229,7 @@ const AttributesAlert: React.FC<{
       // CONSUMER IS NOT THE PRODUCER OF THE E-SERVICE
       if (!hasTenantCertifiedAttributes) {
         // CONSUMER IS NOT THE PRODUCER AND HE DOES NOT HAVE CERTIFIED ATTRIBUTES
-        return <Alert severity="error">{t('alerts.missingAttributesDelegated')}</Alert>
+        return <Alert severity="info">{t('alerts.missingAttributesDelegated')}</Alert>
       }
 
       if (tenantId === producerId) {
