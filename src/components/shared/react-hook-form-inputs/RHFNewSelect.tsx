@@ -17,6 +17,7 @@ export type RHFNewSelectProps = Omit<
   rules?: ControllerProps['rules']
   onValueChange?: (value: string | number | Array<string | number>) => void
   infoLabel?: string
+  selectAllLabel?: string
 }
 
 export const RHFNewSelect: React.FC<RHFNewSelectProps> = ({
@@ -27,6 +28,7 @@ export const RHFNewSelect: React.FC<RHFNewSelectProps> = ({
   onValueChange,
   disabled,
   infoLabel,
+  selectAllLabel,
   ...props
 }) => {
   const { control } = useFormContext()

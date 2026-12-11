@@ -16,7 +16,7 @@ type FiltersProps = {
   filters: FilterFieldsValues
   fields: FilterFields
   onChangeActiveFilters: FiltersHandler
-  submitButtonVariant?: MIButtonProps['variant']
+  submitButtonVariant?: 'text' | 'contained' | 'outlined'
 }
 
 export const Filters: React.FC<FiltersProps> = ({

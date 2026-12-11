@@ -1,10 +1,15 @@
 import React from 'react'
+import { FEATURE_FLAG_PRODUCER_DASHBOARD } from '@/config/env'
 import { type InferRouteKey, InteropRouterBuilder } from '@pagopa/interop-fe-commons'
 import { createBrowserRouter, useRouteError } from 'react-router-dom'
 import { Box } from '@mui/material'
 import {
   PartyRegistryPage,
   ConsumerEServiceCatalogPage,
+  ProviderDashboardPage,
+  ProviderDashboardConsumerList,
+  ProviderDashboardConsumerDetail,
+  ProviderDashboardConsumerEServiceDetail,
   ProviderEServiceListPage,
   ProviderAgreementsListPage,
   ConsumerAgreementsListPage,
@@ -83,7 +88,10 @@ import RiskAnalysisRejectThankYouPage from '@/pages/RiskAnalysisRejectThankYouPa
 
 import { z } from 'zod'
 import { AuthHooks } from '@/api/auth'
+import { ProviderSaturationRatePage } from '@/pages/ProviderSaturationRatePage'
+import ProviderEServiceMonitoringConsumersPage from '@/pages/ProviderEServiceMonitoringConsumersPage/ProviderEServiceMonitoringConsumers.page'
 import { isLocalIdentitySelectionEnabled } from '@/config/local-development'
+import { ProviderEServiceMonitoringArchivingVersionsConsumersPage } from '@/pages/ProviderEServiceMonitoringArchivingVersionsConsumersPage'
 
 const languages = ['it', 'en'] as const
 export const AllowedLanguage = z.enum(languages)
@@ -119,6 +127,13 @@ const RouterErrorPage = () => {
     </Box>
   )
 }
+
+const producerDashboardRoute = (element: React.ReactElement) =>
+  FEATURE_FLAG_PRODUCER_DASHBOARD ? { element } : { element: <NotFoundPage /> }
+
+const legacyProducerDashboardConsumerRoute = FEATURE_FLAG_PRODUCER_DASHBOARD
+  ? { redirect: 'PROVIDE_DASHBOARD_CONSUMERS' as const }
+  : { element: <NotFoundPage /> }
 
 export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new InteropRouterBuilder<
   LangCode,
@@ -187,6 +202,80 @@ export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new In
     key: 'PROVIDE_ESERVICE_MANAGE',
     path: '/erogazione/e-service/:eserviceId/:descriptorId',
     element: <ProviderEServiceDetailsPage />,
+    public: false,
+    hideSideNav: false,
+    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+  })
+  .addRoute({
+    // Monitoring-origin alias: nested under PROVIDE_ESERVICE_MANAGE so breadcrumbs derive from the URL.
+    key: 'PROVIDE_ESERVICE_MONITORING_CONSUMER_DETAIL',
+    path: '/erogazione/e-service/:eserviceId/:descriptorId/monitoraggio/fruitori/:consumerId',
+    ...producerDashboardRoute(<ProviderDashboardConsumerEServiceDetail origin="monitoring" />),
+    public: false,
+    hideSideNav: false,
+    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+  })
+  .addRoute({
+    key: 'PROVIDE_ESERVICE_MONITORING_CONSUMERS',
+    path: '/erogazione/e-service/:eserviceId/:descriptorId/monitoraggio/consumi-previsti',
+    ...producerDashboardRoute(<ProviderEServiceMonitoringConsumersPage />),
+    public: false,
+    hideSideNav: false,
+    authLevels: ['admin', 'support', 'api', 'viewer'],
+  })
+  .addRoute({
+    key: 'PROVIDE_DASHBOARD',
+    path: '/erogazione/panoramica',
+    ...producerDashboardRoute(<ProviderDashboardPage />),
+    public: false,
+    hideSideNav: false,
+    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+  })
+  .addRoute({
+    key: 'PROVIDE_DASHBOARD_CONSUMERS',
+    path: '/erogazione/panoramica/fruitori',
+    ...producerDashboardRoute(<ProviderDashboardConsumerList />),
+    public: false,
+    hideSideNav: false,
+    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+  })
+  .addRoute({
+    key: 'PROVIDE_DASHBOARD_CONSUMER_DETAIL_LEGACY',
+    path: '/erogazione/panoramica/fruitori/dettaglio',
+    ...legacyProducerDashboardConsumerRoute,
+    public: false,
+    hideSideNav: false,
+    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+  })
+  .addRoute({
+    key: 'PROVIDE_DASHBOARD_CONSUMER_DETAIL',
+    path: '/erogazione/panoramica/fruitori/:consumerId',
+    ...producerDashboardRoute(<ProviderDashboardConsumerDetail />),
+    public: false,
+    hideSideNav: false,
+    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+  })
+  .addRoute({
+    // Dashboard-origin alias: nested under PROVIDE_DASHBOARD_CONSUMER_DETAIL so breadcrumbs derive from the URL.
+    key: 'PROVIDE_DASHBOARD_CONSUMER_ESERVICE_DETAIL',
+    path: '/erogazione/panoramica/fruitori/:consumerId/e-service/:eserviceId/:descriptorId',
+    ...producerDashboardRoute(<ProviderDashboardConsumerEServiceDetail origin="dashboard" />),
+    public: false,
+    hideSideNav: false,
+    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+  })
+  .addRoute({
+    key: 'PROVIDE_SATURATION_RATE',
+    path: '/erogazione/panoramica/tasso-di-saturazione',
+    ...producerDashboardRoute(<ProviderSaturationRatePage />),
+    public: false,
+    hideSideNav: false,
+    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+  })
+  .addRoute({
+    key: 'PROVIDE_ESERVICE_MONITORING_ARCHIVING_VERSIONS_CONSUMERS',
+    path: '/erogazione/e-service/:eserviceId/:descriptorId/monitoraggio/versioni-in-archiviazione',
+    ...producerDashboardRoute(<ProviderEServiceMonitoringArchivingVersionsConsumersPage />),
     public: false,
     hideSideNav: false,
     authLevels: ['admin', 'support', 'api', 'security', 'viewer'],

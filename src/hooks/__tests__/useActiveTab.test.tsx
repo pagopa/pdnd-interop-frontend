@@ -18,17 +18,11 @@ describe('determine whether business logic to move among tabs works', () => {
   it('moves between tabs', async () => {
     const { result } = renderActiveTab()
 
-    await act(async () => {
-      result.current.updateActiveTab({}, 'fourthTab')
-      await new Promise((resolve) => setTimeout(resolve, 0))
-    })
-    expect(result.current.activeTab).toBe('fourthTab')
+    act(() => result.current.updateActiveTab({}, 'fourthTab'))
+    await waitFor(() => expect(result.current.activeTab).toBe('fourthTab'))
 
-    await act(async () => {
-      result.current.updateActiveTab({}, 'secondTab')
-      await new Promise((resolve) => setTimeout(resolve, 0))
-    })
-    expect(result.current.activeTab).toBe('secondTab')
+    act(() => result.current.updateActiveTab({}, 'secondTab'))
+    await waitFor(() => expect(result.current.activeTab).toBe('secondTab'))
   })
 
   it('uses the default tab without writing it to the URL', () => {

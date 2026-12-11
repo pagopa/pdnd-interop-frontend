@@ -1,4 +1,215 @@
 {
+  "dashboard": {
+    "empty": {
+      "eservices": "Il tuo ente non ha e-service",
+      "createEservice": "Crea e-service",
+      "pendingAgreements": "Non hai richieste di fruizione da approvare",
+      "purposesAwaitingApproval": "Non hai finalità da approvare",
+      "consumersHeading": "Fruitori dei tuoi e-service",
+      "consumers": "I tuoi e-service non hanno fruitori"
+    },
+    "title": "Panoramica",
+    "description": "In questa pagina trovi una visione completa di come stanno andando i tuoi e-service e se ci sono delle azioni da fare.",
+    "headings": {
+      "eservices": "Stato dei tuoi e-service",
+      "pendingAgreements": "Richieste di fruizione in attesa di approvazione",
+      "purposesAwaitingApproval": "Finalit\u00e0 in attesa di approvazione",
+      "activeAgreements": "Fruitori dei tuoi e-service",
+      "agreementsAndPurposes": "Dettaglio fruitori per stato fruizione e finalit\u00e0",
+      "average": "Media di finalit\u00e0 per e-service"
+    },
+    "statuses": {
+      "active": "Attivi",
+      "suspended": "Sospesi",
+      "archiving": "In archiviazione",
+      "suspendedArchiving": "Sospesi in archiviazione"
+    },
+    "metrics": {
+      "activeAgreementAndPurpose": "enti con richiesta di fruizione attiva e almeno una finalit\u00e0 attiva",
+      "activeAgreementWithoutActivePurpose": "enti con richiesta di fruizione attiva ma nessuna finalit\u00e0 o finalit\u00e0 sospesa",
+      "activePurposeWithSuspendedAgreement": "enti con almeno una finalit\u00e0 attiva\nma richiesta di fruizione sospesa"
+    },
+    "units": {
+      "eservices": "e-service totali",
+      "requests": "richieste",
+      "purposes": "finalit\u00e0",
+      "activeAgreements": "richieste attive",
+      "purposesPerEservice": "finalit\u00e0 per e-service"
+    },
+    "sections": {
+      "thresholds": {
+        "title": "Consumi previsti della soglia totale per e-service",
+        "description": "Vedi le versioni dei tuoi e-service ordinate per i consumi previsti della soglia totale di chiamate API.",
+        "viewAll": "Vai a tutti i consumi previsti",
+        "columns": {
+          "eservice": "E-service",
+          "activePurposes": "Finalità attive",
+          "dailyCalls": "Chiamate giornaliere approvate / totali",
+          "percentage": "Consumo previsto",
+          "actions": "Azioni"
+        },
+        "version": "Versione {{version}}",
+        "dailyCalls": "{{approved}} / {{total}}",
+        "percentage": "{{value}}%",
+        "pendingCalls": "+{{value}} chiamate in attesa di approvazione",
+        "loading": "Caricamento dei consumi previsti per e-service",
+        "loadError": "Non è stato possibile caricare i consumi previsti per e-service.",
+        "retry": "Riprova",
+        "empty": "Non ci sono dati disponibili per il tuo ente",
+        "viewVersion": "Vedi versione",
+        "viewVersionAriaLabel": "Vedi la versione {{version}} di {{name}}"
+      },
+      "archiving": {
+        "title": "In fase di archiviazione",
+        "description": "Vedi le versioni di e-service che stanno per essere archiviate e quanti fruitori ci sono.",
+        "columns": {
+          "eservice": "Nome e-service",
+          "version": "Versione",
+          "consumers": "Fruitori",
+          "archivableOn": "Data di archiviazione",
+          "actions": "Azioni"
+        },
+        "version": "Versione {{version}}",
+        "wholeEService": "Intero e-service",
+        "loading": "Caricamento degli e-service in fase di archiviazione",
+        "loadError": "Non è stato possibile caricare gli e-service in fase di archiviazione.",
+        "retry": "Riprova",
+        "empty": "Non ci sono e-service o versioni in fase di archiviazione",
+        "viewVersion": "Vedi versione",
+        "viewVersionAriaLabel": "Vedi la versione {{version}} di {{name}}",
+        "viewUnnumberedVersionAriaLabel": "Vedi la versione di {{name}}",
+        "viewEServices": "Vai alla lista e-service",
+        "viewEServicesAriaLabel": "Vai alla lista e-service per trovare {{name}}"
+      }
+    },
+    "actions": {
+      "eservices": "Vai ai miei e-service",
+      "agreements": "Vai alle richieste da approvare",
+      "purposesAwaitingApproval": "Vai alle finalit\u00e0 da approvare",
+      "purposesReceived": "Vai alle finalità ricevute",
+      "activeAgreements": "Vai alla lista fruitori"
+    }
+  },
+  "providerDashboardConsumerList": {
+    "title": "Fruitori dei tuoi e-service",
+    "description": "Vedi tutti i fruitori dei tuoi e-service, di quanti e-service fruiscono e quante finalità hanno creato.",
+    "summary": "Totale fruitori dei tuoi e-service",
+    "searchPlaceholder": "Cerca per nome fruitore",
+    "export": "Esporta",
+    "goToDetail": "Vai al dettaglio",
+    "goToConsumerDetail": "Vai al dettaglio di {{name}}",
+    "unavailable": "Non disponibile",
+    "empty": "Nessun fruitore trovato",
+    "loadError": "Non è stato possibile caricare i fruitori. Riprova.",
+    "retry": "Riprova",
+    "columns": {
+      "consumer": "Nome fruitore",
+      "eservicesCount": "E-service fruiti",
+      "activePurposesCount": "Finalità attive",
+      "actions": "Azioni"
+    },
+    "sorting": {
+      "NAME_ASC": "Nome fruitore (A-Z)",
+      "NAME_DESC": "Nome fruitore (Z-A)",
+      "ESERVICES_COUNT_DESC": "E-service fruiti (decrescente)",
+      "ESERVICES_COUNT_ASC": "E-service fruiti (crescente)"
+    }
+  },
+  "providerDashboardConsumerDetail": {
+    "fallbackTitle": "Dettaglio fruitore",
+    "breadcrumbLabel": "Visualizza fruitore",
+    "description": "Vedi quali dei tuoi e-service fruisce questo ente.",
+    "summary": "Totale e-service fruiti",
+    "searchPlaceholder": "Cerca per nome e-service",
+    "export": "Esporta",
+    "unavailable": "Non disponibile",
+    "empty": "Nessun e-service trovato",
+    "noRelationship": "Questo ente non fruisce di nessuno dei tuoi e-service.",
+    "loadError": "Non è stato possibile caricare gli e-service del fruitore. Riprova.",
+    "retry": "Riprova",
+    "version": "Versione {{version}}",
+    "goToEService": "Vedi e-service",
+    "goToEServiceDetail": "Vedi consumi previsti e finalità per l'e-service {{name}}, versione {{version}}",
+    "columns": {
+      "eservice": "E-service",
+      "agreementState": "Stato richiesta di fruizione",
+      "activePurposesCount": "Finalità attive",
+      "approvedDailyCalls": "Chiamate giornaliere approvate",
+      "actions": "Azioni"
+    },
+    "sorting": {
+      "NAME_ASC": "Nome e-service (A-Z)",
+      "NAME_DESC": "Nome e-service (Z-A)",
+      "DAILY_CALLS_DESC": "Chiamate giornaliere approvate (decrescente)",
+      "DAILY_CALLS_ASC": "Chiamate giornaliere approvate (crescente)"
+    }
+  },
+  "providerDashboardConsumerEServiceDetail": {
+    "fallbackTitle": "Dettaglio fruitore",
+    "description": "Vedi i consumi previsti e le finalità create dal fruitore per questo e-service.",
+    "breadcrumbManageEService": "Gestisci e-service",
+    "breadcrumbEService": "Visualizza e-service",
+    "export": "Esporta",
+    "summary": {
+      "eservice": "E-service",
+      "consumer": "Fruitore",
+      "version": "Versione",
+      "eserviceValue": "{{name}}, V{{version}}",
+      "versionShort": "V{{version}}",
+      "threshold": "Soglia per fruitore",
+      "approvedCalls": "Stima totale chiamate richieste",
+      "dailyCalls": "{{value}} chiamate/giorno",
+      "customizedThreshold": "soglia personalizzata",
+      "attributeTooltip": "{{kind}}: {{name}}",
+      "attributeKind": {
+        "CERTIFIED": "Attributo certificato",
+        "CERTIFIED_DISCRETE": "Attributo certificato",
+        "DECLARED": "Attributo dichiarato",
+        "VERIFIED": "Attributo verificato"
+      },
+      "percentage": "{{value}}%",
+      "percentageAriaLabel": "{{value}}% della soglia per fruitore"
+    },
+    "waitingApproval": {
+      "title": "Hai delle finalità in attesa di approvazione",
+      "description": "Questo fruitore ha delle finalità che richiedono la tua approvazione. Puoi scegliere se approvarle o rifiutarle.",
+      "descriptionThresholdExceeded": "Le finalità attive di questo fruitore superano la soglia per fruitore che hai definito. Puoi scegliere se approvarle o rifiutarle.",
+      "action": "Vai alle finalità da approvare"
+    },
+    "searchPlaceholder": "Cerca per nome finalità",
+    "filters": {
+      "title": "Filtra per stato",
+      "states": "Stato finalità",
+      "selectAll": "Seleziona tutti",
+      "includeArchived": "Includi finalità archiviate",
+      "stateOptions": {
+        "ACTIVE": "Attivo",
+        "SUSPENDED": "Sospeso",
+        "WAITING_FOR_APPROVAL": "In attesa di approvazione",
+        "REJECTED": "Rifiutato"
+      }
+    },
+    "sorting": {
+      "DATE_DESC": "Dal più recente",
+      "DATE_ASC": "Dal meno recente",
+      "NAME_ASC": "Nome finalità (A-Z)",
+      "NAME_DESC": "Nome finalità (Z-A)"
+    },
+    "columns": {
+      "title": "Nome finalità",
+      "dailyCalls": "Stima chiamate",
+      "state": "Stato finalità",
+      "updatedAt": "Data ricezione richiesta",
+      "actions": "Azioni"
+    },
+    "tableAriaLabel": "Finalità di {{name}}",
+    "pendingQuotaChange": "Hai una richiesta di cambio stima in attesa",
+    "goToPurpose": "Vedi la finalità {{title}}",
+    "empty": "Nessuna finalità trovata",
+    "noRelationship": "Questo ente non ha finalità per questa versione dell’e-service.",
+    "loadError": "Non è stato possibile caricare i consumi e le finalità del fruitore. Riprova.",
+    "retry": "Riprova"
+  },
   "consumerEServiceCatalog": {
     "title": "Catalogo degli e-service",
     "description": "Esplora gli e-service che possono interessare al tuo ente, proposti in base agli attributi o alle novità, oppure <1>cerca tra tutti gli e-service</1> messi a disposizione su PDND.",

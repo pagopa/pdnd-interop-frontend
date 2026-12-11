@@ -54,7 +54,7 @@ const DelegationsAvailabilitySection: React.FC = () => {
                     label: tCommon('actions.edit'),
                     color: 'primary',
                     icon: EditIcon,
-                    variant: 'naked',
+                    variant: 'text',
                   },
                 ]
               : undefined

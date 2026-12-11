@@ -7,7 +7,11 @@ import {
 import { useCurrentRoute } from '@/router/hooks/useCurrentRoute'
 import type sharedComponentsNs from '@/static/locales/en/shared-components.json'
 
-export function Breadcrumbs() {
+type BreadcrumbsProps = {
+  routeLabelOverrides?: Partial<Record<RouteKey, string | false>>
+}
+
+export function Breadcrumbs({ routeLabelOverrides }: BreadcrumbsProps) {
   const { t } = useTranslation('shared-components')
   const routeLabels = t('routeLabels', {
     returnObjects: true,
@@ -80,10 +84,13 @@ export function Breadcrumbs() {
       routeKey === 'SUBSCRIBE_RISK_ANALYSIS_LIST'
         ? false
         : routeLabels.SUBSCRIBE_RISK_ANALYSIS_LIST,
-    SUBSCRIBE_RISK_ANALYSIS_INFO_COMPILE:
-      routeKey === 'SUBSCRIBE_RISK_ANALYSIS_APPROVAL'
-        ? false
-        : routeLabels.SUBSCRIBE_RISK_ANALYSIS_INFO_COMPILE,
+    SUBSCRIBE_RISK_ANALYSIS_INFO_COMPILE: [
+      'SUBSCRIBE_RISK_ANALYSIS_APPROVAL',
+      'SUBSCRIBE_RISK_ANALYSIS_DETAILS',
+    ].includes(routeKey)
+      ? false
+      : routeLabels.SUBSCRIBE_RISK_ANALYSIS_INFO_COMPILE,
+    ...routeLabelOverrides,
   }
 
   return (

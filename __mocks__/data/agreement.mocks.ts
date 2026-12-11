@@ -262,7 +262,6 @@ const createMockAgreement = createMockFactory<Agreement>({
   ],
   isDocumentReady: false,
   certifiedDiscreteAttributes: [],
-  isContractPresent: false,
 })
 
 const createMockAgreementListingItem = createMockFactory<AgreementListEntry>({
