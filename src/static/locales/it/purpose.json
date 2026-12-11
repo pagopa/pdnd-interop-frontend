@@ -594,11 +594,11 @@
             "na": "n/a",
             "dailyCallsPerConsumer": {
               "label": "Per fruitore",
-              "value": "<strong>{{min}}</strong> chiamate disponibili su <strong>{{max}}</strong>"
+              "value": "{{min}} chiamate disponibili su {{max}}"
             },
             "dailyCallsTotal": {
               "label": "Totali",
-              "value": "<strong>{{min}}</strong> chiamate disponibili su <strong>{{max}}</strong>"
+              "value": "{{min}} chiamate disponibili su {{max}}"
             }
           },
           "riskAnalysisSection": {
