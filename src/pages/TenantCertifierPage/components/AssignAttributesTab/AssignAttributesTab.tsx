@@ -1,13 +1,13 @@
 import { AttributeQueries } from '@/api/attribute'
 import { useDrawerState } from '@/hooks/useDrawerState'
 import { Button, Stack } from '@mui/material'
-import { Pagination, usePagination } from '@pagopa/interop-fe-commons'
+import { usePagination } from '@/hooks/usePagination'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import QueueIcon from '@mui/icons-material/Queue'
 import type { GetRequesterCertifiedAttributesParams } from '@/api/api.generatedTypes'
 import { AssignAttributeDrawer } from './AssignAttributeDrawer'
-import { AttributesTable, AttributesTableSkeleton } from './AttributesTable'
+import { AttributesTable } from './AttributesTable'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { AuthHooks } from '@/api/auth'
 
@@ -16,14 +16,13 @@ export const AssignAttributesTab: React.FC = () => {
 
   const { isOpen, openDrawer, closeDrawer } = useDrawerState()
 
-  const { paginationParams, paginationProps, getTotalPageCount, rowPerPageOptions } =
-    usePagination()
+  const { paginationParams, paginationProps, getTotalPageCount } = usePagination()
 
   const queryParams: GetRequesterCertifiedAttributesParams = {
     ...paginationParams,
   }
 
-  const { data } = useQuery({
+  const { data, isFetching } = useQuery({
     ...AttributeQueries.getRequesterCertifiedAttributesList(queryParams),
     placeholderData: keepPreviousData,
   })
@@ -39,24 +38,17 @@ export const AssignAttributesTab: React.FC = () => {
           </Button>
         </Stack>
       )}
-      <AttributesTableWrapper params={queryParams} />
-      {isAdmin && <AssignAttributeDrawer isOpen={isOpen} onClose={closeDrawer} />}
-      <Pagination
-        {...paginationProps}
-        rowPerPageOptions={rowPerPageOptions}
-        totalPages={getTotalPageCount(data?.pagination.totalCount)}
+      <AttributesTable
+        attributes={data?.results ?? []}
+        isLoading={!data && isFetching}
+        pagination={{
+          page: paginationProps.page,
+          itemsPerPageOptions: paginationProps.itemsPerPageOptions,
+          count: getTotalPageCount(data?.pagination.totalCount),
+          onChange: (_, page) => paginationProps.onPageChange(page),
+        }}
       />
+      {isAdmin && <AssignAttributeDrawer isOpen={isOpen} onClose={closeDrawer} />}
     </>
   )
-}
-
-const AttributesTableWrapper: React.FC<{ params: GetRequesterCertifiedAttributesParams }> = ({
-  params,
-}) => {
-  const { data, isFetching } = useQuery(
-    AttributeQueries.getRequesterCertifiedAttributesList(params)
-  )
-
-  if (!data && isFetching) return <AttributesTableSkeleton />
-  return <AttributesTable attributes={data?.results ?? []} />
 }

@@ -1,26 +1,21 @@
-import React, { useId } from 'react'
-import {
-  Checkbox,
-  FormControl,
-  FormHelperText,
-  InputLabel,
-  MenuItem,
-  type SelectChangeEvent,
-} from '@mui/material'
-import { MISelect, type MISelectProps } from '@pagopa/mui-italia'
+import React, { useId, useMemo } from 'react'
+import { Box, type SelectChangeEvent } from '@mui/material'
+import type { MISelectOption } from '@pagopa/mui-italia'
+import { MIChip, MISelect, type MISelectProps } from '@pagopa/mui-italia'
 import { Controller, useFormContext } from 'react-hook-form'
-import type { InputOption } from '@/types/common.types'
 import type { ControllerProps } from 'react-hook-form/dist/types'
 import { useTranslation } from 'react-i18next'
 import { mapValidationErrorMessages } from '@/utils/form.utils'
 
-export type RHFNewSelectProps = Omit<MISelectProps, 'onChange' | 'label' | 'value'> & {
+export type RHFNewSelectProps = Omit<
+  MISelectProps,
+  'onChange' | 'label' | 'value' | 'options' | 'ref'
+> & {
   name: string
-  options: Array<InputOption & { disabled?: boolean }>
+  options: MISelectOption[]
   label?: string
   rules?: ControllerProps['rules']
-  onValueChange?: (value: string | number) => void
-  emptyLabel?: string
+  onValueChange?: (value: string | number | Array<string | number>) => void
   infoLabel?: string
   selectAllLabel?: string
 }
@@ -31,154 +26,133 @@ export const RHFNewSelect: React.FC<RHFNewSelectProps> = ({
   label,
   rules,
   onValueChange,
-  emptyLabel,
   disabled,
   infoLabel,
   selectAllLabel,
   ...props
 }) => {
-  const { formState } = useFormContext()
+  const { control } = useFormContext()
   const { t } = useTranslation()
-  const labelId = useId()
   const errorId = useId()
   const infoId = useId()
-  const error = formState.errors[name]?.message as string | undefined
-  let selectAllValue = '__select_all__'
-  while (options.some((option) => option.value === selectAllValue)) selectAllValue += '_'
 
-  const describedBy = [infoLabel && infoId, error && errorId].filter(Boolean).join(' ') || undefined
-
+  const { formState } = useFormContext()
+  const errorMessage = formState.errors[name]?.message as string | undefined
+  const isError = Boolean(errorMessage)
   const conditionalRules = mapValidationErrorMessages(rules, t)
+
+  const hasSelectAll = Boolean(props.multiple && selectAllLabel)
+  // MISelect has no select-all: it is a pseudo-option whose value never collides with a real one.
+  const selectAllValue = useMemo(() => {
+    let sentinel = '__select_all__'
+    while (options.some((option) => option.value === sentinel)) sentinel += '_'
+    return sentinel
+  }, [options])
+  const enabledValues = useMemo(
+    () => options.filter((option) => !option.disabled).map((option) => option.value),
+    [options]
+  )
+  const selectOptions = useMemo(
+    () =>
+      hasSelectAll
+        ? [
+            { value: selectAllValue, label: selectAllLabel, disabled: enabledValues.length === 0 },
+            ...options,
+          ]
+        : options,
+    [hasSelectAll, selectAllValue, selectAllLabel, enabledValues, options]
+  )
 
   return (
     <Controller
       name={name}
+      control={control}
       rules={conditionalRules}
-      render={({ field: { ref, onChange, value, ...fieldProps } }) => {
-        const enabledOptions = options.filter((option) => !option.disabled)
+      render={({ field: { ref, onChange, value } }) => {
+        const selectedValues: Array<string | number> = Array.isArray(value) ? value : []
         const allSelected =
-          enabledOptions.length > 0 &&
-          enabledOptions.every((option) => Array.isArray(value) && value.includes(option.value))
+          hasSelectAll &&
+          enabledValues.length > 0 &&
+          enabledValues.every((enabled) => selectedValues.includes(enabled))
+
+        const commit = (next: string | number | Array<string | number>) => {
+          onChange(next)
+          onValueChange?.(next)
+        }
+
+        const handleChange = (e: SelectChangeEvent<unknown>) => {
+          // MISelect values come from the string or number options, or their array in multiple mode.
+          const next = e.target.value as string | number | Array<string | number>
+          if (!hasSelectAll || !Array.isArray(next)) return commit(next)
+
+          // The pseudo-option is shown as selected only when every enabled option is: a change of
+          // its presence means it was toggled. Disabled selections are always preserved.
+          const selectAllToggled = next.includes(selectAllValue) !== allSelected
+          if (!selectAllToggled) return commit(next.filter((v) => v !== selectAllValue))
+
+          const preserved = selectedValues.filter((v) => !enabledValues.includes(v))
+          commit(allSelected ? preserved : [...preserved, ...enabledValues])
+        }
+
+        const renderSelectAwareChips = (selected: unknown) => {
+          if (!Array.isArray(selected)) return null
+          const readOnly = disabled || props.readOnly
+          return (
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+              {selected
+                .filter((v) => v !== selectAllValue)
+                .map((v) => {
+                  const option = options.find((o) => o.value === v) ?? { value: v, label: `${v}` }
+                  return (
+                    <MIChip
+                      key={v}
+                      label={option.label}
+                      disabled={readOnly}
+                      aria-label={props.getChipDeleteAriaLabel?.(option)}
+                      onMouseDown={(e) => e.stopPropagation()}
+                      onDelete={
+                        readOnly
+                          ? undefined
+                          : (e) => {
+                              e.stopPropagation()
+                              commit(selectedValues.filter((current) => current !== v))
+                            }
+                      }
+                    />
+                  )
+                })}
+            </Box>
+          )
+        }
 
         return (
-          <FormControl
-            fullWidth
-            error={!!error}
+          <MISelect
+            {...props}
+            fullWidth={props.fullWidth ?? true}
+            value={
+              props.multiple
+                ? allSelected
+                  ? [...selectedValues, selectAllValue]
+                  : selectedValues
+                : (value ?? '')
+            }
+            renderValue={hasSelectAll ? (props.renderValue ?? renderSelectAwareChips) : undefined}
+            id={name}
+            inputRef={ref}
+            helperText={infoLabel}
+            label={label ?? null}
+            options={selectOptions}
+            onChange={handleChange}
             disabled={disabled}
-            required={Boolean(rules?.required)}
-          >
-            <InputLabel id={labelId}>{label}</InputLabel>
-            <MISelect
-              {...props}
-              {...fieldProps}
-              value={
-                props.multiple && selectAllLabel && allSelected
-                  ? [...value, selectAllValue]
-                  : (value ?? '')
-              }
-              labelId={labelId}
-              ref={ref}
-              id={name}
-              inputRef={ref}
-              label={label}
-              onChange={(e: SelectChangeEvent<unknown>) => {
-                if (props.multiple && selectAllLabel && Array.isArray(e.target.value)) {
-                  const selected = e.target.value as Array<string | number>
-                  if (selected.includes(selectAllValue) !== allSelected) {
-                    const retained = (Array.isArray(value) ? value : []).filter(
-                      (item) => !enabledOptions.some((option) => option.value === item)
-                    )
-                    onChange(
-                      allSelected ? retained : [...retained, ...enabledOptions.map((o) => o.value)]
-                    )
-                  } else {
-                    onChange(selected.filter((item) => item !== selectAllValue))
-                  }
-                  return
-                }
-                const nextValue = e.target.value as string | number
-                onChange(nextValue)
-                if (onValueChange) onValueChange(nextValue)
-              }}
-              disabled={disabled}
-              aria-describedby={describedBy}
-              aria-invalid={!!error}
-              renderValue={
-                props.multiple && selectAllLabel
-                  ? (selected) =>
-                      options
-                        .filter((option) =>
-                          (selected as Array<string | number>).includes(option.value)
-                        )
-                        .map((option, index) => (
-                          <React.Fragment key={option.value}>
-                            {index > 0 && ', '}
-                            {option.label}
-                          </React.Fragment>
-                        ))
-                  : props.renderValue
-              }
-            >
-              {props.multiple && selectAllLabel && (
-                <MenuItem value={selectAllValue} sx={{ color: 'primary.main', gap: 1 }}>
-                  <Checkbox
-                    checked={allSelected}
-                    tabIndex={-1}
-                    disableRipple
-                    inputProps={{ 'aria-hidden': true }}
-                    sx={{ p: 0, pointerEvents: 'none' }}
-                  />
-                  {selectAllLabel}
-                </MenuItem>
-              )}
-              {options.length > 0 ? (
-                options.map((option, index) => (
-                  <MenuItem
-                    key={`${name}-${option.value}-${index}`}
-                    value={option.value}
-                    disabled={option.disabled}
-                    sx={
-                      props.multiple && selectAllLabel
-                        ? {
-                            justifyContent: 'space-between',
-                            borderBottom: 1,
-                            borderColor: 'divider',
-                            '&.Mui-selected': {
-                              color: 'text.primary',
-                              backgroundColor: 'background.paper',
-                            },
-                            '&.Mui-selected:hover': { backgroundColor: 'action.hover' },
-                          }
-                        : undefined
-                    }
-                  >
-                    {option.label}
-                    {props.multiple && selectAllLabel && (
-                      <Checkbox
-                        checked={((value ?? []) as Array<string | number>).includes(option.value)}
-                        tabIndex={-1}
-                        disableRipple
-                        inputProps={{ 'aria-hidden': true }}
-                        sx={{ p: 0, ml: 2, pointerEvents: 'none' }}
-                      />
-                    )}
-                  </MenuItem>
-                ))
-              ) : (
-                <MenuItem value="">{emptyLabel ?? ''}</MenuItem>
-              )}
-            </MISelect>
-            {infoLabel && (
-              <FormHelperText id={infoId} component="span" error={false} sx={{ fontWeight: 400 }}>
-                {infoLabel}
-              </FormHelperText>
-            )}
-            {error && (
-              <FormHelperText id={errorId} role="alert">
-                {error}
-              </FormHelperText>
-            )}
-          </FormControl>
+            error={isError || props.error}
+            required={Boolean(rules?.required) || props.required}
+            aria-describedby={
+              [props['aria-describedby'], infoLabel && infoId, errorMessage && errorId]
+                .filter(Boolean)
+                .join(' ') || undefined
+            }
+            aria-invalid={isError}
+          />
         )
       }}
     />

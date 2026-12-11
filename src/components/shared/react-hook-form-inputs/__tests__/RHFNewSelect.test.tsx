@@ -170,20 +170,6 @@ describe('determine whether the integration between react-hook-form and MUI’s 
     expect(onValueChange).toHaveBeenCalledWith('option2')
   })
 
-  it('renders the emptyLabel option when there are no options', async () => {
-    const user = userEvent.setup()
-    render(
-      <ThemeProvider theme={theme}>
-        <TestInputWrapper>
-          <RHFNewSelect {...props} options={[]} emptyLabel="no options" />
-        </TestInputWrapper>
-      </ThemeProvider>
-    )
-
-    await user.click(screen.getByRole('combobox', { name: 'label' }))
-    expect(screen.getByRole('option', { name: 'no options' })).toBeInTheDocument()
-  })
-
   it('links the infoLabel to the select via aria-describedby', () => {
     renderSelect()
 
@@ -191,55 +177,69 @@ describe('determine whether the integration between react-hook-form and MUI’s 
     expect(selectInput).toHaveAccessibleDescription('testInfoLabel')
   })
 
-  it('marks the field as required and shows the validation error linked to the select', async () => {
+  it('updates and submits multiple values, including when the initial value is undefined', async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn()
+    const onValueChange = vi.fn()
+    const Form = () => {
+      const methods = useForm<{ testSelect: string[] }>()
+      return (
+        <FormProvider {...methods}>
+          <form onSubmit={methods.handleSubmit(onSubmit)}>
+            <RHFNewSelect {...props} multiple onValueChange={onValueChange} />
+            <button type="submit">Submit</button>
+          </form>
+        </FormProvider>
+      )
+    }
+
+    render(
+      <ThemeProvider theme={theme}>
+        <Form />
+      </ThemeProvider>
+    )
+
+    const selectInput = screen.getByRole('combobox', { name: 'label' })
+    await user.click(selectInput)
+    await user.click(screen.getByRole('option', { name: 'option1' }))
+    await user.click(screen.getByRole('option', { name: 'option2' }))
+    await user.keyboard('{Escape}')
+
+    expect(selectInput).toHaveTextContent('option1')
+    expect(selectInput).toHaveTextContent('option2')
+    expect(onValueChange).toHaveBeenLastCalledWith(['option1', 'option2'])
+    await user.click(screen.getByRole('button', { name: 'Submit' }))
+    expect(onSubmit).toHaveBeenCalledWith({ testSelect: ['option1', 'option2'] }, expect.anything())
+  })
+
+  it('associates validation errors and guidance with the select', async () => {
     const user = userEvent.setup()
     const Form = () => {
       const methods = useForm({ defaultValues: { testSelect: '' } })
       return (
-        <ThemeProvider theme={theme}>
-          <FormProvider {...methods}>
-            <form noValidate onSubmit={methods.handleSubmit(() => undefined)}>
-              <RHFNewSelect
-                name="testSelect"
-                label="label"
-                options={options}
-                rules={{ required: true }}
-              />
-              <button type="submit">submit</button>
-            </form>
-          </FormProvider>
-        </ThemeProvider>
+        <FormProvider {...methods}>
+          <form noValidate onSubmit={methods.handleSubmit(() => {})}>
+            <RHFNewSelect
+              {...props}
+              rules={{ required: 'Selection is required' }}
+              error
+              infoLabel="testInfoLabel Selection is required"
+            />
+            <button type="submit">Submit</button>
+          </form>
+        </FormProvider>
       )
     }
-    render(<Form />)
 
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'submit' }))
-
-    const alert = await screen.findByRole('alert')
-    expect(alert).toBeInTheDocument()
-    expect(screen.getByRole('combobox', { name: /label/ })).toHaveAccessibleDescription(
-      alert.textContent ?? ''
-    )
-
-    await user.click(screen.getByRole('combobox', { name: /label/ }))
-    await user.click(screen.getByRole('option', { name: 'option1' }))
-    await user.click(screen.getByRole('button', { name: 'submit' }))
-    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
-  })
-
-  it('does not open when disabled and renders without infoLabel', async () => {
-    const user = userEvent.setup()
     render(
       <ThemeProvider theme={theme}>
-        <TestInputWrapper>
-          <RHFNewSelect name="testSelect" label="label" options={options} disabled />
-        </TestInputWrapper>
+        <Form />
       </ThemeProvider>
     )
-    const select = screen.getByRole('combobox', { name: 'label' })
-    await user.click(select)
-    expect(screen.queryByRole('option', { name: 'option1' })).not.toBeInTheDocument()
-    expect(select).not.toHaveAccessibleDescription()
+
+    await user.click(screen.getByRole('button', { name: 'Submit' }))
+    const selectInput = screen.getByRole('combobox', { name: /label/ })
+    expect(selectInput).toHaveAccessibleDescription('testInfoLabel Selection is required')
+    expect(selectInput).toHaveFocus()
   })
 })

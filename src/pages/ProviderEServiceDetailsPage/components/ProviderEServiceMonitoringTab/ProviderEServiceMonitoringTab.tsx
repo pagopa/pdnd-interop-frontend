@@ -231,10 +231,8 @@ export function ProviderEServiceMonitoringTab({
                 action: () =>
                   navigate('PROVIDE_AGREEMENT_LIST', {
                     urlParams: {
-                      eservicesIds: JSON.stringify([[eserviceName, eserviceId]]),
-                      states: JSON.stringify([
-                        [tAgreement('statusField.optionLabels.PENDING'), 'PENDING'],
-                      ]),
+                      eservicesIds: eserviceId,
+                      states: 'PENDING',
                     },
                   }),
               }

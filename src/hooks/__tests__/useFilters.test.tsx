@@ -1,7 +1,8 @@
-import { act } from '@testing-library/react'
+import { act, renderHook } from '@testing-library/react'
+import type { ComponentProps } from 'react'
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing'
 import { useFilters } from '../useFilters'
 import type { FilterFields, AdditionalFiltersSection } from '@/types/filters.types'
-import { renderHookWithApplicationContext } from '@/utils/testing.utils'
 
 type TestFiltersParams = {
   keyword: string
@@ -12,6 +13,8 @@ type TestFiltersParams = {
   tags: string
   category: string
   status: string
+  tenants: string
+  tenant: string
 }
 
 const mainFields: FilterFields<keyof TestFiltersParams> = [
@@ -36,6 +39,18 @@ const mainFields: FilterFields<keyof TestFiltersParams> = [
       { label: 'TAG-1', value: 'tag-1' },
       { label: 'TAG-2', value: 'tag-2' },
     ],
+  },
+  {
+    name: 'tenants',
+    label: 'Tenants',
+    type: 'autocomplete-tenant-multiple',
+    options: [{ id: 'tenant-1', name: 'Tenant 1' }],
+  },
+  {
+    name: 'tenant',
+    label: 'Tenant',
+    type: 'autocomplete-tenant-single',
+    options: [{ id: 'tenant-1', name: 'Tenant 1' }],
   },
 ]
 
@@ -65,26 +80,25 @@ const additionalsSections: AdditionalFiltersSection<keyof TestFiltersParams>[] =
   },
 ]
 
+const renderFiltersHook = (
+  nuqsTestingAdapterProps: Omit<ComponentProps<typeof NuqsTestingAdapter>, 'children'>
+) =>
+  renderHook(() => useFilters(mainFields, additionalsSections), {
+    wrapper: ({ children }) => (
+      <NuqsTestingAdapter {...nuqsTestingAdapterProps}>{children}</NuqsTestingAdapter>
+    ),
+  })
+
 describe('useFilters', () => {
   it('returns the main and side fields as passed in', () => {
-    const { result } = renderHookWithApplicationContext(
-      () => useFilters(mainFields, additionalsSections),
-      {
-        nuqsTestingAdapterProps: {},
-      }
-    )
+    const { result } = renderFiltersHook({})
 
     expect(result.current.fields).toBe(mainFields)
     expect(result.current.additionals).toBe(additionalsSections)
   })
 
   it('returns empty/default filters values when there are no search params', () => {
-    const { result } = renderHookWithApplicationContext(
-      () => useFilters(mainFields, additionalsSections),
-      {
-        nuqsTestingAdapterProps: {},
-      }
-    )
+    const { result } = renderFiltersHook({})
 
     expect(result.current.filters).toEqual({
       keyword: null,
@@ -93,21 +107,18 @@ describe('useFilters', () => {
       createdAt: null,
       mode: null,
       tags: null,
+      tenants: null,
+      tenant: null,
       category: null,
       status: null,
     })
   })
 
   it('parses filters values already present in the search params', () => {
-    const { result } = renderHookWithApplicationContext(
-      () => useFilters(mainFields, additionalsSections),
-      {
-        nuqsTestingAdapterProps: {
-          searchParams:
-            '?keyword=keyword-1&num=42&isActive=true&status=state-1,state-2&tags=tag-1,tag-2&category=cat-1&mode=mode-1',
-        },
-      }
-    )
+    const { result } = renderFiltersHook({
+      searchParams:
+        '?keyword=keyword-1&num=42&isActive=true&status=state-1,state-2&tags=tag-1,tag-2&tenants=tenant-1,tenant-2&tenant=tenant-1&category=cat-1&mode=mode-1',
+    })
 
     expect(result.current.filters).toMatchObject({
       keyword: 'keyword-1',
@@ -117,17 +128,20 @@ describe('useFilters', () => {
       tags: ['tag-1', 'tag-2'],
       category: 'cat-1',
       mode: 'mode-1',
+      tenants: ['tenant-1', 'tenant-2'],
+      tenant: 'tenant-1',
     })
+  })
+
+  it('parses autocomplete-tenant-single values as a single tenant ID', () => {
+    const { result } = renderFiltersHook({ searchParams: '?tenant=tenant-1' })
+
+    expect(result.current.filters.tenant).toBe('tenant-1')
   })
 
   it('updates the search params and the filters value when onChangeActiveFilters is called', async () => {
     const onUrlUpdate = vi.fn()
-    const { result } = renderHookWithApplicationContext(
-      () => useFilters(mainFields, additionalsSections),
-      {
-        nuqsTestingAdapterProps: { onUrlUpdate },
-      }
-    )
+    const { result } = renderFiltersHook({ onUrlUpdate })
 
     await act(async () => {
       result.current.onChangeActiveFilters({ keyword: 'keyword-1', num: '30' })
@@ -143,12 +157,10 @@ describe('useFilters', () => {
   })
 
   it('merges new values with the existing filters when onChangeActiveFilters is called', () => {
-    const { result } = renderHookWithApplicationContext(
-      () => useFilters(mainFields, additionalsSections),
-      {
-        nuqsTestingAdapterProps: { searchParams: '?keyword=keyword-1', hasMemory: true },
-      }
-    )
+    const { result } = renderFiltersHook({
+      searchParams: '?keyword=keyword-1',
+      hasMemory: true,
+    })
 
     act(() => {
       result.current.onChangeActiveFilters({ num: '25' })
@@ -158,15 +170,10 @@ describe('useFilters', () => {
   })
 
   it('resets all the filters to null when onResetActiveFilters is called', () => {
-    const { result } = renderHookWithApplicationContext(
-      () => useFilters(mainFields, additionalsSections),
-      {
-        nuqsTestingAdapterProps: {
-          searchParams: '?keyword=keyword-1&num=42&isActive=true',
-          hasMemory: true,
-        },
-      }
-    )
+    const { result } = renderFiltersHook({
+      searchParams: '?keyword=keyword-1&num=42&isActive=true',
+      hasMemory: true,
+    })
 
     act(() => {
       result.current.onResetActiveFilters()
@@ -179,14 +186,16 @@ describe('useFilters', () => {
       createdAt: null,
       status: null,
       tags: null,
+      tenants: null,
+      tenant: null,
       category: null,
       mode: null,
     })
   })
 
   it('works correctly when no side filters sections are passed', () => {
-    const { result } = renderHookWithApplicationContext(() => useFilters(mainFields), {
-      nuqsTestingAdapterProps: {},
+    const { result } = renderHook(() => useFilters(mainFields), {
+      wrapper: ({ children }) => <NuqsTestingAdapter>{children}</NuqsTestingAdapter>,
     })
 
     expect(result.current.additionals).toBeUndefined()
@@ -197,6 +206,8 @@ describe('useFilters', () => {
       createdAt: null,
       mode: null,
       tags: null,
+      tenants: null,
+      tenant: null,
     })
   })
 })

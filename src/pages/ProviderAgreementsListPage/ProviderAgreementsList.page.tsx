@@ -1,17 +1,17 @@
 import { AgreementQueries } from '@/api/agreement'
-import type { AgreementState, GetProducerAgreementsParams } from '@/api/api.generatedTypes'
-import { PageContainer } from '@/components/layout/containers'
-import {
-  Filters,
-  Pagination,
-  useAutocompleteTextInput,
-  useFilters,
-  usePagination,
-} from '@pagopa/interop-fe-commons'
-import React from 'react'
+import type { GetProducerAgreementsParams } from '@/api/api.generatedTypes'
+import { useAutocompleteTextInput } from '@pagopa/interop-fe-commons'
+import React, { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ProviderAgreementsTable, ProviderAgreementsTableSkeleton } from './components'
+import { ProviderAgreementsTable } from './components'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { usePagination } from '@/hooks/usePagination'
+import { NewPageContainer } from '@/components/layout/containers/NewPageContainer'
+import { FiltersSection } from '@/components/shared/Filters/FiltersSection'
+import { useFilters } from '@/hooks/useFilters'
+import type { FilterFields } from '@/types/filters.types'
+
+type AgreementFilters = Omit<GetProducerAgreementsParams, 'limit' | 'offset'>
 
 const ProviderAgreementsListPage: React.FC = () => {
   const { t } = useTranslation('pages', { keyPrefix: 'providerAgreementsList' })
@@ -23,11 +23,7 @@ const ProviderAgreementsListPage: React.FC = () => {
   const { data: consumersOptions = [] } = useQuery({
     ...AgreementQueries.getConsumers({ offset: 0, limit: 50, q: consumersAutocompleteInput }),
     placeholderData: keepPreviousData,
-    select: ({ results }) =>
-      results.map((o) => ({
-        label: o.name,
-        value: o.id,
-      })),
+    select: (data) => data.results,
   })
 
   const { data: eservicesOptions = [] } = useQuery({
@@ -44,11 +40,8 @@ const ProviderAgreementsListPage: React.FC = () => {
       })),
   })
 
-  const { paginationParams, paginationProps, getTotalPageCount, rowPerPageOptions } =
-    usePagination()
-  const { filtersParams, ...filtersHandlers } = useFilters<
-    Omit<GetProducerAgreementsParams, 'limit' | 'offset'>
-  >([
+  const { paginationParams, paginationProps, getTotalPageCount } = usePagination()
+  const fields: FilterFields<keyof AgreementFilters> = [
     {
       name: 'eservicesIds',
       label: tAgreement('eserviceField.label'),
@@ -59,7 +52,7 @@ const ProviderAgreementsListPage: React.FC = () => {
     {
       name: 'consumersIds',
       label: tAgreement('consumerField.label'),
-      type: 'autocomplete-multiple',
+      type: 'autocomplete-tenant-multiple',
       options: consumersOptions,
       onTextInputChange: setConsumersAutocompleteInput,
     },
@@ -75,43 +68,62 @@ const ProviderAgreementsListPage: React.FC = () => {
         { label: tAgreement('statusField.optionLabels.SUSPENDED'), value: 'SUSPENDED' },
       ],
     },
-  ])
+  ]
+  const { filters, ...filtersHandlers } = useFilters<AgreementFilters>(fields)
 
-  const states: Array<AgreementState> =
-    !filtersParams.states || filtersParams.states?.length === 0
-      ? ['ACTIVE', 'ARCHIVED', 'PENDING', 'SUSPENDED', 'REJECTED']
-      : filtersParams.states
+  const filtersParams = useMemo(() => {
+    const mappedFilters: AgreementFilters = {}
+    Object.entries(filters).forEach(([key, value]) => {
+      if (key === 'states' && (value === null || (Array.isArray(value) && value.length === 0))) {
+        mappedFilters[key] = ['ACTIVE', 'ARCHIVED', 'PENDING', 'SUSPENDED', 'REJECTED']
+        return
+      }
+
+      if (
+        value === null ||
+        value === false ||
+        value === '' ||
+        (Array.isArray(value) && value.length === 0)
+      ) {
+        mappedFilters[key as keyof AgreementFilters] = undefined
+        return
+      }
+
+      mappedFilters[key as keyof AgreementFilters] = value as never
+    })
+
+    return mappedFilters
+  }, [filters])
 
   const params: GetProducerAgreementsParams = {
-    ...filtersParams,
     ...paginationParams,
-    states,
+    ...filtersParams,
   }
-  const { data } = useQuery({
+  const { data, isLoading } = useQuery({
     ...AgreementQueries.getProducerAgreementsList(params),
     placeholderData: keepPreviousData,
   })
 
   return (
-    <PageContainer title={t('title')} description={t('description')}>
-      <Filters {...filtersHandlers} />
-      <ProviderAgreementsTableWrapper params={params} />
-      <Pagination
-        {...paginationProps}
-        rowPerPageOptions={rowPerPageOptions}
-        totalPages={getTotalPageCount(data?.pagination.totalCount)}
+    <NewPageContainer title={t('title')} description={t('description')}>
+      <FiltersSection
+        filters={filters}
+        {...filtersHandlers}
+        results={data?.pagination.totalCount}
+        submitButtonVariant="outlined"
       />
-    </PageContainer>
+      <ProviderAgreementsTable
+        agreements={data?.results ?? []}
+        isLoading={isLoading}
+        pagination={{
+          page: paginationProps.page,
+          itemsPerPageOptions: paginationProps.itemsPerPageOptions,
+          count: getTotalPageCount(data?.pagination.totalCount),
+          onChange: (_, page) => paginationProps.onPageChange(page),
+        }}
+      />
+    </NewPageContainer>
   )
-}
-
-const ProviderAgreementsTableWrapper: React.FC<{ params: GetProducerAgreementsParams }> = ({
-  params,
-}) => {
-  const { data, isFetching } = useQuery(AgreementQueries.getProducerAgreementsList(params))
-
-  if (!data && isFetching) return <ProviderAgreementsTableSkeleton />
-  return <ProviderAgreementsTable agreements={data?.results ?? []} />
 }
 
 export default ProviderAgreementsListPage
