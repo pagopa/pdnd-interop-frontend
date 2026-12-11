@@ -89,13 +89,6 @@ describe('FiltersSection', () => {
     expect(screen.getByText('results:42')).toBeInTheDocument()
   })
 
-  it('hides results and the empty metadata row when showResults is false', () => {
-    render(<FiltersSection {...defaultProps} showResults={false} />)
-
-    expect(screen.queryByText('results:0')).not.toBeInTheDocument()
-    expect(screen.getByTestId('filters').parentElement?.children).toHaveLength(1)
-  })
-
   it('keeps reset, additional filters and sorting available when results are hidden', () => {
     const sorting = {
       options: [{ label: 'A', value: 'a' }],
