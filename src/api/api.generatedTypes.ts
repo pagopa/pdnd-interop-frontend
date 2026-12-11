@@ -874,7 +874,6 @@ export interface Agreement {
   suspendedByConsumer?: boolean
   suspendedByProducer?: boolean
   suspendedByPlatform?: boolean
-  isContractPresent: boolean
   consumerNotes?: string
   rejectionReason?: string
   consumerDocuments: Document[]
@@ -1261,6 +1260,7 @@ export interface CompactOrganization {
   contactMail?: Mail
   /** Indicates if there are unread notifications for this organization */
   hasUnreadNotifications?: boolean
+  selfcareId?: string
 }
 
 export interface CatalogTenant {
@@ -1944,17 +1944,8 @@ export interface PurposeVersion {
    * @max 1000000000
    */
   dailyCalls: number
-  riskAnalysisDocument?: PurposeVersionDocument
   rejectionReason?: string
   signedContract?: PurposeVersionSignedDocument
-}
-
-export interface PurposeVersionDocument {
-  /** @format uuid */
-  id: string
-  contentType: string
-  /** @format date-time */
-  createdAt: string
 }
 
 /** contains the purposeId and the versionId of the created resource */
@@ -2270,6 +2261,11 @@ export interface MailSeed {
   kind: MailKind
   address: string
   description?: string
+}
+
+export interface TenantContactSeed {
+  /** @format email */
+  address: string
 }
 
 /** Tenants */
@@ -2613,8 +2609,6 @@ export interface Delegation {
   eservice?: DelegationEService
   delegate: DelegationTenant
   delegator: DelegationTenant
-  activationContract?: Document
-  revocationContract?: Document
   /** @format date-time */
   createdAt: string
   /** @format date-time */
@@ -2656,7 +2650,10 @@ export interface DelegationSeed {
 }
 
 export interface RejectDelegationPayload {
-  /** @minLength 1 */
+  /**
+   * @minLength 1
+   * @maxLength 250
+   */
   rejectionReason: string
 }
 
@@ -3799,14 +3796,6 @@ export interface RemoveAgreementConsumerDocumentParams {
   documentId: string
 }
 
-export interface GetAgreementContractParams {
-  /**
-   * The identifier of the agreement
-   * @format uuid
-   */
-  agreementId: string
-}
-
 export interface SubmitAgreementParams {
   /**
    * The identifier of the agreement
@@ -4901,24 +4890,6 @@ export interface CreatePurposeVersionParams {
   purposeId: string
 }
 
-export interface GetRiskAnalysisDocumentParams {
-  /**
-   * the purpose id
-   * @format uuid
-   */
-  purposeId: string
-  /**
-   * the version Id
-   * @format uuid
-   */
-  versionId: string
-  /**
-   * the document id
-   * @format uuid
-   */
-  documentId: string
-}
-
 export interface GetSignedDocumentParams {
   /**
    * the purpose id
@@ -5211,14 +5182,6 @@ export interface DeletePurposeTemplateParams {
   purposeTemplateId: string
 }
 
-export interface GetRiskAnalysisTemplateDocumentParams {
-  /**
-   * The identifier of the Purpose Template
-   * @format uuid
-   */
-  purposeTemplateId: string
-}
-
 export interface GetRiskAnalysisTemplateSignedDocumentParams {
   /**
    * The identifier of the Purpose Template
@@ -5487,6 +5450,22 @@ export interface DeleteTenantMailParams {
   tenantId: string
   /** the mail id */
   mailId: string
+}
+
+export interface SetTenantContactParams {
+  /**
+   * the tenant id
+   * @format uuid
+   */
+  tenantId: string
+}
+
+export interface DeleteTenantContactParams {
+  /**
+   * the tenant id
+   * @format uuid
+   */
+  tenantId: string
 }
 
 export interface GetTenantsParams {
@@ -6005,13 +5984,6 @@ export interface RevokeConsumerDelegationParams {
    * @format uuid
    */
   delegationId: string
-}
-
-export interface GetDelegationContractParams {
-  /** @format uuid */
-  delegationId: string
-  /** @format uuid */
-  contractId: string
 }
 
 export interface GetDelegationSignedContractParams {
@@ -7858,28 +7830,6 @@ export namespace Agreements {
   }
 
   /**
-   * @description returns the agreement contract for a given agreementId
-   * @tags agreements
-   * @name GetAgreementContract
-   * @summary retrieves the agreement contract
-   * @request GET:/agreements/{agreementId}/contract
-   * @secure
-   */
-  export namespace GetAgreementContract {
-    export type RequestParams = {
-      /**
-       * The identifier of the agreement
-       * @format uuid
-       */
-      agreementId: string
-    }
-    export type RequestQuery = {}
-    export type RequestBody = never
-    export type RequestHeaders = {}
-    export type ResponseBody = Blob
-  }
-
-  /**
    * @description returns the updated agreement
    * @tags agreements
    * @name SubmitAgreement
@@ -8501,6 +8451,50 @@ export namespace Tenants {
       tenantId: string
       /** the mail id */
       mailId: string
+    }
+    export type RequestQuery = {}
+    export type RequestBody = never
+    export type RequestHeaders = {}
+    export type ResponseBody = void
+  }
+
+  /**
+   * @description Creates a new contact and assigns it to the tenant, including when the same address is submitted again.
+   * @tags tenants
+   * @name SetTenantContact
+   * @summary Set or replace the current tenant contact
+   * @request POST:/tenants/{tenantId}/contact
+   * @secure
+   */
+  export namespace SetTenantContact {
+    export type RequestParams = {
+      /**
+       * the tenant id
+       * @format uuid
+       */
+      tenantId: string
+    }
+    export type RequestQuery = {}
+    export type RequestBody = TenantContactSeed
+    export type RequestHeaders = {}
+    export type ResponseBody = void
+  }
+
+  /**
+   * @description Removes the current association and succeeds even when the tenant already has no contact.
+   * @tags tenants
+   * @name DeleteTenantContact
+   * @summary Remove the current tenant contact if present
+   * @request DELETE:/tenants/{tenantId}/contact
+   * @secure
+   */
+  export namespace DeleteTenantContact {
+    export type RequestParams = {
+      /**
+       * the tenant id
+       * @format uuid
+       */
+      tenantId: string
     }
     export type RequestQuery = {}
     export type RequestBody = never
@@ -11107,38 +11101,6 @@ export namespace Purposes {
   }
 
   /**
-   * @description Get a Risk Analysis document
-   * @tags purposes
-   * @name GetRiskAnalysisDocument
-   * @summary Get an Risk Analysis document
-   * @request GET:/purposes/{purposeId}/versions/{versionId}/documents/{documentId}
-   * @secure
-   */
-  export namespace GetRiskAnalysisDocument {
-    export type RequestParams = {
-      /**
-       * the purpose id
-       * @format uuid
-       */
-      purposeId: string
-      /**
-       * the version Id
-       * @format uuid
-       */
-      versionId: string
-      /**
-       * the document id
-       * @format uuid
-       */
-      documentId: string
-    }
-    export type RequestQuery = {}
-    export type RequestBody = never
-    export type RequestHeaders = {}
-    export type ResponseBody = Blob
-  }
-
-  /**
    * @description Get a signed document
    * @tags purposes
    * @name GetSignedDocument
@@ -11780,28 +11742,6 @@ export namespace PurposeTemplates {
     export type RequestBody = never
     export type RequestHeaders = {}
     export type ResponseBody = void
-  }
-
-  /**
-   * @description Returns the unsigned Risk Analysis Template document file for a given purposeTemplateId
-   * @tags purposeTemplates
-   * @name GetRiskAnalysisTemplateDocument
-   * @summary Downloads the unsigned Risk Analysis Template document
-   * @request GET:/purposeTemplates/{purposeTemplateId}/riskAnalysisDocument
-   * @secure
-   */
-  export namespace GetRiskAnalysisTemplateDocument {
-    export type RequestParams = {
-      /**
-       * The identifier of the Purpose Template
-       * @format uuid
-       */
-      purposeTemplateId: string
-    }
-    export type RequestQuery = {}
-    export type RequestBody = never
-    export type RequestHeaders = {}
-    export type ResponseBody = Blob
   }
 
   /**
@@ -13296,27 +13236,6 @@ export namespace Delegations {
     export type RequestBody = never
     export type RequestHeaders = {}
     export type ResponseBody = Delegation
-  }
-
-  /**
-   * @description Retrieve a contract of a delegation
-   * @tags delegations
-   * @name GetDelegationContract
-   * @summary Retrieve a contract of a delegation
-   * @request GET:/delegations/{delegationId}/contracts/{contractId}
-   * @secure
-   */
-  export namespace GetDelegationContract {
-    export type RequestParams = {
-      /** @format uuid */
-      delegationId: string
-      /** @format uuid */
-      contractId: string
-    }
-    export type RequestQuery = {}
-    export type RequestBody = never
-    export type RequestHeaders = {}
-    export type ResponseBody = Blob
   }
 
   /**
