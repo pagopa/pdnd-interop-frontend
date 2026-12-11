@@ -252,7 +252,7 @@ describe('ProviderDashboardPage', () => {
     expect(cards[1].content).toMatchObject({ metric: { value: 13 } })
     expect(cards[2].content).toMatchObject({ metric: { value: 29 } })
     expect(cards[3].content).toMatchObject({
-      metric: { value: 14321, label: itPages.dashboard.units.activeAgreements },
+      metric: { value: 14321, label: itPages.dashboard.units.consumers },
     })
     expect(cards[4].content).toMatchObject({
       metrics: [{ value: 11001 }, { value: 2202 }, { value: 303 }],
@@ -505,7 +505,7 @@ describe('ProviderDashboardPage', () => {
         },
         {
           heading: itPages.dashboard.headings.activeAgreements,
-          text: itPages.dashboard.actions.activeAgreements,
+          text: itPages.dashboard.actions.viewConsumers,
           destination: 'PROVIDE_DASHBOARD_CONSUMERS',
           options: undefined,
         },
@@ -545,7 +545,7 @@ describe('ProviderDashboardPage', () => {
           itPages.dashboard.actions.agreements,
           itPages.dashboard.actions.purposesAwaitingApproval,
           itPages.dashboard.actions.purposesReceived,
-          itPages.dashboard.actions.activeAgreements,
+          itPages.dashboard.actions.viewConsumers,
           itPages.dashboard.sections.thresholds.viewAll,
         ])
       )
@@ -569,7 +569,7 @@ describe('ProviderDashboardPage', () => {
       },
       {
         heading: itPages.dashboard.headings.activeAgreements,
-        label: itPages.dashboard.actions.activeAgreements,
+        label: itPages.dashboard.actions.viewConsumers,
         destination: 'PROVIDE_DASHBOARD_CONSUMERS',
       },
     ] as const
@@ -743,9 +743,9 @@ describe('ProviderDashboardPage loaded-empty presentation', () => {
       heading: itPages.dashboard.headings.activeAgreements,
       content: {
         kind: 'metric',
-        metric: { value: 0, label: itPages.dashboard.units.activeAgreements },
+        metric: { value: 0, label: itPages.dashboard.units.consumers },
       },
-      action: { type: 'link', text: itPages.dashboard.actions.activeAgreements },
+      action: { type: 'link', text: itPages.dashboard.actions.viewConsumers },
     })
     expect(screen.queryByText(itPages.dashboard.empty.consumers)).not.toBeInTheDocument()
   })

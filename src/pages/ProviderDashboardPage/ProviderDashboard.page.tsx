@@ -88,10 +88,7 @@ export default function ProviderDashboardPage() {
     }
   )
   const purposesReceivedAction = linkAction('PROVIDE_PURPOSE_LIST', t('actions.purposesReceived'))
-  const activeAgreementsAction = linkAction(
-    'PROVIDE_DASHBOARD_CONSUMERS',
-    t('actions.activeAgreements')
-  )
+  const consumersAction = linkAction('PROVIDE_DASHBOARD_CONSUMERS', t('actions.viewConsumers'))
   const statuses = [
     {
       id: 'active',
@@ -187,9 +184,9 @@ export default function ProviderDashboardPage() {
           ? { kind: 'empty', message: t('empty.consumers') }
           : {
               kind: 'metric',
-              metric: { value: dashboard.activeAgreements, label: t('units.activeAgreements') },
+              metric: { value: consumers.totalConsumers, label: t('units.consumers') },
             },
-      action: consumers.totalConsumers === 0 ? undefined : activeAgreementsAction,
+      action: consumers.totalConsumers === 0 ? undefined : consumersAction,
     },
     {
       id: 'agreementsAndPurposes',

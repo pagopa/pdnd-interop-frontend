@@ -33,7 +33,7 @@
       "eservices": "total e-services",
       "requests": "requests",
       "purposes": "purposes",
-      "activeAgreements": "active requests",
+      "consumers": "consumers",
       "purposesPerEservice": "purposes per e-service"
     },
     "sections": {
@@ -87,7 +87,7 @@
       "agreements": "View requests for approval",
       "purposesAwaitingApproval": "View purposes for approval",
       "purposesReceived": "View received purposes",
-      "activeAgreements": "View consumer list"
+      "viewConsumers": "View consumer list"
     }
   },
   "providerDashboardConsumerList": {
