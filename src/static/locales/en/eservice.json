@@ -43,8 +43,16 @@
           },
           "subscribe": {
             "title": "Request access to the e-service",
+            "actions": {
+              "confirm": "Request access"
+            },
+            "fields": {
+              "consumer": {
+                "label": "Consumer entity"
+              }
+            },
             "description": {
-              "base": "Select your organization or an organization from which you have received authorization. The organization must possess the certified attributes required by the e-service.",
+              "base": "Select for whom you want to create the access request for the e-service {{eserviceName}}.",
               "owned": "Select the organization for which you wish to submit a request for access or use."
             },
             "alerts": {
