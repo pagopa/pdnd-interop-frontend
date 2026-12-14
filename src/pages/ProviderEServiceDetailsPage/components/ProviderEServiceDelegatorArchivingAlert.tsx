@@ -8,6 +8,7 @@ import { useDialog } from '@/stores'
 import { formatDateStringNumeric } from '@/utils/format.utils'
 import { AuthHooks } from '@/api/auth'
 import { useNavigate } from '@/router'
+import { formatTenantHierarchy } from '@/utils/tenant.utils'
 
 type ProviderEServiceDelegatorArchivingAlertProps = {
   descriptor?: ProducerEServiceDescriptor
@@ -164,7 +165,10 @@ export const ProviderEServiceDelegatorArchivingAlert: React.FC<
                     type: 'delegatorConfirmArchiving',
                     eserviceId: descriptor.eservice.id,
                     descriptorId: request.descriptorId,
-                    delegatedName: descriptor.delegation?.delegate.name ?? '',
+                    delegatedName: formatTenantHierarchy(
+                      descriptor.delegation?.delegate.name ?? '',
+                      descriptor.delegation?.delegate.parentTenants
+                    ),
                     gracePeriodDays: request.gracePeriodDays,
                   })
                 }
@@ -183,7 +187,10 @@ export const ProviderEServiceDelegatorArchivingAlert: React.FC<
                     type: 'delegatorRejectArchiving',
                     eserviceId: descriptor.eservice.id,
                     descriptorId: request.descriptorId,
-                    delegatedName: descriptor.delegation?.delegate.name ?? '',
+                    delegatedName: formatTenantHierarchy(
+                      descriptor.delegation?.delegate.name ?? '',
+                      descriptor.delegation?.delegate.parentTenants
+                    ),
                   })
                 }
               >

@@ -6,14 +6,17 @@ import type * as ReactQuery from '@tanstack/react-query'
 import { renderWithApplicationContext } from '@/utils/testing.utils'
 import PurposeTemplatesTab from '../PurposeTemplatesTab'
 
-const { mockedGetCatalogPurposeTemplates, mockedTemplatesData } = vi.hoisted(() => ({
-  mockedGetCatalogPurposeTemplates: vi.fn(),
-  mockedTemplatesData: { current: undefined as unknown },
-}))
+const { mockedGetCatalogPurposeTemplates, mockedTemplatesData, mockedNavigate } = vi.hoisted(
+  () => ({
+    mockedGetCatalogPurposeTemplates: vi.fn(),
+    mockedTemplatesData: { current: undefined as unknown },
+    mockedNavigate: vi.fn(),
+  })
+)
 
 vi.mock('@/router', () => ({
   useParams: () => ({ eserviceId: 'eservice-id' }),
-  useNavigate: () => vi.fn(),
+  useNavigate: () => mockedNavigate,
 }))
 
 vi.mock('@/api/eservice', () => ({
@@ -49,6 +52,7 @@ describe('PurposeTemplatesTab', () => {
   beforeEach(() => {
     mockedGetCatalogPurposeTemplates.mockReturnValue({ queryKey: ['purpose-templates'] })
     mockedTemplatesData.current = { results: [], pagination: { totalCount: 0 } }
+    mockedNavigate.mockClear()
   })
 
   it('renders purpose-template filters and scopes the query to the current e-service', () => {
@@ -71,13 +75,22 @@ describe('PurposeTemplatesTab', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
   })
 
-  it('renders a table row for each purpose template', () => {
+  it('renders the creator hierarchy and navigates to the selected purpose template', async () => {
+    const user = userEvent.setup()
     mockedTemplatesData.current = {
       results: [
         {
           id: 'template-1',
           purposeTitle: 'Template title',
-          creator: { id: 'c1', name: 'Creator name' },
+          creator: {
+            id: 'c1',
+            name: 'Creator name',
+            subUnitType: 'UO',
+            parentTenants: [
+              { id: 'parent-id', name: 'Parent organization', subUnitType: 'AOO' },
+              { id: 'root-id', name: 'Root organization' },
+            ],
+          },
           targetTenantKind: 'PA',
         },
       ],
@@ -88,9 +101,16 @@ describe('PurposeTemplatesTab', () => {
 
     expect(screen.getByRole('table')).toBeInTheDocument()
     expect(screen.getByText('Template title')).toBeInTheDocument()
-    expect(screen.getByText('Creator name')).toBeInTheDocument()
+    expect(screen.getByText('Creator name - Parent organization')).toBeInTheDocument()
+    expect(screen.getByText('Root organization')).toBeInTheDocument()
     expect(screen.getByText('table.columns.recipient.value.PA')).toBeInTheDocument()
     expect(screen.queryByText('empty.title')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'table.columns.actions.navigate' }))
+
+    expect(mockedNavigate).toHaveBeenCalledWith('SUBSCRIBE_PURPOSE_TEMPLATE_CATALOG_DETAILS', {
+      params: { purposeTemplateId: 'template-1' },
+    })
   })
 
   it('requests the next page when navigating the pagination', async () => {

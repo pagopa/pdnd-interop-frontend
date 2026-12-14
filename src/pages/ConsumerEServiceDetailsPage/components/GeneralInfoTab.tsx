@@ -10,6 +10,7 @@ import { useSuspenseQuery, useQuery } from '@tanstack/react-query'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { eserviceIntegrationGuideLink, interfaceVerificationGuideLink } from '@/config/constants'
+import { formatTenantHierarchy } from '@/utils/tenant.utils'
 
 const GeneralInfoTab = () => {
   return (
@@ -79,7 +80,10 @@ const EServiceInformationsSection = () => {
           )}
           <InformationContainer
             label={t('sections.details.fields.producer')}
-            content={descriptor.eservice.producer.name}
+            content={formatTenantHierarchy(
+              descriptor.eservice.producer.name,
+              descriptor.eservice.producer.parentTenants
+            )}
           />
           <Divider />
         </Stack>

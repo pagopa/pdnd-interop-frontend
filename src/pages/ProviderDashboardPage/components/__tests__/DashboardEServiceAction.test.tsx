@@ -48,7 +48,7 @@ describe('DashboardEServiceAction', () => {
     expect(action).toHaveFocus()
     await user.keyboard('{Enter}')
     expect(navigateMock).toHaveBeenCalledExactlyOnceWith('PROVIDE_AGREEMENT_LIST', {
-      urlParams: { eservicesIds: JSON.stringify([['Service', 'es-1']]) },
+      urlParams: { eservicesIds: 'es-1' },
     })
   })
 
@@ -67,7 +67,7 @@ describe('DashboardEServiceAction', () => {
 
     await userEvent.click(screen.getByRole('button', { name: baseProps.versionAriaLabel }))
     expect(navigateMock).toHaveBeenCalledExactlyOnceWith('PROVIDE_AGREEMENT_LIST', {
-      urlParams: { eservicesIds: JSON.stringify([['Service', 'es-1']]) },
+      urlParams: { eservicesIds: 'es-1' },
     })
   })
 

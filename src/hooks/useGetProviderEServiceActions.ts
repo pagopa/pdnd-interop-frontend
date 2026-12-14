@@ -23,6 +23,7 @@ import ReplayCircleFilledIcon from '@mui/icons-material/ReplayCircleFilled'
 import AutoAwesomeMotionIcon from '@mui/icons-material/AutoAwesomeMotion'
 import { useDialog } from '@/stores'
 import { match, P } from 'ts-pattern'
+import { formatTenantHierarchy } from '@/utils/tenant.utils'
 
 export function useGetProviderEServiceActions(
   eserviceId: string,
@@ -222,7 +223,10 @@ export function useGetProviderEServiceActions(
         eserviceId,
         descriptorId: activeDescriptorId,
         isDelegate,
-        delegatorName: delegation?.delegator.name,
+        delegatorName: formatTenantHierarchy(
+          delegation?.delegator.name ?? '',
+          delegation?.delegator.parentTenants
+        ),
       })
     }
   }
@@ -243,7 +247,10 @@ export function useGetProviderEServiceActions(
         eserviceId,
         descriptorId: activeDescriptorId,
         isDelegate,
-        delegatorName: delegation?.delegator.name,
+        delegatorName: formatTenantHierarchy(
+          delegation?.delegator.name ?? '',
+          delegation?.delegator.parentTenants
+        ),
         archivingApproved: isDescriptorArchivingInProgress,
         archivingDate: isDescriptorArchivingInProgress
           ? archivingSchedule?.archivableOn
@@ -268,7 +275,10 @@ export function useGetProviderEServiceActions(
       type: 'archiveEservice',
       eserviceId,
       isDelegate,
-      delegatorName: delegation?.delegator.name,
+      delegatorName: formatTenantHierarchy(
+        delegation?.delegator.name ?? '',
+        delegation?.delegator.parentTenants
+      ),
     })
   }
 
@@ -286,7 +296,10 @@ export function useGetProviderEServiceActions(
       type: 'cancelEserviceArchiving',
       eserviceId,
       isDelegate,
-      delegatorName: delegation?.delegator.name,
+      delegatorName: formatTenantHierarchy(
+        delegation?.delegator.name ?? '',
+        delegation?.delegator.parentTenants
+      ),
       archivingApproved: isEserviceArchivingInProgress,
       archivingDate: isEserviceArchivingInProgress
         ? archivingSchedule?.archivableOn
