@@ -48,8 +48,8 @@ const monitoring: ProducerEServiceMonitoring = {
     versions: [
       { descriptorId, version: selected.version, consumersCount: 25 },
       { descriptorId: otherDescriptorId, version: '2', consumersCount: 10 },
-      { descriptorId: oldestDescriptorId, version: '0', consumersCount: 5 },
     ],
+    olderVersionsConsumersCount: 5,
     medianUpgradeDays: 12,
   },
   consumersByKind: { total: 40, pa: 35, gspScp: 3, private: 2 },
@@ -186,7 +186,10 @@ function getKnownDescriptorFixture(
         ...structuredClone(monitoring),
         consumersByVersion: {
           total,
-          versions,
+          versions: versions.slice(0, 2),
+          ...(versions.length > 2
+            ? { olderVersionsConsumersCount: (versions.length - 2) * 25 }
+            : {}),
         },
         consumersByKind: {
           total,
@@ -392,7 +395,7 @@ function buildMockConsumerPurposes(
       title: `Consultazione ${consumerName} ${index + 1}`,
       dailyCalls: 1000 * (index + 1),
       state: 'ACTIVE',
-      updatedAt: new Date(Date.UTC(2026, 10, 15 - index)).toISOString(),
+      purposeVersionCreatedAt: new Date(Date.UTC(2026, 10, 15 - index)).toISOString(),
       hasPendingQuotaChange: hasPendingQuotaChange && index === 0,
     })
   )
@@ -404,7 +407,7 @@ function buildMockConsumerPurposes(
       title: `${state === 'DRAFT' ? 'Bozza' : state === 'SUSPENDED' ? 'Sospesa' : 'Archiviata'} ${consumerName}`,
       dailyCalls: 0,
       state,
-      updatedAt: new Date(Date.UTC(2026, 10, 12 - index)).toISOString(),
+      purposeVersionCreatedAt: new Date(Date.UTC(2026, 10, 12 - index)).toISOString(),
       hasPendingQuotaChange: false,
     }))
   )
@@ -416,7 +419,7 @@ function buildMockConsumerPurposes(
       title: `Nuova finalità ${consumerName}`,
       dailyCalls: waitingForApprovalDailyCalls,
       state: 'WAITING_FOR_APPROVAL',
-      updatedAt: new Date(Date.UTC(2026, 10, 16)).toISOString(),
+      purposeVersionCreatedAt: new Date(Date.UTC(2026, 10, 16)).toISOString(),
       hasPendingQuotaChange: false,
     })
   }
@@ -506,7 +509,9 @@ export function getMockProducerEServiceMonitoringConsumerPurposes(
     let comparison: number
     switch (sortBy as DateNameSortBy) {
       case 'DATE_ASC':
-        comparison = a.updatedAt.localeCompare(b.updatedAt)
+        comparison = (a.purposeVersionCreatedAt ?? '').localeCompare(
+          b.purposeVersionCreatedAt ?? ''
+        )
         break
       case 'NAME_ASC':
         comparison = nameComparison
@@ -515,7 +520,9 @@ export function getMockProducerEServiceMonitoringConsumerPurposes(
         comparison = -nameComparison
         break
       default:
-        comparison = b.updatedAt.localeCompare(a.updatedAt)
+        comparison = (b.purposeVersionCreatedAt ?? '').localeCompare(
+          a.purposeVersionCreatedAt ?? ''
+        )
     }
     return comparison || nameComparison || a.purposeId.localeCompare(b.purposeId)
   })

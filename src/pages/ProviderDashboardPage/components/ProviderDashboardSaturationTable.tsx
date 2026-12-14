@@ -64,7 +64,6 @@ export function ProviderDashboardSaturationTable({
       return (
         <DashboardEServiceAction
           eserviceId={item.eservice.id}
-          eserviceName={item.eservice.name}
           descriptorId={item.descriptorId}
           versionAriaLabel={tDashboard('viewVersionAriaLabel', {
             version: item.version,

@@ -462,8 +462,8 @@
       "modifyCertifiedDiscreteAttribute": "Modify attribute"
     },
     "removeThresholdSuccess": "You removed the certified attribute API call threshold.",
-
-    "na": "n/a"
+    "na": "n/a",
+    "attributePropagatedLabel": "Extended attribute"
   },
   "attributeGroupContainer": {
     "removeGroupAriaLabel": "Remove attribute group"

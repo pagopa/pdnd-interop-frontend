@@ -79,11 +79,7 @@ export function ProviderDashboardArchivingTable() {
           eserviceName={row.eservice.name}
           eserviceId={row.eservice.id}
           descriptorId={row.descriptorId}
-          versionAriaLabel={
-            row.version
-              ? t('viewVersionAriaLabel', { version: row.version, name: row.eservice.name })
-              : t('viewUnnumberedVersionAriaLabel', { name: row.eservice.name })
-          }
+          versionAriaLabel={t('viewReceivedRequestsAriaLabel', { name: row.eservice.name })}
           listLabel={t('viewEServices')}
           listAriaLabel={t('viewEServicesAriaLabel', { name: row.eservice.name })}
         />

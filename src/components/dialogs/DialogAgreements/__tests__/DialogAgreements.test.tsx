@@ -1,7 +1,7 @@
 import { rest } from 'msw'
 import { setupServer } from 'msw/node'
 import userEvent from '@testing-library/user-event'
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { beforeAll, afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Agreement, AgreementPayload, CreatedResource } from '@/api/api.generatedTypes'
 import type * as Stores from '@/stores'
@@ -203,6 +203,101 @@ describe('DialogCreateAgreement', () => {
     })
     expect(closeDialogMock).toHaveBeenCalledOnce()
     expect(createDraftMock).not.toHaveBeenCalled()
+  })
+
+  it('uses the subscribe-specific label for the consumer selector', () => {
+    renderDialog(
+      <DialogCreateAgreement
+        type="createAgreement"
+        consumers={consumers}
+        eserviceId="eservice-id"
+        descriptorId="descriptor-id"
+      />
+    )
+
+    expect(screen.getByRole('combobox', { name: /fields\.consumer\.label/ })).toBeInTheDocument()
+  })
+
+  it('shows an informative alert and keeps confirm enabled when the delegator has the certified attributes', async () => {
+    server.use(
+      rest.get(`${BACKEND_FOR_FRONTEND_URL}/delegations`, (_, res, ctx) =>
+        res(ctx.json({ results: [{ id: 'delegation-id' }] }))
+      )
+    )
+    renderDialog(
+      <DialogCreateAgreement
+        type="createAgreement"
+        consumers={[...consumers, { id: 'delegator-id', name: 'Delegator' }]}
+        eserviceId="eservice-id"
+        descriptorId="descriptor-id"
+      />
+    )
+
+    await selectConsumer('Delegator')
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('alerts.delegated')
+    // MIAlert does not expose the severity as a role/class: the icon is the only observable marker
+    expect(within(alert).getByTestId('InfoRoundedIcon')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'actions.confirm' })).toBeEnabled()
+  })
+
+  describe('when the consumer lacks the required certified attributes', () => {
+    beforeEach(() => {
+      server.use(
+        rest.get(
+          `${BACKEND_FOR_FRONTEND_URL}/tenants/:tenantId/eservices/:eserviceId/descriptors/:descriptorId/certifiedAttributes/validate`,
+          (_, res, ctx) => res(ctx.json({ hasCertifiedAttributes: false }))
+        )
+      )
+    })
+
+    it('shows an informative alert and keeps confirm enabled without errors before the click', async () => {
+      renderDialog(
+        <DialogCreateAgreement
+          type="createAgreement"
+          consumers={consumers}
+          eserviceId="eservice-id"
+          descriptorId="descriptor-id"
+        />
+      )
+
+      await selectConsumer()
+
+      const alert = await screen.findByRole('alert')
+      expect(alert).toHaveTextContent('alerts.missingAttributes')
+      expect(within(alert).getByTestId('InfoRoundedIcon')).toBeInTheDocument()
+      expect(within(alert).queryByTestId('ReportRoundedIcon')).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'actions.confirm' })).toBeEnabled()
+      expect(screen.queryByText('error')).not.toBeInTheDocument()
+    })
+
+    it('shows the field error and does not call the API when confirm is clicked', async () => {
+      renderDialog(
+        <DialogCreateAgreement
+          type="createAgreement"
+          consumers={consumers}
+          eserviceId="eservice-id"
+          descriptorId="descriptor-id"
+        />
+      )
+
+      const user = await selectConsumer()
+      await screen.findByRole('alert')
+      const primaryBackground = getComputedStyle(
+        screen.getByRole('button', { name: 'actions.confirm' })
+      ).backgroundColor
+      await user.click(screen.getByRole('button', { name: 'actions.confirm' }))
+
+      expect(await screen.findByText('error')).toBeInTheDocument()
+      // MIButton applies the color through sx (no MUI color class): compare the computed style
+      expect(
+        getComputedStyle(screen.getByRole('button', { name: 'actions.confirm' })).backgroundColor
+      ).not.toBe(primaryBackground)
+      expect(createDraftMock).not.toHaveBeenCalled()
+      expect(submitToOwnEServiceMock).not.toHaveBeenCalled()
+      expect(closeDialogMock).not.toHaveBeenCalled()
+    })
   })
 })
 

@@ -12,15 +12,21 @@ import { ThemeProvider } from '@mui/material'
 import { theme } from '@pagopa/mui-italia'
 import { BrowserRouter, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { NuqsAdapter } from 'nuqs/adapters/react-router/v6'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider, queryOptions } from '@tanstack/react-query'
+import type { InternalAxiosRequestConfig } from 'axios'
 import type {
   GetProducerEServiceMonitoringConsumerPurposesParams,
   ProducerEServiceMonitoringConsumerPurposes,
+  ProducerEServices,
 } from '@/api/api.generatedTypes'
 import { ProducerServices } from '@/api/producer'
 import axiosInstance from '@/config/axios'
+import { EServiceQueries } from '@/api/eservice'
+import { createMockPurpose } from '@/../__mocks__/data/purpose.mocks'
+import ProviderPurposesListPage from '@/pages/ProviderPurposesListPage/ProviderPurposesList.page'
 import type * as Env from '@/config/env'
 import { mockUseJwt } from '@/utils/testing.utils'
+import { formatDateStringNumeric } from '@/utils/format.utils'
 import ProviderDashboardConsumerEServiceDetail from '../ProviderDashboardConsumerEServiceDetail.page'
 import ProviderDashboardConsumerDetail from '@/pages/ProviderDashboardConsumerDetail/ProviderDashboardConsumerDetail.page'
 import { ProviderEServiceMonitoringConsumersTable } from '@/pages/ProviderEServiceDetailsPage/components/ProviderEServiceMonitoringTab/ProviderEServiceMonitoringConsumersTable'
@@ -36,6 +42,7 @@ import {
 } from '../../../../__mocks__/data/producer-monitoring.mocks'
 import itPages from '@/static/locales/it/pages.json'
 import itCommon from '@/static/locales/it/common.json'
+import itPurpose from '@/static/locales/it/purpose.json'
 import itFilters from '@/static/locales/it/filters.json'
 import itEservice from '@/static/locales/it/eservice.json'
 import itShared from '@/static/locales/it/shared-components.json'
@@ -59,6 +66,7 @@ vi.mock('@/api/producer/producer.services', () => ({
 const getPurposes = vi.mocked(ProducerServices.getEServiceMonitoringConsumerPurposes)
 const getSaturation = vi.mocked(ProducerServices.getEServiceMonitoringSaturation)
 const getDashboardConsumer = vi.mocked(ProducerServices.getDashboardConsumer)
+const originalAxiosAdapter = axiosInstance.defaults.adapter
 
 const copy = itPages.providerDashboardConsumerEServiceDetail
 const routeLabels = itShared.routeLabels
@@ -163,6 +171,10 @@ const renderApp = async (initialEntry: string) => {
                   element={<MonitoringEntryPoint />}
                 />
                 <Route
+                  path="/:language/erogazione/finalita"
+                  element={<ProviderPurposesListPage />}
+                />
+                <Route
                   path="/:language/erogazione/finalita/:purposeId"
                   element={<Destination name="purpose" />}
                 />
@@ -246,7 +258,7 @@ const buildPagedResponse = (
     title: `Finalità ${String(index + 1).padStart(2, '0')}`,
     dailyCalls: 100,
     state: (index % 3 === 0 ? 'SUSPENDED' : 'ACTIVE') as 'SUSPENDED' | 'ACTIVE',
-    updatedAt: '2026-01-01T00:00:00Z',
+    purposeVersionCreatedAt: '2026-01-01T00:00:00Z',
     hasPendingQuotaChange: false,
   })).filter((purpose) => !params.states?.length || params.states.includes(purpose.state))
   return {
@@ -282,10 +294,95 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
   })
 
   afterEach(() => {
+    axiosInstance.defaults.adapter = originalAxiosAdapter
     vi.unstubAllGlobals()
     vi.unstubAllEnvs()
     vi.restoreAllMocks()
   })
+
+  it.each(['dashboard', 'monitoring'] as const)(
+    'clicks the %s waiting CTA through the list to serialized HTTP params without losing labels',
+    async (origin) => {
+      const wireUrls: string[] = []
+      // Capture the dispatched request after interceptors, without backend or token access.
+      vi.stubGlobal('localStorage', { getItem: vi.fn(() => null) })
+      axiosInstance.defaults.adapter = async (config: InternalAxiosRequestConfig) => {
+        const uri = axiosInstance.getUri(config)
+        if (!uri.includes('/producers/purposes?')) {
+          throw new Error(`Unexpected HTTP request: ${uri}`)
+        }
+        wireUrls.push(uri)
+        return {
+          config,
+          status: 200,
+          statusText: 'OK',
+          headers: {},
+          data: {
+            results: [
+              createMockPurpose({
+                title: 'Waiting purpose from HTTP',
+                currentVersion: { state: 'WAITING_FOR_APPROVAL' },
+              }),
+            ],
+            pagination: { offset: 0, limit: 10, totalCount: 1 },
+          },
+        }
+      }
+      let resolveConsumers!: (value: {
+        results: (typeof LAZIO)[]
+        pagination: { offset: number; limit: number; totalCount: number }
+      }) => void
+      const consumers = new Promise<Parameters<typeof resolveConsumers>[0]>((resolve) => {
+        resolveConsumers = resolve
+      })
+      vi.spyOn(EServiceQueries, 'getConsumers').mockImplementation((params) =>
+        queryOptions({
+          queryKey: ['waiting-cta-consumers', params],
+          queryFn: () => consumers,
+        })
+      )
+      vi.spyOn(EServiceQueries, 'getProviderList').mockImplementation((params) =>
+        queryOptions({
+          queryKey: ['waiting-cta-eservices', params],
+          queryFn: async (): Promise<ProducerEServices> => ({
+            results: [{ ...ESERVICE, mode: 'DELIVER' as const, isTemplateInstance: false }],
+            pagination: { offset: 0, limit: 50, totalCount: 1 },
+          }),
+        })
+      )
+      mockUseJwt({ currentRoles: ['admin'], jwt: { organizationId: 'provider-id' } })
+      const path = origin === 'dashboard' ? dashboardPath : monitoringPath
+      const { user } = await renderApp(`${path(LAZIO.id)}?offset=24&limit=24`)
+      await user.click(await screen.findByRole('link', { name: copy.waitingApproval.action }))
+
+      expect(await screen.findByText('Waiting purpose from HTTP')).toBeInTheDocument()
+      expect(location()).toBe(
+        `/it/erogazione/finalita?eservicesIds=${ESERVICE.id}&consumersIds=${LAZIO.id}` +
+          '&states=WAITING_FOR_APPROVAL'
+      )
+      const expectedQuery =
+        `eservicesIds=${ESERVICE.id}&consumersIds=${LAZIO.id}` +
+        '&states=WAITING_FOR_APPROVAL&limit=10&offset=0&producersIds=provider-id'
+      expect(wireUrls.length).toBeGreaterThan(0)
+      expect(wireUrls.every((uri) => uri.split('?')[1] === expectedQuery)).toBe(true)
+
+      // Options are asynchronous; the selected UUID must become the human-readable label.
+      await act(async () => {
+        resolveConsumers({
+          results: [LAZIO],
+          pagination: { offset: 0, limit: 50, totalCount: 1 },
+        })
+      })
+      expect(await screen.findByText(LAZIO.name, { selector: 'span' })).toBeInTheDocument()
+      expect(await screen.findByText(ESERVICE.name)).toBeInTheDocument()
+      expect(
+        await screen.findByText(
+          itPurpose.list.filters.statusField.optionLabels.WAITING_FOR_APPROVAL
+        )
+      ).toBeInTheDocument()
+      expect(wireUrls.every((uri) => uri.split('?')[1] === expectedQuery)).toBe(true)
+    }
+  )
 
   describe('entry points and breadcrumbs', () => {
     it.each([
@@ -1062,6 +1159,51 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 
+  it('orders rendered purposes by purpose version creation date in both directions', async () => {
+    const params = {
+      eserviceId: ESERVICE.id,
+      descriptorId: DESCRIPTOR_ID,
+      consumerId: LAZIO.id,
+      offset: 0,
+      limit: 10,
+      includeArchived: false,
+    }
+    const descending = getMockProducerEServiceMonitoringConsumerPurposes(params).results
+    const ascending = getMockProducerEServiceMonitoringConsumerPurposes({
+      ...params,
+      sortBy: 'DATE_ASC',
+    }).results
+    expect(descending.length).toBeGreaterThan(1)
+    const descendingDates = descending.map((purpose) => purpose.purposeVersionCreatedAt)
+    const ascendingDates = ascending.map((purpose) => purpose.purposeVersionCreatedAt)
+    expect(descendingDates.every((date) => typeof date === 'string')).toBe(true)
+    const toTimestamp = (date: string | undefined) =>
+      typeof date === 'string' ? Date.parse(date) : NaN
+    const descendingTimestamps = descendingDates.map(toTimestamp)
+    const ascendingTimestamps = ascendingDates.map(toTimestamp)
+    expect(descendingTimestamps.every(Number.isFinite)).toBe(true)
+    expect(new Set(descendingTimestamps).size).toBeGreaterThan(1)
+    const expectedAscending = [...descendingTimestamps].sort((a, b) => a - b)
+    expect(descendingTimestamps).toEqual([...expectedAscending].reverse())
+    expect(ascendingTimestamps).toEqual(expectedAscending)
+    expect(ascending.map((purpose) => purpose.title)).not.toEqual(
+      descending.map((purpose) => purpose.title)
+    )
+
+    const { user } = await renderApp(monitoringPath(LAZIO.id))
+    const table = await screen.findByRole('table')
+    const renderedTitles = () =>
+      within(table)
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => within(row).getAllByRole('cell')[0].textContent)
+    expect(renderedTitles()).toEqual(descending.map((purpose) => purpose.title))
+    await user.click(screen.getByRole('button', { name: copy.sorting.DATE_DESC }))
+    await user.click(screen.getByRole('menuitem', { name: copy.sorting.DATE_ASC }))
+    await waitFor(() => expect(renderedTitles()).toEqual(ascending.map((purpose) => purpose.title)))
+    expect(mainCalls().at(-1)).toEqual(expect.objectContaining({ sortBy: 'DATE_ASC', offset: 0 }))
+  })
+
   it('navigates to the provider purpose detail from the row action', async () => {
     const { user } = await renderApp(monitoringPath(LAZIO.id))
     const table = await screen.findByRole('table')
@@ -1200,12 +1342,73 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
     expect(
       within(card).getByRole('definition', { name: copy.columns.dailyCalls })
     ).toBeInTheDocument()
+    const createdAt = purpose.purposeVersionCreatedAt
+    expect(createdAt).toBeDefined()
     expect(
-      within(card).getByRole('definition', { name: copy.columns.updatedAt })
-    ).toBeInTheDocument()
+      within(card).getByRole('definition', { name: copy.columns.purposeVersionCreatedAt })
+    ).toHaveTextContent(formatDateStringNumeric(createdAt!))
     expect(
       within(card).getByRole('link', { name: copy.goToPurpose.replace('{{title}}', purpose.title) })
     ).toHaveAttribute('href', `/it/erogazione/finalita/${purpose.purposeId}`)
     expect(screen.getByRole('link', { name: copy.waitingApproval.action })).toBeInTheDocument()
+  })
+
+  it('sorts purposes by purpose-version creation date and forwards the date sort parameter', async () => {
+    const { user } = await renderApp(monitoringPath(LAZIO.id))
+    const table = await screen.findByRole('table')
+
+    await user.click(screen.getByRole('button', { name: copy.sorting.DATE_DESC }))
+    await user.click(screen.getByRole('menuitem', { name: copy.sorting.DATE_ASC }))
+
+    await waitFor(() => expect(mainCalls().at(-1)?.sortBy).toBe('DATE_ASC'))
+    const oldestFirst = getMockProducerEServiceMonitoringConsumerPurposes({
+      eserviceId: ESERVICE.id,
+      descriptorId: DESCRIPTOR_ID,
+      consumerId: LAZIO.id,
+      offset: 0,
+      limit: 10,
+      sortBy: 'DATE_ASC',
+      includeArchived: false,
+    })
+    await waitFor(() =>
+      expect(within(table).getAllByRole('row')[1]).toHaveTextContent(oldestFirst.results[0].title)
+    )
+  })
+
+  it('orders mock results independently by creation date in both directions before pagination', () => {
+    const params = {
+      eserviceId: ESERVICE.id,
+      descriptorId: DESCRIPTOR_ID,
+      consumerId: LAZIO.id,
+      offset: 0,
+      limit: 50,
+      includeArchived: true,
+    }
+    const ascending = getMockProducerEServiceMonitoringConsumerPurposes({
+      ...params,
+      sortBy: 'DATE_ASC',
+    }).results
+    const descending = getMockProducerEServiceMonitoringConsumerPurposes({
+      ...params,
+      sortBy: 'DATE_DESC',
+    }).results
+    const dates = ascending.map((purpose) => purpose.purposeVersionCreatedAt)
+    expect(dates.length).toBeGreaterThan(1)
+    expect(dates.every((date) => typeof date === 'string')).toBe(true)
+    expect(new Set(dates).size).toBeGreaterThan(1)
+    expect(dates).toEqual([...dates].sort())
+    expect(descending.map((purpose) => purpose.purposeVersionCreatedAt)).toEqual(
+      [...dates].reverse()
+    )
+    expect(ascending.every((purpose) => !('updatedAt' in purpose))).toBe(true)
+    expect(ascending.every((purpose) => !('submittedAt' in purpose))).toBe(true)
+    const page = getMockProducerEServiceMonitoringConsumerPurposes({
+      ...params,
+      offset: 1,
+      limit: 1,
+      sortBy: 'DATE_ASC',
+    })
+    expect(page.results).toEqual(ascending.slice(1, 2))
+    expect(page.pagination.totalCount).toBe(ascending.length)
   })
 })

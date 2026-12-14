@@ -1,3 +1,4 @@
+import { parseAsArrayOf, parseAsString } from 'nuqs'
 import {
   buildWaitingPurposesListSearch,
   getPercentageChipColor,
@@ -18,20 +19,19 @@ describe('getPercentageChipColor', () => {
 })
 
 describe('buildWaitingPurposesListSearch', () => {
-  it('round-trips labels containing Unicode and query/JSON delimiters without adding filters', () => {
-    const eservice = { id: 'eservice-1', name: 'Anagrafe & città = "Roma" + [test]' }
-    const consumer = { id: 'consumer-1', name: 'Comune / città? #1', kind: 'PA' as const }
-    const waitingForApprovalLabel = 'In attesa & "approvazione"'
+  it('serializes only ids/state values in the purposes list nuqs array format', () => {
+    const eserviceId = '6b616459-5408-4903-b5cf-39cf4757406b'
+    const consumerId = 'e79a24cd-8edc-441e-ae8d-e87c3aea0059'
+    const idListParser = parseAsArrayOf(parseAsString)
 
-    const params = new URLSearchParams(
-      buildWaitingPurposesListSearch({ eservice, consumer, waitingForApprovalLabel })
-    )
+    const params = new URLSearchParams(buildWaitingPurposesListSearch({ eserviceId, consumerId }))
 
     expect([...params.keys()]).toEqual(['eservicesIds', 'consumersIds', 'states'])
-    expect(JSON.parse(params.get('eservicesIds')!)).toEqual([[eservice.name, eservice.id]])
-    expect(JSON.parse(params.get('consumersIds')!)).toEqual([[consumer.name, consumer.id]])
-    expect(JSON.parse(params.get('states')!)).toEqual([
-      [waitingForApprovalLabel, 'WAITING_FOR_APPROVAL'],
-    ])
+    expect(params.get('eservicesIds')).toBe(eserviceId)
+    expect(params.get('consumersIds')).toBe(consumerId)
+    expect(params.get('states')).toBe('WAITING_FOR_APPROVAL')
+    expect(idListParser.parse(params.get('eservicesIds')!)).toEqual([eserviceId])
+    expect(idListParser.parse(params.get('consumersIds')!)).toEqual([consumerId])
+    expect(idListParser.parse(params.get('states')!)).toEqual(['WAITING_FOR_APPROVAL'])
   })
 })

@@ -174,16 +174,79 @@ describe('provider e-service tabs with the real router and NuqsAdapter', () => {
     expect(window.location.search).toBe('?tab=monitoring')
   })
 
-  it('opens the purpose list filtered by the e-service from the dashboard version action', async () => {
+  it('opens the e-service monitoring tab from the dashboard projected-consumption action', async () => {
     const user = userEvent.setup()
     renderApp(dashboardPath)
     await user.click(screen.getByRole('button', { name: 'viewVersionAriaLabel' }))
 
-    await waitFor(() => expect(window.location.pathname).toBe('/ui/it/erogazione/finalita'))
-    expect(Object.fromEntries(new URLSearchParams(window.location.search))).toEqual({
-      eservicesIds: JSON.stringify([[item.eservice.name, item.eservice.id]]),
-    })
+    await screen.findByRole('tab', { name: 'tabs.monitoring' })
+    expectSelectedTab('tabs.monitoring')
+    expect(window.location.pathname).toBe(detailsPath)
+    expect(window.location.search).toBe('?tab=monitoring')
+    await waitFor(() =>
+      expect(ProducerServices.getEServiceMonitoring).toHaveBeenCalledWith({
+        eserviceId: item.eservice.id,
+        descriptorId: item.descriptorId,
+      })
+    )
+    expect(ProducerServices.getEServiceMonitoringConsumerPurposes).not.toHaveBeenCalled()
+    expect(window.location.pathname).not.toContain('/finalita')
+  })
+
+  it('keeps projected-consumption actions disabled when the role cannot access e-service details', async () => {
+    mockUseJwt({ currentRoles: ['reviewer'] })
+    renderApp(dashboardPath)
+    expect(await screen.findByText(item.eservice.name)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'viewVersionAriaLabel' })).not.toBeInTheDocument()
+    expect(window.location.pathname).toBe(dashboardPath)
     expect(ProducerServices.getEServiceMonitoring).not.toHaveBeenCalled()
+  })
+
+  it('does not make the monitoring deep link depend on a hardcoded e-service ID', async () => {
+    const user = userEvent.setup()
+    const secondItem = {
+      ...item,
+      descriptorId: `${item.descriptorId}-second`,
+      eservice: { id: `${item.eservice.id}-second`, name: 'Second monitoring service' },
+    }
+    const secondDescriptor = createMockEServiceDescriptorProvider({
+      id: secondItem.descriptorId,
+      eservice: {
+        id: secondItem.eservice.id,
+        name: secondItem.eservice.name,
+        descriptors: [{ id: secondItem.descriptorId, state: 'PUBLISHED', version: '2' }],
+      },
+    })
+    vi.spyOn(EServiceServices, 'getDescriptorProvider').mockResolvedValue(secondDescriptor)
+    window.history.replaceState(null, '', dashboardPath)
+    render(
+      <QueryClientProvider client={client}>
+        <ThemeProvider theme={theme}>
+          <BrowserRouter basename="/ui">
+            <NuqsAdapter>
+              <Routes>
+                <Route
+                  path="/:lang/erogazione/e-service/:eserviceId/:descriptorId"
+                  element={<ProviderEServiceDetailsPage />}
+                />
+                <Route
+                  path="/:lang/erogazione/panoramica"
+                  element={
+                    <ProviderDashboardSaturationTable saturationItems={[secondItem]} dashboard />
+                  }
+                />
+              </Routes>
+            </NuqsAdapter>
+          </BrowserRouter>
+        </ThemeProvider>
+      </QueryClientProvider>
+    )
+    await user.click(screen.getByRole('button', { name: 'viewVersionAriaLabel' }))
+    await screen.findByRole('tab', { name: 'tabs.monitoring' })
+    expect(window.location.pathname).toBe(
+      `/ui/it/erogazione/e-service/${secondItem.eservice.id}/${secondItem.descriptorId}`
+    )
+    expect(window.location.search).toBe('?tab=monitoring')
   })
 
   it('restores monitoring and its query when returning from the real consumer detail', async () => {

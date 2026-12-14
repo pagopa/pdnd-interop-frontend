@@ -115,6 +115,11 @@ it.each([
       name: dashboard.providerSaturationRatePage.title,
     })
     expect(window.location.pathname).toBe(consumptionPath)
+    expect(screen.queryByTestId('page-container-header-actions')).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: i18n.t('common:actions.export') })
+    ).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'prova' })).not.toBeInTheDocument()
 
     const breadcrumb = screen.getByRole('navigation')
     const items = within(breadcrumb).getAllByRole('listitem')

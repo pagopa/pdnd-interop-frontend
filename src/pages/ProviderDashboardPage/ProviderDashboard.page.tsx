@@ -1,6 +1,7 @@
 import { Box, Grid, useTheme } from '@mui/material'
 import ArrowForward from '@mui/icons-material/ArrowForward'
 import { MIButton } from '@pagopa/mui-italia'
+import { parseAsArrayOf, parseAsString } from 'nuqs'
 import { useTranslation } from 'react-i18next'
 import { AuthHooks } from '@/api/auth'
 import { ProducerQueries } from '@/api/producer'
@@ -24,8 +25,6 @@ type DashboardDestination =
 
 export default function ProviderDashboardPage() {
   const { t } = useTranslation('pages', { keyPrefix: 'dashboard' })
-  const { t: tPurpose } = useTranslation('purpose')
-  const { t: tAgreement } = useTranslation('agreement')
   const theme = useTheme()
   const navigate = useNavigate()
   const { currentRoles } = AuthHooks.useJwt()
@@ -71,20 +70,13 @@ export default function ProviderDashboardPage() {
         }
       : undefined
   const agreementsAction = linkAction('PROVIDE_AGREEMENT_LIST', t('actions.agreements'), {
-    states: JSON.stringify([
-      [tAgreement('list.filters.statusField.optionLabels.PENDING'), 'PENDING'],
-    ]),
+    states: 'PENDING',
   })
   const purposesAwaitingApprovalAction = linkAction(
     'PROVIDE_PURPOSE_LIST',
     t('actions.purposesAwaitingApproval'),
     {
-      states: JSON.stringify([
-        [
-          tPurpose('list.filters.statusField.optionLabels.WAITING_FOR_APPROVAL'),
-          'WAITING_FOR_APPROVAL',
-        ],
-      ]),
+      states: parseAsArrayOf(parseAsString).serialize(['WAITING_FOR_APPROVAL']),
     }
   )
   const purposesReceivedAction = linkAction('PROVIDE_PURPOSE_LIST', t('actions.purposesReceived'))

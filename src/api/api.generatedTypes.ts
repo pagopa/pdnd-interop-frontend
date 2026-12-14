@@ -1290,16 +1290,31 @@ export interface CompactOrganization {
   /** @format uuid */
   id: string;
   name: string;
+  subUnitType?: TenantUnitType;
+  /**
+   * Parent tenants, from the immediate parent up to the root, when available. Omitted when none are resolved.
+   * @maxItems 2
+   * @minItems 1
+   */
+  parentTenants?: ParentTenant[];
   kind?: TenantKind;
   contactMail?: Mail;
   /** Indicates if there are unread notifications for this organization */
   hasUnreadNotifications?: boolean;
+  selfcareId?: string;
 }
 
 export interface CatalogTenant {
   /** @format uuid */
   id: string;
   name: string;
+  subUnitType?: TenantUnitType;
+  /**
+   * Parent tenants, from the immediate parent up to the root, when available. Omitted when none are resolved.
+   * @maxItems 2
+   * @minItems 1
+   */
+  parentTenants?: ParentTenant[];
   /** Indicates if there are unread notifications for this organization */
   hasUnreadNotifications?: boolean;
   /** @format uuid */
@@ -2154,6 +2169,8 @@ export interface Attribute {
   name: string;
   /** @format date-time */
   creationTime: string;
+  /** Indicates whether propagation of the main entity's IPA certified attribute to its subunits (AOO/UO) is enabled. If absent, the attribute is not considered propagable. */
+  subunitPropagationEnabled?: boolean;
 }
 
 /**
@@ -2192,6 +2209,13 @@ export interface RequesterCertifiedAttribute {
   /** @format uuid */
   tenantId: string;
   tenantName: string;
+  tenantSubUnitType?: TenantUnitType;
+  /**
+   * Parent tenants, from the immediate parent up to the root, when available. Omitted when none are resolved.
+   * @maxItems 2
+   * @minItems 1
+   */
+  parentTenants?: ParentTenant[];
   /** @format uuid */
   attributeId: string;
   attributeName: string;
@@ -2280,6 +2304,11 @@ export interface MailSeed {
   description?: string;
 }
 
+export interface TenantContactSeed {
+  /** @format email */
+  address: string;
+}
+
 /** Tenants */
 export interface Tenants {
   results: CompactTenant[];
@@ -2323,6 +2352,13 @@ export interface CompactTenant {
   selfcareId?: string;
   name: string;
   logoUrl?: string;
+  subUnitType?: TenantUnitType;
+  /**
+   * Parent tenants, from the immediate parent up to the root, when available. Omitted when none are resolved.
+   * @maxItems 2
+   * @minItems 1
+   */
+  parentTenants?: ParentTenant[];
 }
 
 export interface Tenant {
@@ -2343,8 +2379,22 @@ export interface Tenant {
   /** @format date-time */
   onboardedAt?: string;
   subUnitType?: TenantUnitType;
+  /**
+   * Parent tenants, from the immediate parent up to the root, when available. Omitted when none are resolved.
+   * @maxItems 2
+   * @minItems 1
+   */
+  parentTenants?: ParentTenant[];
   selfcareInstitutionType?: string;
   remoteIds?: TenantRemoteId[];
+}
+
+/** Parent tenant in the organizational hierarchy. */
+export interface ParentTenant {
+  /** @format uuid */
+  id: string;
+  name: string;
+  subUnitType?: TenantUnitType;
 }
 
 export interface TenantAttributes {
@@ -2405,6 +2455,8 @@ export interface StandardCertifiedTenantAttribute {
   assignmentTimestamp: string;
   /** @format date-time */
   revocationTimestamp?: string;
+  /** Indicates whether propagation of the main entity's IPA certified attribute to its subunits (AOO/UO) is enabled. If absent, the attribute is not considered propagable. */
+  subunitPropagationEnabled?: boolean;
 }
 
 export interface CertifiedDiscreteTenantAttribute {
@@ -2423,6 +2475,8 @@ export interface CertifiedDiscreteTenantAttribute {
    * @max 1000000000
    */
   discreteValue: number;
+  /** Indicates whether propagation of the main entity's IPA certified attribute to its subunits (AOO/UO) is enabled. If absent, the attribute is not considered propagable. */
+  subunitPropagationEnabled?: boolean;
 }
 
 export interface TenantRemoteId {
@@ -2558,6 +2612,13 @@ export interface DelegationTenant {
   /** @format uuid */
   id: string;
   name: string;
+  subUnitType?: TenantUnitType;
+  /**
+   * Parent tenants, from the immediate parent up to the root, when available. Omitted when none are resolved.
+   * @maxItems 2
+   * @minItems 1
+   */
+  parentTenants?: ParentTenant[];
 }
 
 export interface DelegationTenants {
@@ -2573,6 +2634,13 @@ export interface DelegationEService {
   /** @format uuid */
   producerId: string;
   producerName: string;
+  producerSubUnitType?: TenantUnitType;
+  /**
+   * Parent tenants, from the immediate parent up to the root, when available. Omitted when none are resolved.
+   * @maxItems 2
+   * @minItems 1
+   */
+  producerParentTenants?: ParentTenant[];
   descriptors: CompactDescriptor[];
 }
 
@@ -2623,7 +2691,10 @@ export interface DelegationSeed {
 }
 
 export interface RejectDelegationPayload {
-  /** @minLength 1 */
+  /**
+   * @minLength 1
+   * @maxLength 250
+   */
   rejectionReason: string;
 }
 
@@ -2913,6 +2984,12 @@ export interface EServiceTemplateInstance {
   /** @format uuid */
   producerId: string;
   producerName: string;
+  producerSubUnitType?: TenantUnitType;
+  /**
+   * Parent tenants, from the immediate parent up to the root, when available. Omitted when none are resolved.
+   * @maxItems 2
+   */
+  producerParentTenants?: ParentTenant[];
   latestDescriptor?: CompactDescriptor;
   descriptors: CompactDescriptor[];
   instanceLabel?: string;
@@ -3573,7 +3650,7 @@ export interface ProducerEServiceMonitoringConsumerPurposesItem {
   suspendedByConsumer?: boolean;
   suspendedByProducer?: boolean;
   /** @format date-time */
-  updatedAt: string;
+  purposeVersionCreatedAt?: string;
   hasPendingQuotaChange: boolean;
 }
 
@@ -5414,6 +5491,22 @@ export interface DeleteTenantMailParams {
   tenantId: string;
   /** the mail id */
   mailId: string;
+}
+
+export interface SetTenantContactParams {
+  /**
+   * the tenant id
+   * @format uuid
+   */
+  tenantId: string;
+}
+
+export interface DeleteTenantContactParams {
+  /**
+   * the tenant id
+   * @format uuid
+   */
+  tenantId: string;
 }
 
 export interface GetTenantsParams {
@@ -8399,6 +8492,50 @@ export namespace Tenants {
       tenantId: string;
       /** the mail id */
       mailId: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = void;
+  }
+
+  /**
+   * @description Creates a new contact and assigns it to the tenant, including when the same address is submitted again.
+   * @tags tenants
+   * @name SetTenantContact
+   * @summary Set or replace the current tenant contact
+   * @request POST:/tenants/{tenantId}/contact
+   * @secure
+   */
+  export namespace SetTenantContact {
+    export type RequestParams = {
+      /**
+       * the tenant id
+       * @format uuid
+       */
+      tenantId: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = TenantContactSeed;
+    export type RequestHeaders = {};
+    export type ResponseBody = void;
+  }
+
+  /**
+   * @description Removes the current association and succeeds even when the tenant already has no contact.
+   * @tags tenants
+   * @name DeleteTenantContact
+   * @summary Remove the current tenant contact if present
+   * @request DELETE:/tenants/{tenantId}/contact
+   * @secure
+   */
+  export namespace DeleteTenantContact {
+    export type RequestParams = {
+      /**
+       * the tenant id
+       * @format uuid
+       */
+      tenantId: string;
     };
     export type RequestQuery = {};
     export type RequestBody = never;
