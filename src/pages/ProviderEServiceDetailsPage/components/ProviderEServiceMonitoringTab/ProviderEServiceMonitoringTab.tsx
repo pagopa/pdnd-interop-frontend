@@ -3,6 +3,7 @@ import { MIButton } from '@pagopa/mui-italia'
 import { useId } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Trans, useTranslation } from 'react-i18next'
+import { parseAsArrayOf, parseAsString } from 'nuqs'
 import { AuthHooks } from '@/api/auth'
 import { ProducerQueries } from '@/api/producer'
 import type { ProducerEServiceMonitoring } from '@/api/api.generatedTypes'
@@ -28,7 +29,6 @@ export function ProviderEServiceMonitoringTab({
 }: Readonly<{ eserviceName?: string; dailyCallsPerConsumer?: number }>) {
   const { eserviceId, descriptorId } = useParams<'PROVIDE_ESERVICE_MANAGE'>()
   const { t, i18n } = useTranslation('eservice', { keyPrefix: 'read.monitoring' })
-  const { t: tPurpose } = useTranslation('purpose', { keyPrefix: 'list.filters' })
   const theme = useTheme()
   const navigate = useNavigate()
   const { currentRoles } = AuthHooks.useJwt()
@@ -71,9 +71,7 @@ export function ProviderEServiceMonitoringTab({
     action: () =>
       navigate('PROVIDE_PURPOSE_LIST', {
         urlParams: {
-          states: JSON.stringify([
-            [tPurpose('statusField.optionLabels.WAITING_FOR_APPROVAL'), 'WAITING_FOR_APPROVAL'],
-          ]),
+          states: parseAsArrayOf(parseAsString).serialize(['WAITING_FOR_APPROVAL']),
         },
       }),
   })

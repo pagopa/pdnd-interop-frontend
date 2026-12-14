@@ -135,9 +135,7 @@ describe('monitoring pending requests navigation', () => {
         expect(window.location.pathname).toBe(`/${language}/erogazione/finalita`)
         const search = new URLSearchParams(window.location.search)
         expect([...search.keys()]).toEqual(['states'])
-        expect(JSON.parse(search.get('states') ?? '')).toEqual([
-          [waitingLabel, 'WAITING_FOR_APPROVAL'],
-        ])
+        expect(search.get('states')).toBe('WAITING_FOR_APPROVAL')
         expect(http.mock.calls.some(([url]) => String(url).endsWith('/producers/purposes'))).toBe(
           true
         )
@@ -149,17 +147,30 @@ describe('monitoring pending requests navigation', () => {
         expect(config?.params).toEqual({
           states: ['WAITING_FOR_APPROVAL'],
           offset: 0,
-          limit: 12,
+          limit: 10,
           producersIds: [organizationId],
+          q: undefined,
+          consumersIds: undefined,
+          eservicesIds: undefined,
         })
         const requestSearch = new URL(axiosInstance.getUri({ ...config, url }), 'http://localhost')
           .searchParams
         expect(requestSearch.get('states')).toBe('WAITING_FOR_APPROVAL')
-        for (const filter of ['eservicesIds', 'descriptorId', 'version', 'type']) {
-          expect(requestSearch.has(filter)).toBe(false)
-        }
+        expect([...requestSearch.keys()].sort()).toEqual([
+          'limit',
+          'offset',
+          'producersIds',
+          'states',
+        ])
       }
-      expect(await screen.findByText(waitingLabel)).toBeVisible()
+      await user.click(
+        await screen.findByRole('combobox', { name: purpose.list.filters.statusField.label })
+      )
+      const statusOptions = within(await screen.findByRole('listbox'))
+      const waitingOption = statusOptions.getByRole('option', { name: waitingLabel })
+      expect(waitingOption).toBeVisible()
+      expect(waitingOption).toHaveAttribute('aria-selected', 'true')
+      expect(statusOptions.getAllByRole('option', { selected: true })).toEqual([waitingOption])
     }
   )
 

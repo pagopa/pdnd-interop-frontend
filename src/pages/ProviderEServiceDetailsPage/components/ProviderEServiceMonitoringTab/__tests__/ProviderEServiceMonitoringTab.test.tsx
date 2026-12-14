@@ -374,12 +374,7 @@ describe('ProviderEServiceMonitoringTab', () => {
         await user.click(button)
         expect(navigateMock).toHaveBeenLastCalledWith('PROVIDE_PURPOSE_LIST', {
           urlParams: {
-            states: JSON.stringify([
-              [
-                itPurpose.list.filters.statusField.optionLabels.WAITING_FOR_APPROVAL,
-                'WAITING_FOR_APPROVAL',
-              ],
-            ]),
+            states: 'WAITING_FOR_APPROVAL',
           },
         })
       }
@@ -802,12 +797,7 @@ describe('ProviderEServiceMonitoringTab', () => {
     await user.click(within(card).getByRole('button', { name: activeCard.action }))
     expect(navigateMock).toHaveBeenCalledExactlyOnceWith('PROVIDE_PURPOSE_LIST', {
       urlParams: {
-        states: JSON.stringify([
-          [
-            itPurpose.list.filters.statusField.optionLabels.WAITING_FOR_APPROVAL,
-            'WAITING_FOR_APPROVAL',
-          ],
-        ]),
+        states: 'WAITING_FOR_APPROVAL',
       },
     })
   })
