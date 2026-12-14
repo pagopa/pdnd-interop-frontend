@@ -22,7 +22,7 @@ describe('Checks CatalogCard button', () => {
         withReactQueryContext: true,
       }
     )
-    const inspectLink = screen.getByRole('link', { name: 'actions.inspect' })
+    const inspectLink = screen.getByRole('link', { name: 'list.actions.goToTemplate' })
     expect(history.location.pathname).toEqual('/')
     await user.click(inspectLink)
     expect(history.location.pathname).toBe(
