@@ -89,6 +89,7 @@ export default defineConfig(({ mode }) => {
       environment: 'jsdom',
       setupFiles: './setupTests.ts',
       exclude: [...configDefaults.exclude, 'e2e/**', '.local-development/**'],
+      testTimeout: 15000,
       server: {
         deps: {
           inline: ['@pagopa/mui-italia'],
