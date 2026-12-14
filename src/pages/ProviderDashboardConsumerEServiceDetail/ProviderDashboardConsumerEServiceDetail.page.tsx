@@ -60,7 +60,6 @@ export default function ProviderDashboardConsumerEServiceDetail({
   const { t } = useTranslation('pages', { keyPrefix: 'providerDashboardConsumerEServiceDetail' })
   const { t: tConsumer } = useTranslation('pages', { keyPrefix: 'providerDashboardConsumerDetail' })
   const { t: tCommon } = useTranslation('common')
-  const { t: tPurpose } = useTranslation('purpose', { keyPrefix: 'list.filters.statusField' })
   const routeKey = ROUTE_KEY_BY_ORIGIN[origin]
   const { eserviceId, descriptorId, consumerId } = useParams<typeof routeKey>()
   const identity: Identity = { eserviceId, descriptorId, consumerId }
@@ -305,9 +304,8 @@ export default function ProviderDashboardConsumerEServiceDetail({
                 <Button
                   component={RouterLink}
                   to={`${generatePath('PROVIDE_PURPOSE_LIST')}?${buildWaitingPurposesListSearch({
-                    eservice: data.eservice,
-                    consumer,
-                    waitingForApprovalLabel: tPurpose('optionLabels.WAITING_FOR_APPROVAL'),
+                    eserviceId: data.eservice.id,
+                    consumerId: consumer.id,
                   })}`}
                   variant="text"
                   size="small"

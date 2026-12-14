@@ -493,12 +493,7 @@ describe('ProviderDashboardPage', () => {
           text: itPages.dashboard.actions.purposesAwaitingApproval,
           destination: 'PROVIDE_PURPOSE_LIST',
           options: {
-            states: JSON.stringify([
-              [
-                itPurpose.list.filters.statusField.optionLabels.WAITING_FOR_APPROVAL,
-                'WAITING_FOR_APPROVAL',
-              ],
-            ]),
+            states: 'WAITING_FOR_APPROVAL',
           },
         },
         {

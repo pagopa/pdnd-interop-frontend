@@ -8,7 +8,9 @@ import { queryClient } from '@/config/query-client'
 import { createMockPurpose } from '@/../__mocks__/data/purpose.mocks'
 import { EServiceQueries } from '@/api/eservice'
 import { PurposeQueries } from '@/api/purpose'
+import axiosInstance from '@/config/axios'
 import type { CompactOrganizations, ProducerEServices } from '@/api/api.generatedTypes'
+import { buildWaitingPurposesListSearch } from '@/pages/ProviderDashboardConsumerEServiceDetail/consumerEServiceDetail.utils'
 import ProviderPurposesListPage from '../ProviderPurposesList.page'
 
 const eservices: ProducerEServices = {
@@ -130,6 +132,59 @@ describe('ProviderPurposesListPage filters', () => {
     await screen.findByText('A purpose')
 
     expect(lastQuery()).toMatchObject({ q: 'my-name', states: ['ACTIVE', 'SUSPENDED'] })
+  })
+
+  describe('producers purposes wire query from deep links', () => {
+    const ESERVICE_ID = '6b616459-5408-4903-b5cf-39cf4757406b'
+    const CONSUMER_ID = 'e79a24cd-8edc-441e-ae8d-e87c3aea0059'
+
+    // Exercises the real PurposeServices + axios paramsSerializer and returns the raw query string.
+    const getProducersPurposesWireQuery = async (search: string) => {
+      listSpy.mockRestore()
+      const http = vi.spyOn(axiosInstance, 'get').mockResolvedValue({
+        data: {
+          results: [createMockPurpose({ title: 'A purpose', currentVersion: { state: 'ACTIVE' } })],
+          pagination: { offset: 0, limit: 10, totalCount: 1 },
+        },
+      })
+      renderWithApplicationContext(
+        <NuqsTestingAdapter searchParams={search} hasMemory>
+          <ProviderPurposesListPage />
+        </NuqsTestingAdapter>,
+        { withRouterContext: true, withReactQueryContext: true }
+      )
+      await screen.findByText('A purpose')
+      const [url, config] = http.mock.calls.findLast(([url]) =>
+        String(url).endsWith('/producers/purposes')
+      )!
+      const uri = axiosInstance.getUri({ ...config, url })
+      return uri.slice(uri.indexOf('?') + 1)
+    }
+
+    it('accepts a direct valid link without relying on the link builder', async () => {
+      const search = new URLSearchParams({
+        eservicesIds: ESERVICE_ID,
+        consumersIds: CONSUMER_ID,
+        states: 'WAITING_FOR_APPROVAL',
+      }).toString()
+
+      expect(await getProducersPurposesWireQuery(`?${search}`)).toBe(
+        `eservicesIds=${ESERVICE_ID}&consumersIds=${CONSUMER_ID}` +
+          '&states=WAITING_FOR_APPROVAL&limit=10&offset=0&producersIds=provider-id'
+      )
+    })
+
+    it('sends only ids/states on the wire for the waiting-for-approval deep link', async () => {
+      const search = buildWaitingPurposesListSearch({
+        eserviceId: ESERVICE_ID,
+        consumerId: CONSUMER_ID,
+      })
+
+      expect(await getProducersPurposesWireQuery(`?${search}`)).toBe(
+        `eservicesIds=${ESERVICE_ID}&consumersIds=${CONSUMER_ID}` +
+          '&states=WAITING_FOR_APPROVAL&limit=10&offset=0&producersIds=provider-id'
+      )
+    })
   })
 
   it('shows the total number of results next to the filters', async () => {

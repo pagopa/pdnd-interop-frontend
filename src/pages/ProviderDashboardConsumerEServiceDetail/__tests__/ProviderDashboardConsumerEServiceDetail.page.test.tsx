@@ -615,18 +615,10 @@ describe('ProviderDashboardConsumerEServiceDetail', () => {
     expect(getPurposes).toHaveBeenCalledTimes(1)
     const url = new URL(cta.getAttribute('href') ?? '', 'http://localhost')
     expect(url.pathname).toBe('/it/erogazione/finalita')
-    expect(JSON.parse(url.searchParams.get('eservicesIds') ?? '')).toEqual([
-      ['Anagrafe nazionale', ESERVICE_ID],
-    ])
-    expect(JSON.parse(url.searchParams.get('consumersIds') ?? '')).toEqual([
-      ['Regione Lombardia', CONSUMER_ID],
-    ])
-    expect(JSON.parse(url.searchParams.get('states') ?? '')).toEqual([
-      [
-        itPurpose.list.filters.statusField.optionLabels.WAITING_FOR_APPROVAL,
-        'WAITING_FOR_APPROVAL',
-      ],
-    ])
+    // ID-only contract parsed by the purposes list `useFilters` (nuqs parseAsArrayOf(parseAsString)).
+    expect(url.searchParams.getAll('eservicesIds')).toEqual([ESERVICE_ID])
+    expect(url.searchParams.getAll('consumersIds')).toEqual([CONSUMER_ID])
+    expect(url.searchParams.getAll('states')).toEqual(['WAITING_FOR_APPROVAL'])
   })
 
   it.each(['zero', 'missing'] as const)(
