@@ -25,7 +25,6 @@ type DashboardDestination =
 export default function ProviderDashboardPage() {
   const { t } = useTranslation('pages', { keyPrefix: 'dashboard' })
   const { t: tPurpose } = useTranslation('purpose')
-  const { t: tAgreement } = useTranslation('agreement')
   const theme = useTheme()
   const navigate = useNavigate()
   const { currentRoles } = AuthHooks.useJwt()
@@ -71,9 +70,7 @@ export default function ProviderDashboardPage() {
         }
       : undefined
   const agreementsAction = linkAction('PROVIDE_AGREEMENT_LIST', t('actions.agreements'), {
-    states: JSON.stringify([
-      [tAgreement('list.filters.statusField.optionLabels.PENDING'), 'PENDING'],
-    ]),
+    states: 'PENDING',
   })
   const purposesAwaitingApprovalAction = linkAction(
     'PROVIDE_PURPOSE_LIST',

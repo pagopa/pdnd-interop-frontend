@@ -6,7 +6,7 @@ import type {
   FiltersHandler,
 } from '@/types/filters.types'
 import { Stack, Typography } from '@mui/material'
-import { MIButton as Button } from '@pagopa/mui-italia'
+import { MIButton as Button, type MIButtonProps } from '@pagopa/mui-italia'
 import { AdditionalFilters } from './AdditionalFilters'
 import { Filters } from './Filters'
 import { SortBy } from '../SortBy'
@@ -27,7 +27,7 @@ type FiltersSectionProps = {
   }
   results?: number
   showResults?: boolean
-  submitButtonVariant?: 'text' | 'contained' | 'outlined'
+  submitButtonVariant?: MIButtonProps['variant']
   additionalFiltersLayout?: 'default' | 'compact'
 }
 
@@ -60,45 +60,55 @@ export const FiltersSection: React.FC<FiltersSectionProps> = ({
           onChangeActiveFilters={onChangeActiveFilters}
           submitButtonVariant={submitButtonVariant}
         />
-        {(showResults || hasAdditionalFilters || hasActiveFilters || hasSortingOptions) && (
-          <Stack
-            direction={{ xs: 'column', md: 'row' }}
-            justifyContent={'space-between'}
-            alignItems={{ xs: 'flex-start', md: 'center' }}
-            gap={2}
-            my={2}
-          >
-            <Stack direction={'row'} gap={3} alignItems={'center'}>
-              {additionals && additionals.length > 0 && (
-                <AdditionalFilters
-                  layout={additionalFiltersLayout}
-                  fields={additionals}
-                  filters={filters}
-                  onChangeActiveFilters={onChangeActiveFilters}
-                />
-              )}
-              {hasActiveFilters && (
-                <Button variant="text" onClick={onResetActiveFilters}>
-                  {t('remove')}
-                </Button>
-              )}
-              {showResults && (
-                <Typography variant="body2">
-                  <Trans components={{ 1: <strong /> }}>
-                    {t('results', { count: results ?? 0 })}
-                  </Trans>
-                </Typography>
-              )}
-            </Stack>
+        <Stack
+          direction={{ xs: 'column', md: 'row' }}
+          justifyContent={'space-between'}
+          alignItems={{ xs: 'flex-start', md: 'center' }}
+          gap={2}
+          my={2}
+        >
+          <Stack direction={'row'} gap={3} alignItems={'center'}>
+            {showResults && (
+              <Typography variant="body2">
+                <Trans components={{ 1: <strong /> }}>
+                  {t('results', { count: results ?? 0 })}
+                </Trans>
+              </Typography>
+            )}
+            {hasActiveFilters && (
+              <Button variant="text" onClick={onResetActiveFilters}>
+                {t('remove')}
+              </Button>
+            )}
+          </Stack>
+          {(hasAdditionalFilters || hasSortingOptions) && (
             <Stack
               direction={{ xs: 'column', md: 'row' }}
+              justifyContent={'space-between'}
               alignItems={{ xs: 'flex-start', md: 'center' }}
-              gap={{ xs: 2, md: 3 }}
+              gap={2}
+              my={2}
             >
-              {hasSortingOptions && sorting && <SortBy {...sorting} />}
+              <Stack direction={'row'} gap={3} alignItems={'center'}>
+                {additionals && additionals.length > 0 && (
+                  <AdditionalFilters
+                    layout={additionalFiltersLayout}
+                    fields={additionals}
+                    filters={filters}
+                    onChangeActiveFilters={onChangeActiveFilters}
+                  />
+                )}
+              </Stack>
+              <Stack
+                direction={{ xs: 'column', md: 'row' }}
+                alignItems={{ xs: 'flex-start', md: 'center' }}
+                gap={{ xs: 2, md: 3 }}
+              >
+                {hasSortingOptions && sorting && <SortBy {...sorting} />}
+              </Stack>
             </Stack>
-          </Stack>
-        )}
+          )}
+        </Stack>
       </Stack>
     </Stack>
   )

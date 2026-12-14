@@ -43,8 +43,16 @@
           },
           "subscribe": {
             "title": "Richiedi fruizione dell’e-service",
+            "actions": {
+              "confirm": "Richiedi fruizione"
+            },
+            "fields": {
+              "consumer": {
+                "label": "Ente fruitore"
+              }
+            },
             "description": {
-              "base": "Seleziona il tuo ente o un ente da cui hai ricevuto una delega. L’ente deve possedere gli attributi certificati richiesti dall’e-service.",
+              "base": "Seleziona per chi vuoi creare la richiesta di fruizione dell’e-service {{eserviceName}}.",
               "owned": "Seleziona l’ente per cui vuoi fare una richiesta di fruizione."
             },
             "alerts": {

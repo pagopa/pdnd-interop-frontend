@@ -28,7 +28,6 @@ export function ProviderEServiceMonitoringTab({
 }: Readonly<{ eserviceName?: string; dailyCallsPerConsumer?: number }>) {
   const { eserviceId, descriptorId } = useParams<'PROVIDE_ESERVICE_MANAGE'>()
   const { t, i18n } = useTranslation('eservice', { keyPrefix: 'read.monitoring' })
-  const { t: tAgreement } = useTranslation('agreement', { keyPrefix: 'list.filters' })
   const theme = useTheme()
   const navigate = useNavigate()
   const { currentRoles } = AuthHooks.useJwt()
@@ -258,10 +257,8 @@ export function ProviderEServiceMonitoringTab({
                 action: () =>
                   navigate('PROVIDE_AGREEMENT_LIST', {
                     urlParams: {
-                      eservicesIds: JSON.stringify([[eserviceName, eserviceId]]),
-                      states: JSON.stringify([
-                        [tAgreement('statusField.optionLabels.PENDING'), 'PENDING'],
-                      ]),
+                      eservicesIds: eserviceId,
+                      states: 'PENDING',
                     },
                   }),
               }

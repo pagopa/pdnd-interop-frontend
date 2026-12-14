@@ -63,6 +63,7 @@
     "export": "Export"
   },
   "table": {
+    "itemsPerPage": "Items per page",
     "headData": {
       "eserviceName": "E-service",
       "clientName": "Client",

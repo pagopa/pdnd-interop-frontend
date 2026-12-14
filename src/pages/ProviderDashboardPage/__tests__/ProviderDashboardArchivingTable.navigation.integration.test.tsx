@@ -126,9 +126,7 @@ describe('dashboard archiving row navigation integration', () => {
     await waitFor(() => {
       expect(window.location.pathname).toBe('/it/erogazione/richieste')
       const search = new URLSearchParams(window.location.search)
-      expect(JSON.parse(search.get('eservicesIds') ?? '')).toEqual([
-        [secondEService.name, secondEService.id],
-      ])
+      expect(search.get('eservicesIds') ?? '').toEqual(secondEService.id)
       expect([...search.keys()]).toEqual(['eservicesIds'])
     })
 
@@ -137,7 +135,11 @@ describe('dashboard archiving row navigation integration', () => {
     expect(await screen.findByText(secondEService.name)).toBeInTheDocument()
     await waitFor(() =>
       expect(agreementList).toHaveBeenCalledWith(
-        expect.objectContaining({ eservicesIds: [secondEService.id] })
+        expect.objectContaining({
+          eservicesIds: [secondEService.id],
+          consumersIds: undefined,
+          states: ['ACTIVE', 'ARCHIVED', 'PENDING', 'SUSPENDED', 'REJECTED'],
+        })
       )
     )
     for (const [params] of agreementList.mock.calls) {
