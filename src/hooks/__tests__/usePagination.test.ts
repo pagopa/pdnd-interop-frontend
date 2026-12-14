@@ -40,6 +40,7 @@ describe('usePagination', () => {
         limit: 10,
         options: [10, 24, 36],
         onLimitChange: expect.any(Function),
+        label: expect.any(String),
       },
     })
 
@@ -57,6 +58,7 @@ describe('usePagination', () => {
       limit: 24,
       options: [12, 24, 48],
       onLimitChange: expect.any(Function),
+      label: expect.any(String),
     })
 
     expect(onUrlUpdate).not.toHaveBeenCalled()

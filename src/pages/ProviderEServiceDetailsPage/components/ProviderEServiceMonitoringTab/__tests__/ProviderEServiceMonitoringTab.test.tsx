@@ -358,7 +358,7 @@ describe('ProviderEServiceMonitoringTab', () => {
     ['en', enEservice, enAgreement],
   ] as const)(
     'opens the agreement list with localized filters in %s',
-    async (language, eservice, agreement) => {
+    async (language, eservice, _agreement) => {
       const user = userEvent.setup()
       await renderTab({ language })
       await waitForData(eservice.read.monitoring)
@@ -373,10 +373,8 @@ describe('ProviderEServiceMonitoringTab', () => {
       )
       expect(navigateMock).toHaveBeenCalledExactlyOnceWith('PROVIDE_AGREEMENT_LIST', {
         urlParams: {
-          eservicesIds: JSON.stringify([[ESERVICE_NAME, ESERVICE_ID]]),
-          states: JSON.stringify([
-            [agreement.list.filters.statusField.optionLabels.PENDING, 'PENDING'],
-          ]),
+          eservicesIds: ESERVICE_ID,
+          states: 'PENDING',
         },
       })
     }
