@@ -184,9 +184,13 @@ export default function ProviderDashboardPage() {
           ? { kind: 'empty', message: t('empty.consumers') }
           : {
               kind: 'metric',
-              metric: { value: consumers.consumersWithActiveOrSuspendedAgreements, label: t('units.consumers') },
+              metric: {
+                value: consumers.consumersWithActiveOrSuspendedAgreements,
+                label: t('units.consumers'),
+              },
             },
-      action: consumers.consumersWithActiveOrSuspendedAgreements === 0 ? undefined : consumersAction,
+      action:
+        consumers.consumersWithActiveOrSuspendedAgreements === 0 ? undefined : consumersAction,
     },
     {
       id: 'agreementsAndPurposes',
