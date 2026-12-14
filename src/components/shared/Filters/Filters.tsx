@@ -1,6 +1,6 @@
 import type { FilterFields, FilterFieldsValues, FiltersHandler } from '@/types/filters.types'
 import { Grid } from '@mui/material'
-import { MIButton as Button } from '@pagopa/mui-italia'
+import { MIButton as Button, type MIButtonProps } from '@pagopa/mui-italia'
 import { FilterField } from './FilterField'
 import { FormProvider, type SubmitHandler, useForm } from 'react-hook-form'
 import {
@@ -9,7 +9,7 @@ import {
   getFiltersValues,
 } from '@/utils/filters.utils'
 import { useTranslation } from 'react-i18next'
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import isEqual from 'lodash/isEqual'
 
 type FiltersProps = {
@@ -45,6 +45,8 @@ export const Filters: React.FC<FiltersProps> = ({
   const prevActiveFiltersCount = useRef(activeFiltersCount)
   const fieldsRef = useRef(fields)
   fieldsRef.current = fields
+  const shouldFillRow = fields.length >= 4
+  const md = shouldFillRow ? 'auto' : 3
 
   useEffect(() => {
     // Reset only when active filters are removed from outside (active -> none),
@@ -55,11 +57,6 @@ export const Filters: React.FC<FiltersProps> = ({
     }
     prevActiveFiltersCount.current = activeFiltersCount
   }, [reset, getValues, activeFiltersCount])
-
-  const md = useMemo(() => {
-    if (fields.length > 2) return Math.trunc(12 / (fields.length + 1))
-    return 4
-  }, [fields])
 
   return (
     <FormProvider {...formMethods}>
@@ -72,7 +69,13 @@ export const Filters: React.FC<FiltersProps> = ({
       >
         {fields.map((field) => {
           return (
-            <Grid item xs={12} md={md} key={field.name}>
+            <Grid
+              item
+              xs={12}
+              md={md}
+              key={field.name}
+              sx={shouldFillRow ? { flex: { md: '1 1 0%' }, minWidth: 0 } : undefined}
+            >
               <FilterField field={field} />
             </Grid>
           )

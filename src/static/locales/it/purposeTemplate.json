@@ -296,7 +296,6 @@
     }
   },
   "catalogCard": {
-    "creatorLabel": "Realizzato da",
     "targetTenantKind": {
       "labelPA": "Per Pubbliche Amministrazioni",
       "labelNotPA": "Per Gestori di pubblici servizi, Società a controllo pubblico, Privati"

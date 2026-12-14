@@ -109,8 +109,8 @@ describe('monitoring pending agreements navigation', () => {
       await waitFor(() => {
         expect(window.location.pathname).toBe(`/${language}/erogazione/richieste`)
         const search = new URLSearchParams(window.location.search)
-        expect(JSON.parse(search.get('eservicesIds') ?? '')).toEqual([[ESERVICE_NAME, ESERVICE_ID]])
-        expect(JSON.parse(search.get('states') ?? '')).toEqual([[pendingLabel, 'PENDING']])
+        expect(search.get('eservicesIds') ?? '').toEqual(ESERVICE_ID)
+        expect(search.get('states') ?? '').toEqual('PENDING')
         expect(http.mock.calls).toEqual(
           expect.arrayContaining([
             [
@@ -118,6 +118,7 @@ describe('monitoring pending agreements navigation', () => {
               expect.objectContaining({
                 params: expect.objectContaining({
                   eservicesIds: [ESERVICE_ID],
+                  consumersIds: undefined,
                   states: ['PENDING'],
                 }),
               }),
@@ -134,8 +135,6 @@ describe('monitoring pending agreements navigation', () => {
           expect.objectContaining({ eservicesIds: [ESERVICE_ID], states: ['PENDING'] })
         )
       }
-      expect(await screen.findByText(ESERVICE_NAME)).toBeInTheDocument()
-      expect(screen.getByText(pendingLabel)).toBeInTheDocument()
     }
   )
 })

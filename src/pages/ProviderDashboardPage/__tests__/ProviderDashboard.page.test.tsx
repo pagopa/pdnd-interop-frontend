@@ -485,9 +485,7 @@ describe('ProviderDashboardPage', () => {
           text: itPages.dashboard.actions.agreements,
           destination: 'PROVIDE_AGREEMENT_LIST',
           options: {
-            states: JSON.stringify([
-              [itAgreement.list.filters.statusField.optionLabels.PENDING, 'PENDING'],
-            ]),
+            states: 'PENDING',
           },
         },
         {
@@ -986,7 +984,7 @@ describe('ProviderDashboardPage tables', () => {
         })
       )
       expect(navigateMock).toHaveBeenLastCalledWith('PROVIDE_AGREEMENT_LIST', {
-        urlParams: { eservicesIds: JSON.stringify([['Whole e-service', 'whole-eservice']]) },
+        urlParams: { eservicesIds: 'whole-eservice' },
       })
     } finally {
       vi.unstubAllGlobals()
@@ -1135,7 +1133,7 @@ describe('ProviderDashboardPage tables', () => {
       })
     )
     expect(navigateMock).toHaveBeenLastCalledWith('PROVIDE_AGREEMENT_LIST', {
-      urlParams: { eservicesIds: JSON.stringify([['Versioned service', 'es-a']]) },
+      urlParams: { eservicesIds: 'es-a' },
     })
     const listButton = within(rows[1]).getByRole('button', {
       name: 'Vai alle richieste di fruizione ricevute per Whole service',
@@ -1145,7 +1143,7 @@ describe('ProviderDashboardPage tables', () => {
     expect(listButton.children).toHaveLength(1)
     await user.click(listButton)
     expect(navigateMock).toHaveBeenLastCalledWith('PROVIDE_AGREEMENT_LIST', {
-      urlParams: { eservicesIds: JSON.stringify([['Whole service', 'es-b']]) },
+      urlParams: { eservicesIds: 'es-b' },
     })
     await user.click(
       within(rows[2]).getByRole('button', {
@@ -1153,7 +1151,7 @@ describe('ProviderDashboardPage tables', () => {
       })
     )
     expect(navigateMock).toHaveBeenLastCalledWith('PROVIDE_AGREEMENT_LIST', {
-      urlParams: { eservicesIds: JSON.stringify([['Unnumbered version service', 'es-c']]) },
+      urlParams: { eservicesIds: 'es-c' },
     })
   })
 
@@ -1379,7 +1377,7 @@ describe('ProviderDashboardPage tables', () => {
     expect(button.children).toHaveLength(1)
     await user.click(button)
     expect(navigateMock).toHaveBeenCalledExactlyOnceWith('PROVIDE_AGREEMENT_LIST', {
-      urlParams: { eservicesIds: JSON.stringify([['Descriptor only', 'es-d']]) },
+      urlParams: { eservicesIds: 'es-d' },
     })
   })
 
@@ -1409,7 +1407,7 @@ describe('ProviderDashboardPage tables', () => {
       })
     )
     expect(navigateMock).toHaveBeenCalledExactlyOnceWith('PROVIDE_AGREEMENT_LIST', {
-      urlParams: { eservicesIds: JSON.stringify([['Version only', 'es-v']]) },
+      urlParams: { eservicesIds: 'es-v' },
     })
   })
 
