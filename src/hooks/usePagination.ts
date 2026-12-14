@@ -1,5 +1,6 @@
 import { createParser, useQueryState } from 'nuqs'
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 import { z } from 'zod'
 
@@ -59,6 +60,7 @@ export function usePagination(options?: {
   limitOptions?: number[]
   scrollOnPageChange?: boolean
 }) {
+  const { t } = useTranslation('common')
   const location = useLocation()
   const defaultLimit = limitSchema.parse(options?.limit)
 
@@ -127,6 +129,7 @@ export function usePagination(options?: {
   const paginationParams = { limit: limitParam, offset: offsetParam }
 
   const itemsPerPageOptions = {
+    label: t('table.itemsPerPage'),
     limit: limitParam,
     options: limitOptions,
     onLimitChange: handleLimitChange,

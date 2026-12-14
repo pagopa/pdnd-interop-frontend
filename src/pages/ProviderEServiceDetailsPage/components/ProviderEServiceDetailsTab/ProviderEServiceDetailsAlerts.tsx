@@ -11,6 +11,7 @@ import {
   getEServiceDescriptorAlertSpec,
   isDescriptorPendingArchiving,
 } from '@/utils/eservice.utils'
+import { formatTenantHierarchy } from '@/utils/tenant.utils'
 
 type ProviderEServiceDetailsAlertsProps = {
   descriptor: ProducerEServiceDescriptor | undefined
@@ -56,7 +57,11 @@ export const ProviderEServiceDetailsAlerts: React.FC<ProviderEServiceDetailsAler
     delegatedArchivingRequest && !delegatedArchivingRequest.descriptorId
   )
 
-  const delegatorName = descriptor.delegation?.delegator.name || '-'
+  const delegatorName =
+    formatTenantHierarchy(
+      descriptor.delegation?.delegator.name ?? '',
+      descriptor.delegation?.delegator.parentTenants
+    ) || '-'
 
   const shouldShowDelegatedDescriptorArchivingRequestRejectedAlert = Boolean(
     !isCurrentDescriptorArchivingAlreadyArchived &&

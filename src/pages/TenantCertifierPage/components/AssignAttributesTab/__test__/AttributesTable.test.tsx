@@ -2,21 +2,8 @@ import type { RequesterCertifiedAttribute } from '@/api/api.generatedTypes'
 import { renderWithApplicationContext } from '@/utils/testing.utils'
 import { screen } from '@testing-library/react'
 import React from 'react'
-import { describe, expect, it, vi } from 'vitest'
-import { AttributesTable, AttributesTableSkeleton } from '../AttributesTable'
-
-vi.mock('../AttributesTableRow', () => ({
-  AttributesTableRow: ({ attribute }: { attribute: RequesterCertifiedAttribute }) => (
-    <tr data-testid="attributes-table-row">
-      <td>{attribute.attributeId}</td>
-    </tr>
-  ),
-  AttributesTableRowSkeleton: () => (
-    <tr data-testid="attributes-table-row-skeleton">
-      <td>skeleton</td>
-    </tr>
-  ),
-}))
+import { describe, expect, it } from 'vitest'
+import { AttributesTable } from '../AttributesTable'
 
 const mockAttributes: Array<RequesterCertifiedAttribute> = [
   {
@@ -38,39 +25,45 @@ const mockAttributes: Array<RequesterCertifiedAttribute> = [
 ]
 
 describe('AttributesTable', () => {
-  it('should render 4 columns in table head', () => {
-    renderWithApplicationContext(<AttributesTable attributes={mockAttributes} />, {})
+  it('should render all columns with the attributes data', () => {
+    renderWithApplicationContext(<AttributesTable attributes={mockAttributes} />, {
+      withRouterContext: true,
+    })
 
-    const headers = screen.getAllByRole('columnheader')
-    expect(headers).toHaveLength(4)
     expect(screen.getByRole('columnheader', { name: 'assigneeTenant' })).toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: 'certifiedAttribute' })).toBeInTheDocument()
     expect(
-      screen.getByRole('columnheader', {
-        name: 'certifiedDiscreteAttributeValue',
-      })
+      screen.getByRole('columnheader', { name: 'certifiedDiscreteAttributeValue' })
     ).toBeInTheDocument()
+    expect(screen.getByText('Comune di Test 1')).toBeInTheDocument()
+    expect(screen.getByText('Codice ATECO 1')).toBeInTheDocument()
+    expect(screen.getByText('123')).toBeInTheDocument()
+    expect(screen.getByText('Comune di Test 2')).toBeInTheDocument()
+    expect(screen.getByText('Codice ATECO 2')).toBeInTheDocument()
+    expect(screen.getByText('456')).toBeInTheDocument()
   })
 
-  it('should render a row for each attribute', () => {
-    renderWithApplicationContext(<AttributesTable attributes={mockAttributes} />, {})
+  it('should link each row to the attribute details page', () => {
+    renderWithApplicationContext(<AttributesTable attributes={mockAttributes} />, {
+      withRouterContext: true,
+    })
 
-    expect(screen.getAllByTestId('attributes-table-row')).toHaveLength(2)
+    const links = screen.getAllByRole('link', { name: 'inspect' })
+    expect(links).toHaveLength(2)
+    expect(links[0]).toHaveAttribute('href', expect.stringContaining('attribute-id-1'))
   })
 
-  it('should render an alert when attributes are empty', () => {
-    renderWithApplicationContext(<AttributesTable attributes={[]} />, {})
+  it('should render the empty state when there are no attributes', () => {
+    renderWithApplicationContext(<AttributesTable attributes={[]} />, { withRouterContext: true })
 
-    expect(screen.getByRole('alert')).toBeInTheDocument()
+    expect(screen.getByText('noDataLabel')).toBeInTheDocument()
   })
-})
 
-describe('AttributesTableSkeleton', () => {
-  it('should render 4 columns in table head and 5 skeleton rows', () => {
-    renderWithApplicationContext(<AttributesTableSkeleton />, {})
+  it('should not render the empty state while loading', () => {
+    renderWithApplicationContext(<AttributesTable attributes={[]} isLoading />, {
+      withRouterContext: true,
+    })
 
-    const headers = screen.getAllByRole('columnheader')
-    expect(headers).toHaveLength(4)
-    expect(screen.getAllByTestId('attributes-table-row-skeleton')).toHaveLength(5)
+    expect(screen.queryByText('noDataLabel')).not.toBeInTheDocument()
   })
 })

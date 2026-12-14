@@ -9,6 +9,7 @@ import { useAutocompleteTextInput } from '@pagopa/interop-fe-commons'
 import { useFilters } from '@/hooks/useFilters'
 import type {
   CatalogFilterPayload,
+  CompactOrganization,
   EServiceMode,
   EServiceProducerCategory,
   EServiceSortBy,
@@ -58,11 +59,7 @@ const CatalogTab: React.FC = () => {
   const { data: producersOptions = [] } = useQuery({
     ...EServiceQueries.getProducers({ offset: 0, limit: 50, q: producersAutocompleteInput }),
     placeholderData: keepPreviousData,
-    select: (data) =>
-      data.results.map((o) => ({
-        label: o.name,
-        value: o.id,
-      })),
+    select: (data) => data.results,
   })
 
   const { filters, ...handlers } = useFilters<
@@ -77,7 +74,7 @@ const CatalogTab: React.FC = () => {
       {
         name: 'producersIds',
         label: tEservice('filters.providerField.label'),
-        type: 'autocomplete-multiple',
+        type: 'autocomplete-tenant-multiple',
         options: producersOptions,
         onTextInputChange: setProducersAutocompleteInput,
       },
