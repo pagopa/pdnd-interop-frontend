@@ -57,6 +57,7 @@ export const SortBy: React.FC<SortByProps> = ({ options, sortBy, onSortingChange
         items={options.map((option) => ({
           label: option.label,
           id: option.value,
+          selected: option.value === sortBy,
           onClick: () => onSorting(option.value),
         }))}
         MenuListProps={{
