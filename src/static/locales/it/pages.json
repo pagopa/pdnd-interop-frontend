@@ -15,7 +15,7 @@
       "pendingAgreements": "Richieste di fruizione in attesa di approvazione",
       "purposesAwaitingApproval": "Finalit\u00e0 in attesa di approvazione",
       "activeAgreements": "Fruitori dei tuoi e-service",
-      "agreementsAndPurposes": "Dettaglio fruitori per stato fruizione e finalit\u00e0",
+      "agreementsAndPurposes": "Dettaglio richieste di fruizione e finalità",
       "average": "Media di finalit\u00e0 per e-service"
     },
     "statuses": {
@@ -25,9 +25,13 @@
       "suspendedArchiving": "Sospesi in archiviazione"
     },
     "metrics": {
-      "activeAgreementAndPurpose": "enti con richiesta di fruizione attiva e almeno una finalit\u00e0 attiva",
-      "activeAgreementWithoutActivePurpose": "enti con richiesta di fruizione attiva ma nessuna finalit\u00e0 o finalit\u00e0 sospesa",
-      "activePurposeWithSuspendedAgreement": "enti con almeno una finalit\u00e0 attiva\nma richiesta di fruizione sospesa"
+      "activeAgreementAndPurpose": "richieste di fruizione attive con almeno una finalità attiva",
+      "oneActiveAgreementAndPurpose": "richiesta di fruizione attiva con almeno una finalità attiva",
+      "activeAgreementWithoutActivePurpose": "richieste di fruizione attive senza finalità o con finalità sospesa",
+      "oneActiveAgreementWithoutActivePurpose": "richiesta di fruizione attiva senza finalità o con finalità sospesa",
+      "activePurposeWithSuspendedAgreement": "richieste di fruizione sospese con almeno una finalità attiva",
+      "oneActivePurposeWithSuspendedAgreement": "richiesta di fruizione sospesa con almeno una finalità attiva"
+      
     },
     "units": {
       "eservices": "e-service totali",

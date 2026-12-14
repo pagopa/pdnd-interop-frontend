@@ -15,7 +15,7 @@
       "pendingAgreements": "Fruition requests awaiting approval",
       "purposesAwaitingApproval": "Purposes awaiting approval",
       "activeAgreements": "Consumers of your e-services",
-      "agreementsAndPurposes": "Consumer breakdown by fruition status and purpose",
+      "agreementsAndPurposes": "Details of fruition requests and purposes",
       "average": "Average purposes per e-service"
     },
     "statuses": {
@@ -25,9 +25,12 @@
       "suspendedArchiving": "Suspended in archiving"
     },
     "metrics": {
-      "activeAgreementAndPurpose": "organizations with an active fruition request and at least one active purpose",
-      "activeAgreementWithoutActivePurpose": "organizations with an active fruition request but no active purpose or a suspended purpose",
-      "activePurposeWithSuspendedAgreement": "organizations with at least one active purpose\nbut a suspended fruition request"
+      "activeAgreementAndPurpose": "active fruition requests with at least one active purpose",
+      "oneActiveAgreementAndPurpose": "active fruition request with at least one active purpose",
+      "activeAgreementWithoutActivePurpose": "active fruition requests without a purpose or with a suspended purpose",
+      "oneActiveAgreementWithoutActivePurpose": "active fruition request without a purpose or with a suspended purpose",
+      "activePurposeWithSuspendedAgreement": "suspended fruition requests with at least one active purpose",
+      "oneActivePurposeWithSuspendedAgreement": "suspended fruition request with at least one active purpose"
     },
     "units": {
       "eservices": "total e-services",
