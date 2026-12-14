@@ -11,6 +11,7 @@ import { ProducerServices } from '@/api/producer'
 import axiosInstance from '@/config/axios'
 import { mockUseJwt } from '@/utils/testing.utils'
 import ProviderAgreementsListPage from '@/pages/ProviderAgreementsListPage/ProviderAgreementsList.page'
+import ProviderPurposesListPage from '@/pages/ProviderPurposesListPage/ProviderPurposesList.page'
 import { ProviderEServiceMonitoringTab } from '../ProviderEServiceMonitoringTab'
 import {
   getMockProducerEServiceMonitoring,
@@ -21,6 +22,8 @@ import itEservice from '@/static/locales/it/eservice.json'
 import enEservice from '@/static/locales/en/eservice.json'
 import itAgreement from '@/static/locales/it/agreement.json'
 import enAgreement from '@/static/locales/en/agreement.json'
+import itPurpose from '@/static/locales/it/purpose.json'
+import enPurpose from '@/static/locales/en/purpose.json'
 
 vi.unmock('react-i18next')
 
@@ -40,10 +43,125 @@ const resources = Object.entries(modules).reduce<Resource>((result, [path, mod])
   return result
 }, {})
 
-describe('monitoring pending agreements navigation', () => {
+describe('monitoring pending requests navigation', () => {
   afterEach(() => {
     vi.restoreAllMocks()
   })
+
+  it.each([
+    {
+      language: 'it',
+      eservice: itEservice,
+      purpose: itPurpose,
+      cardKey: 'newPurposesCard',
+      role: 'admin',
+    },
+    {
+      language: 'en',
+      eservice: enEservice,
+      purpose: enPurpose,
+      cardKey: 'newPurposesCard',
+      role: 'api',
+    },
+    {
+      language: 'it',
+      eservice: itEservice,
+      purpose: itPurpose,
+      cardKey: 'quotaChangesCard',
+      role: 'support',
+    },
+    {
+      language: 'en',
+      eservice: enEservice,
+      purpose: enPurpose,
+      cardKey: 'quotaChangesCard',
+      role: 'viewer',
+    },
+  ] as const)(
+    'passes only waiting from $cardKey in $language ($role) to the purposes HTTP request',
+    async ({ language, eservice, purpose, cardKey, role }) => {
+      const organizationId = '30000000-0000-4000-8000-000000000001'
+      mockUseJwt({ currentRoles: [role], jwt: { organizationId } })
+      vi.spyOn(ProducerServices, 'getEServiceMonitoring').mockImplementation(async (params) =>
+        getMockProducerEServiceMonitoring(params)
+      )
+      vi.spyOn(ProducerServices, 'getEServiceMonitoringSaturation').mockImplementation(
+        async (params) => getMockProducerEServiceMonitoringSaturation(params)
+      )
+      vi.spyOn(ProducerServices, 'getEServiceMonitoringArchiving').mockImplementation(
+        async (params) => getMockProducerEServiceMonitoringArchiving(params)
+      )
+      const http = vi.spyOn(axiosInstance, 'get').mockResolvedValue({
+        data: { results: [], pagination: { offset: 0, limit: 50, totalCount: 0 } },
+      })
+      const i18n = createInstance()
+      await i18n.init({ lng: language, fallbackLng: false, resources })
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })
+      const user = userEvent.setup()
+      window.history.replaceState(
+        null,
+        '',
+        `/${language}/erogazione/e-service/${ESERVICE_ID}/${DESCRIPTOR_ID}?tab=monitoring`
+      )
+      render(
+        <QueryClientProvider client={client}>
+          <I18nextProvider i18n={i18n}>
+            <ThemeProvider theme={theme}>
+              <BrowserRouter>
+                <NuqsAdapter>
+                  <Routes>
+                    <Route
+                      path="/:language/erogazione/e-service/:eserviceId/:descriptorId"
+                      element={<ProviderEServiceMonitoringTab eserviceName={ESERVICE_NAME} />}
+                    />
+                    <Route
+                      path="/:language/erogazione/finalita"
+                      element={<ProviderPurposesListPage />}
+                    />
+                  </Routes>
+                </NuqsAdapter>
+              </BrowserRouter>
+            </ThemeProvider>
+          </I18nextProvider>
+        </QueryClientProvider>
+      )
+
+      const card = eservice.read.monitoring.consumption[cardKey]
+      const region = await screen.findByRole('region', { name: card.heading })
+      await user.click(within(region).getByRole('button', { name: card.action }))
+
+      const waitingLabel = purpose.list.filters.statusField.optionLabels.WAITING_FOR_APPROVAL
+      await waitFor(() => {
+        expect(window.location.pathname).toBe(`/${language}/erogazione/finalita`)
+        const search = new URLSearchParams(window.location.search)
+        expect([...search.keys()]).toEqual(['states'])
+        expect(JSON.parse(search.get('states') ?? '')).toEqual([
+          [waitingLabel, 'WAITING_FOR_APPROVAL'],
+        ])
+        expect(http.mock.calls.some(([url]) => String(url).endsWith('/producers/purposes'))).toBe(
+          true
+        )
+      })
+      const purposeRequests = http.mock.calls.filter(([url]) =>
+        String(url).endsWith('/producers/purposes')
+      )
+      for (const [url, config] of purposeRequests) {
+        expect(config?.params).toEqual({
+          states: ['WAITING_FOR_APPROVAL'],
+          offset: 0,
+          limit: 12,
+          producersIds: [organizationId],
+        })
+        const requestSearch = new URL(axiosInstance.getUri({ ...config, url }), 'http://localhost')
+          .searchParams
+        expect(requestSearch.get('states')).toBe('WAITING_FOR_APPROVAL')
+        for (const filter of ['eservicesIds', 'descriptorId', 'version', 'type']) {
+          expect(requestSearch.has(filter)).toBe(false)
+        }
+      }
+      expect(await screen.findByText(waitingLabel)).toBeVisible()
+    }
+  )
 
   it.each([
     ['it', itEservice, itAgreement],

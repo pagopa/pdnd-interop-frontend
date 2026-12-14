@@ -30,6 +30,7 @@ export function ProviderEServiceMonitoringTab({
   const { eserviceId, descriptorId } = useParams<'PROVIDE_ESERVICE_MANAGE'>()
   const { t, i18n } = useTranslation('eservice', { keyPrefix: 'read.monitoring' })
   const { t: tAgreement } = useTranslation('agreement', { keyPrefix: 'list.filters' })
+  const { t: tPurpose } = useTranslation('purpose', { keyPrefix: 'list.filters' })
   const theme = useTheme()
   const navigate = useNavigate()
   const { currentRoles } = AuthHooks.useJwt()
@@ -61,11 +62,21 @@ export function ProviderEServiceMonitoringTab({
     currentRoles.includes(role)
   )
 
-  // TODO: Enable these actions when purpose lists support version and request-type filters.
-  const unavailablePurposesAction = (text: string): CardDashboardAction => ({
+  const canViewPurposes = routes.PROVIDE_PURPOSE_LIST.authLevels.some((role) =>
+    currentRoles.includes(role)
+  )
+
+  const waitingPurposesAction = (text: string): CardDashboardAction => ({
     type: 'link',
     text,
-    disabled: true,
+    action: () =>
+      navigate('PROVIDE_PURPOSE_LIST', {
+        urlParams: {
+          states: JSON.stringify([
+            [tPurpose('statusField.optionLabels.WAITING_FOR_APPROVAL'), 'WAITING_FOR_APPROVAL'],
+          ]),
+        },
+      }),
   })
 
   const buildConsumptionCards = (data: ProducerEServiceMonitoring): MonitoringCard[] => [
@@ -109,9 +120,9 @@ export function ProviderEServiceMonitoringTab({
               },
             },
       action:
-        data.waitingForApprovalNewPurposes === 0
-          ? undefined
-          : unavailablePurposesAction(t('consumption.newPurposesCard.action')),
+        data.waitingForApprovalNewPurposes > 0 && canViewPurposes
+          ? waitingPurposesAction(t('consumption.newPurposesCard.action'))
+          : undefined,
     },
     {
       id: 'quotaChanges',
@@ -128,9 +139,9 @@ export function ProviderEServiceMonitoringTab({
               },
             },
       action:
-        data.waitingForApprovalQuotaChanges === 0
-          ? undefined
-          : unavailablePurposesAction(t('consumption.quotaChangesCard.action')),
+        data.waitingForApprovalQuotaChanges > 0 && canViewPurposes
+          ? waitingPurposesAction(t('consumption.quotaChangesCard.action'))
+          : undefined,
     },
   ]
 
