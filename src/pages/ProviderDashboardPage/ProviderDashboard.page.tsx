@@ -176,17 +176,17 @@ export default function ProviderDashboardPage() {
     {
       id: 'activeAgreements',
       heading:
-        consumers.totalConsumers === 0
+        consumers.consumersWithActiveOrSuspendedAgreements === 0
           ? t('empty.consumersHeading')
           : t('headings.activeAgreements'),
       content:
-        consumers.totalConsumers === 0
+        consumers.consumersWithActiveOrSuspendedAgreements === 0
           ? { kind: 'empty', message: t('empty.consumers') }
           : {
               kind: 'metric',
-              metric: { value: dashboard.activeAgreements, label: t('units.activeAgreements') },
+              metric: { value: consumers.consumersWithActiveOrSuspendedAgreements, label: t('units.consumers') },
             },
-      action: consumers.totalConsumers === 0 ? undefined : activeAgreementsAction,
+      action: consumers.consumersWithActiveOrSuspendedAgreements === 0 ? undefined : consumersAction,
     },
     {
       id: 'agreementsAndPurposes',

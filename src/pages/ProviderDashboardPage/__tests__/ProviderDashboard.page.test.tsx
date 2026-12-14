@@ -94,7 +94,7 @@ const dashboard: ProducerDashboard = {
 }
 
 const consumers: ProducerDashboardConsumers = {
-  totalConsumers: 42,
+  consumersWithActiveOrSuspendedAgreements: 42,
   results: [],
   pagination: { offset: 0, limit: 1, totalCount: 42 },
 }
@@ -109,7 +109,7 @@ const emptyDashboard: ProducerDashboard = {
 }
 
 const emptyConsumers: ProducerDashboardConsumers = {
-  totalConsumers: 0,
+  consumersWithActiveOrSuspendedAgreements: 0,
   results: [],
   pagination: { offset: 0, limit: 1, totalCount: 0 },
 }
