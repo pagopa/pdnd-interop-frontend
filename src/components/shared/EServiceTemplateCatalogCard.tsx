@@ -30,7 +30,7 @@ export function EServiceTemplateCatalogCard({
   avatarURL,
   prefetchFn,
 }: EServiceTemplateCatalogCardProps) {
-  const { t: tCommon } = useTranslation('common')
+  const { t: tEserviceTemplate } = useTranslation('eserviceTemplate')
   const { t } = useTranslation('eservice')
   const theme = useTheme()
 
@@ -153,7 +153,7 @@ export function EServiceTemplateCatalogCard({
                   '&.Mui-focusVisible': { outlineColor: theme.colors.blue[500] },
                 }}
               >
-                {tCommon('actions.inspect')}
+                {tEserviceTemplate('list.actions.goToTemplate')}
               </Link>
             </span>
           </Tooltip>
