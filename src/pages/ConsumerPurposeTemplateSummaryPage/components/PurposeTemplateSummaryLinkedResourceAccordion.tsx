@@ -67,7 +67,7 @@ export const PurposeTemplateSummaryLinkedResourceAccordion: React.FC<
                     ))
                     .exhaustive()}
                   {' - '}
-                  {t(providedByKey, { publisher: view.publisherName })}
+                  {t(providedByKey, { publisher: view.publisher.name })}
                 </Typography>
               )
             })

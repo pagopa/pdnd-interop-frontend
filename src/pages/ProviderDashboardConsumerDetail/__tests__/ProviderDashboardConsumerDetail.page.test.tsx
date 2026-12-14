@@ -135,11 +135,33 @@ describe('ProviderDashboardConsumerDetail', () => {
   })
 
   it.each([
-    { language: 'it', labels: itPages.providerDashboardConsumerDetail, common: itCommon },
-    { language: 'en', labels: enPages.providerDashboardConsumerDetail, common: enCommon },
+    {
+      language: 'it',
+      labels: itPages.providerDashboardConsumerDetail,
+      common: itCommon,
+      headers: [
+        'Nome e-service e versione',
+        'Finalità',
+        'Stato richiesta di fruizione',
+        'Stima totale chiamate richieste',
+      ],
+      versionPrefix: 'VERSIONE',
+    },
+    {
+      language: 'en',
+      labels: enPages.providerDashboardConsumerDetail,
+      common: enCommon,
+      headers: [
+        'E-service name and version',
+        'Purposes',
+        'Access request status',
+        'Estimated total requested calls',
+      ],
+      versionPrefix: 'VERSION',
+    },
   ] as const)(
     'renders the $language consumer identity, overall count and e-service rows',
-    async ({ language, labels, common }) => {
+    async ({ language, labels, common, headers, versionPrefix }) => {
       await renderPage({ language })
 
       expect(
@@ -154,10 +176,12 @@ describe('ProviderDashboardConsumerDetail', () => {
         sortBy: 'NAME_ASC',
       })
       expect(summaryValue(labels.summary)).toHaveTextContent('15')
-      const { actions: _actions, ...dataColumns } = labels.columns
-      Object.values(dataColumns).forEach((label) => {
-        expect(screen.getByRole('columnheader', { name: label })).toBeInTheDocument()
-      })
+      expect(
+        screen
+          .getAllByRole('columnheader')
+          .slice(0, 4)
+          .map((header) => header.textContent)
+      ).toEqual(headers)
       expect(screen.getAllByRole('row')).toHaveLength(11)
 
       const first = [...mockProducerDashboardConsumerEServices[LOMBARDIA_ID]].sort((a, b) =>
@@ -166,14 +190,18 @@ describe('ProviderDashboardConsumerDetail', () => {
       const row = screen.getAllByRole('row')[1]
       expect(row.querySelector('p p, p div')).not.toBeInTheDocument()
       expect(within(row).getByText(first.eservice.name)).toBeInTheDocument()
-      expect(
-        within(row).getByText(labels.version.replace('{{version}}', first.version))
-      ).toBeInTheDocument()
+      expect(within(row).getByText(`${versionPrefix} ${first.version}`)).toBeInTheDocument()
       expect(
         within(row).getByText(common.status.agreement[first.agreement.state])
       ).toBeInTheDocument()
       expect(within(row).getByText(String(first.activePurposesCount))).toBeInTheDocument()
       expect(within(row).getByText(formatThousands(first.approvedDailyCalls))).toBeInTheDocument()
+      const cells = within(row).getAllByRole('cell')
+      expect(cells[0]).toHaveTextContent(first.eservice.name)
+      expect(cells[0]).toHaveTextContent(`${versionPrefix} ${first.version}`)
+      expect(cells[1]).toHaveTextContent(String(first.activePurposesCount))
+      expect(cells[2]).toHaveTextContent(common.status.agreement[first.agreement.state])
+      expect(cells[3]).toHaveTextContent(formatThousands(first.approvedDailyCalls))
 
       const eserviceLink = within(row).getByRole('link', {
         name: labels.goToEServiceDetail
@@ -274,6 +302,20 @@ describe('ProviderDashboardConsumerDetail', () => {
       expect(
         within(row).getByRole('definition', { name: copy.columns.eservice })
       ).toHaveTextContent(first.eservice.name)
+      const definitions = within(row).getAllByRole('definition')
+      const expectedLabels = [
+        'Nome e-service e versione',
+        'Finalità',
+        'Stato richiesta di fruizione',
+        'Stima totale chiamate richieste',
+      ]
+      expect(definitions).toHaveLength(expectedLabels.length)
+      expectedLabels.forEach((name, index) => {
+        expect(within(row).getByRole('definition', { name })).toBe(definitions[index])
+      })
+      expect(definitions[0]).toHaveTextContent(`VERSIONE ${first.version}`)
+      expect(definitions[1]).toHaveTextContent(String(first.activePurposesCount))
+      expect(definitions[3]).toHaveTextContent(formatThousands(first.approvedDailyCalls))
       expect(
         within(row).getByRole('definition', { name: copy.columns.agreementState })
       ).toHaveTextContent(itCommon.status.agreement[first.agreement.state])

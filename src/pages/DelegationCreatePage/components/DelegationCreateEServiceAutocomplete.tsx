@@ -10,7 +10,7 @@ import { useAutocompleteTextInput } from '@pagopa/interop-fe-commons'
 import { EServiceQueries } from '@/api/eservice'
 import { useQuery } from '@tanstack/react-query'
 import { match } from 'ts-pattern'
-import { RHFAutocompleteSingle } from '@/components/shared/react-hook-form-inputs'
+import { RHFNewAutocompleteSingle } from '@/components/shared/react-hook-form-inputs'
 
 type DelegationCreateEServiceAutocompleteProps = {
   delegationKind: DelegationKind
@@ -20,9 +20,6 @@ export const DelegationCreateEServiceAutocomplete: React.FC<
   DelegationCreateEServiceAutocompleteProps
 > = ({ delegationKind }) => {
   const { t } = useTranslation('party')
-  const selectedEServiceRef = React.useRef<CompactCatalogEService | ProducerEService | undefined>(
-    undefined
-  )
 
   const [eserviceAutocompleteTextInput, setEserviceAutocompleteTextInput] =
     useAutocompleteTextInput()
@@ -44,25 +41,9 @@ export const DelegationCreateEServiceAutocomplete: React.FC<
     [delegationKind, t]
   )
 
-  /**
-   * TEMP: This is a workaround to avoid the "q" param in the query to be equal to the selected eservice name.
-   */
-  function getQ() {
-    let result = eserviceAutocompleteTextInput
-
-    if (
-      selectedEServiceRef.current &&
-      eserviceAutocompleteTextInput === formatAutocompleteOptionLabel(selectedEServiceRef.current)
-    ) {
-      result = ''
-    }
-
-    return result
-  }
-
   const { data: producerEservice = [], isLoading: isLoadingProducerEservices } = useQuery({
     ...EServiceQueries.getProviderList({
-      q: getQ(),
+      q: eserviceAutocompleteTextInput,
       limit: 50,
       offset: 0,
       delegated: false,
@@ -84,7 +65,7 @@ export const DelegationCreateEServiceAutocomplete: React.FC<
 
   const { data: catalogEservices = [], isLoading: isLoadingCatalogEservices } = useQuery({
     ...EServiceQueries.getCompactCatalogList({
-      q: getQ(),
+      q: eserviceAutocompleteTextInput,
       // e-service might also be on 'DEPRECATED' state
       states: ['PUBLISHED'],
       limit: 50,
@@ -105,17 +86,16 @@ export const DelegationCreateEServiceAutocomplete: React.FC<
   const delegationKindTKey = delegationKind === 'DELEGATED_CONSUMER' ? 'consumer' : 'producer'
 
   return (
-    <RHFAutocompleteSingle
+    <RHFNewAutocompleteSingle
       sx={{ my: 0 }}
       loading={isLoadingCatalogEservices || isLoadingProducerEservices}
       name="eserviceId"
       label={t('delegations.create.eserviceField.label')}
       infoLabel={t(`delegations.create.eserviceField.infoLabelAutocomplete.${delegationKindTKey}`)}
       options={autocompleteOptions}
-      onValueChange={(value) => {
-        selectedEServiceRef.current = eservices.find((eservice) => eservice.id === value?.value)
-      }}
-      onInputChange={(_, value) => setEserviceAutocompleteTextInput(value)}
+      onInputChange={(value, reason) =>
+        setEserviceAutocompleteTextInput(reason === 'selectOption' ? '' : value)
+      }
       rules={{ required: true }}
     />
   )

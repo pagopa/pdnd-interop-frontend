@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, type ReactNode } from 'react'
 import { Box, Card, Stack, Typography, useTheme } from '@mui/material'
 import { MIButton } from '@pagopa/mui-italia'
 import Add from '@mui/icons-material/Add'
@@ -17,12 +17,17 @@ export type CardDashboardStatus = {
   id: string
   label: string
   count: number
+  countLabel?: string
   color: string
 }
 
 export type CardDashboardContent =
   | { kind: 'metric'; metric: CardDashboardMetric }
-  | { kind: 'metrics'; metrics: readonly (CardDashboardMetric & { id: string })[] }
+  | {
+      kind: 'metrics'
+      metrics: readonly (CardDashboardMetric & { id: string })[]
+      labelFontSize?: string
+    }
   | {
       kind: 'status'
       statuses: readonly CardDashboardStatus[]
@@ -59,7 +64,7 @@ export type CardDashboardProps = {
   locale?: string
   content: CardDashboardContent
   action?: CardDashboardAction
-  footer?: string
+  footer?: ReactNode
 }
 
 type DashboardDonutProps = {
@@ -258,7 +263,9 @@ export function CardDashboard({
                     minWidth: 0,
                     overflowWrap: 'anywhere',
                     whiteSpace: metric.preserveLineBreaks ? 'pre-line' : 'normal',
-                    fontSize: metric.labelStyle === 'category' ? '0.75rem' : '0.875rem',
+                    fontSize:
+                      content.labelFontSize ??
+                      (metric.labelStyle === 'category' ? '0.75rem' : '0.875rem'),
                     fontWeight: metric.labelStyle === 'category' ? 700 : 600,
                     ...(metric.labelStyle === 'category' && { textTransform: 'uppercase' }),
                   }}
@@ -294,7 +301,7 @@ export function CardDashboard({
                   <Typography
                     sx={{ minWidth: 0, overflowWrap: 'anywhere', fontSize: 14, fontWeight: 600 }}
                   >
-                    {numberFormatter.format(status.count)}
+                    {status.countLabel ?? numberFormatter.format(status.count)}
                   </Typography>
                 </Box>
               ))}
@@ -348,7 +355,14 @@ export function CardDashboard({
       </Box>
       {(footer || action) && (
         <Stack spacing={2} alignItems="flex-start" sx={{ mt: 'auto', pt: '24px', minWidth: 0 }}>
-          {footer && <Typography color="text.secondary">{footer}</Typography>}
+          {footer && (
+            <Typography
+              color="text.secondary"
+              sx={{ borderTop: '1px solid black', pt: 2, width: '100%' }}
+            >
+              {footer}
+            </Typography>
+          )}
           {action && (
             <Stack spacing={0.5} alignItems="flex-start" sx={{ minWidth: 0 }}>
               <MIButton

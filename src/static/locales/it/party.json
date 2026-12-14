@@ -104,6 +104,8 @@
     },
     "assignTab": {
       "assignAttributeBtn": "Assegna attributo",
+      "noDataLabel": "Nessun attributo assegnato",
+      "tableAriaLabel": "Attributi assegnati",
       "revokeAttributeBtn": "Revoca attributo",
       "updateAttributeValueBtn": "Modifica valore",
       "drawer": {

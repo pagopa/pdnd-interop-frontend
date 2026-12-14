@@ -43,8 +43,16 @@
           },
           "subscribe": {
             "title": "Richiedi fruizione dell’e-service",
+            "actions": {
+              "confirm": "Richiedi fruizione"
+            },
+            "fields": {
+              "consumer": {
+                "label": "Ente fruitore"
+              }
+            },
             "description": {
-              "base": "Seleziona il tuo ente o un ente da cui hai ricevuto una delega. L’ente deve possedere gli attributi certificati richiesti dall’e-service.",
+              "base": "Seleziona per chi vuoi creare la richiesta di fruizione dell’e-service {{eserviceName}}.",
               "owned": "Seleziona l’ente per cui vuoi fare una richiesta di fruizione."
             },
             "alerts": {
@@ -1238,11 +1246,15 @@
         "description": "Segui l’andamento dell’e-service e di tutte le versioni.",
         "byVersionCard": {
           "heading": "Fruitori dell’e-service",
-          "totalLabel": "fruitori",
+          "totalLabel": "fruitori totali",
+          "zeroLabel": "fruitori",
+          "latestVersion": "Ultima versione",
           "version": "Versione {{version}}",
           "olderVersions": "Versioni precedenti",
-          "medianUpgradeDays_one": "Tempo mediano di aggiornamento: {{count}} giorno",
-          "medianUpgradeDays_other": "Tempo mediano di aggiornamento: {{count}} giorni"
+          "consumersCount_one": "{{formattedCount}} fruitore",
+          "consumersCount_other": "{{formattedCount}} fruitori",
+          "medianUpgradeDays_one": "Tempo mediano di aggiornamento all’ultima versione: <strong>{{formattedCount}} giorno</strong> dalla pubblicazione.",
+          "medianUpgradeDays_other": "Tempo mediano di aggiornamento all’ultima versione: <strong>{{formattedCount}} giorni</strong> dalla pubblicazione."
         },
         "byKindCard": {
           "heading": "Dettaglio fruitori per tipologia",
