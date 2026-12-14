@@ -8,12 +8,14 @@ type ConsumerSelectorProps = {
   consumers: EServiceConsumer[]
   onChange: (consumerId: string) => void
   error?: boolean
+  label?: string
 }
 
 export const ConsumerSelector: React.FC<ConsumerSelectorProps> = ({
   consumers,
   onChange,
   error,
+  label,
 }) => {
   const { t } = useTranslation('eservice', {
     keyPrefix: 'consumer.detail.dialogs.agreements.common.fields.consumer',
@@ -28,7 +30,7 @@ export const ConsumerSelector: React.FC<ConsumerSelectorProps> = ({
       onChange={(option) => {
         onChange(option?.value ?? '')
       }}
-      label={t('label')}
+      label={label ?? t('label')}
       placeholder={t('placeholder')}
       required
       error={error}

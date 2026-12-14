@@ -8,10 +8,7 @@ import type { ActionItemButton } from '@/types/common.types'
 import { useCurrentRoute, useNavigate } from '@/router'
 import { AuthHooks } from '@/api/auth'
 import type { PurposeTemplateWithCompactCreator } from '@/api/api.generatedTypes'
-import {
-  ConsumerPurposeTemplateLinkedResourceTable,
-  ConsumerPurposeTemplateLinkedResourceTableSkeleton,
-} from '@/components/shared/PurposeTemplate/PurposeTemplateLinkedResourceTab/ConsumerPurposeTemplateLinkedResourceTable'
+import { ConsumerPurposeTemplateLinkedResourceTable } from '@/components/shared/PurposeTemplate/PurposeTemplateLinkedResourceTab/ConsumerPurposeTemplateLinkedResourceTable'
 
 type ConsumerPurposeTemplateLinkedResourceTabProps = {
   purposeTemplate: PurposeTemplateWithCompactCreator
@@ -72,9 +69,7 @@ export const ConsumerPurposeTemplateLinkedResourceTab: React.FC<
       topSideActions={topSideActions}
       sx={{ backgroundColor: 'transparent' }}
     >
-      <React.Suspense fallback={<ConsumerPurposeTemplateLinkedResourceTableSkeleton />}>
-        <ConsumerPurposeTemplateLinkedResourceTable purposeTemplate={purposeTemplate} />
-      </React.Suspense>
+      <ConsumerPurposeTemplateLinkedResourceTable purposeTemplate={purposeTemplate} />
     </SectionContainer>
   )
 }
