@@ -348,13 +348,13 @@
         "description": "Questa funzionalità ti guida durante l'analisi del rischio con annotazioni, documenti di supporto e alcune risposte precompilate. Il modello agevolato è reso disponibile per il riuso da altri enti e può essere usato senza vincoli.",
         "filters": {
           "name": {
-            "label": "Nome template"
+            "label": "Cerca per nome template finalità"
           },
           "creator": {
-            "label": "Nome creatore"
+            "label": "Cerca per nome creatore"
           },
           "recipient": {
-            "label": "Destinatario",
+            "label": "Ente destinatario",
             "options": {
               "PA": "Pubbliche amministrazioni",
               "PRIVATE": "Gestori di pubblici servizi, Società a controllo pubblico, Privati"

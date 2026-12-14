@@ -100,7 +100,12 @@ const PurposeTemplatesTab = () => {
       title={t('title')}
       description={t('description')}
     >
-      <FiltersSection filters={filters} {...handlers} results={data?.pagination.totalCount} />
+      <FiltersSection
+        filters={filters}
+        {...handlers}
+        results={data?.pagination.totalCount}
+        additionalFiltersLayout="compact"
+      />
       {isFetching || (data && data.results.length > 0) ? (
         <Table
           columns={[
