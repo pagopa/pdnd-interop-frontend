@@ -57,7 +57,7 @@
             },
             "alerts": {
               "missingAttributes": "Il tuo ente non possiede gli attributi certificati richiesti dall’e-service. Puoi fare richiesta per un ente che ti ha delegato, se possiede gli attributi richiesti.",
-              "missingAttributesDelegated": "L’ente selezionato non possiede gli attributi certificati richiesti dall’e-service, seleziona un altro ente.",
+              "missingAttributesDelegated": "L’ente selezionato non possiede gli attributi certificati richiesti dal tuo e-service, seleziona un altro ente.",
               "delegated": "L’ente selezionato possiede gli attributi certificati richiesti dall’e-service. Per l’approvazione saranno verificati anche gli altri requisiti di accesso.",
               "owned": "Il tuo ente ha creato questo e-service: la richiesta di fruizione sarà approvata automaticamente, anche senza possedere gli attributi necessari.",
               "ownedDelegated": "Stai facendo richiesta di fruizione del tuo e-service per un ente che ti ha delegato: per l’approvazione saranno considerati i suoi attributi. "
@@ -163,16 +163,14 @@
               "title": "Modalità di fruizione",
               "fields": {
                 "delegable": {
-                  "label": "Gestione pratiche ad altra PA",
-                  "description": "Consenti ai fruitori di affidare la gestione delle pratiche ad altra PA",
+                  "label": "Consenti la fruizione con delega",
                   "value": {
                     "true": "Sì",
                     "false": "No"
                   }
                 },
                 "dataAccessDelegable": {
-                  "label": "Accesso dati a enti delegati",
-                  "description": "Consenti che gli enti delegati dai fruitori accedano ai dati",
+                  "label": "Consenti l'accesso ai dati agli enti delegati",
                   "value": {
                     "true": "Sì",
                     "false": "No"
@@ -1106,7 +1104,7 @@
   "eserviceTemplateInstancesGroup": {
     "banner": {
       "title": "Questa è una raccolta di e-service",
-      "description": "Tutti gli e-service di questa pagina sono stati creati dal template {{templateName}} di {{templateProducerName}}.",
+      "description": "Tutti gli e-service di questa pagina sono stati creati dal template <1>{{templateName}}</1> di {{templateProducerName}}.",
       "buttonLabel": "Visualizza template"
     }
   },

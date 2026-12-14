@@ -57,7 +57,7 @@
             },
             "alerts": {
               "missingAttributes": "Your organization does not possess the certified attributes required by the e-service. You may submit a request on behalf of an organization that has delegated authority to you, provided that it possesses the required attributes.",
-              "missingAttributesDelegated": "The selected entity does not possess the certified attributes required by the e-service; please select another entity.",
+              "missingAttributesDelegated": "The selected entity does not possess the certified attributes required by your e-service; please select another entity.",
               "delegated": "The selected entity possesses the certified attributes required by the e-service. Other access requirements will also be verified for the purpose of approval.",
               "owned": "Your organization has created this e-service: the request for access will be approved automatically, even if you do not possess the necessary attributes.",
               "ownedDelegated": "You are requesting access to your e-service on behalf of an entity that has delegated you; its attributes will be taken into account for the approval process."
@@ -164,7 +164,6 @@
               "fields": {
                 "delegable": {
                   "label": "Management of practices for another PA",
-                  "description": "Allow users to entrust the management of practices to another PA",
                   "value": {
                     "true": "Yes",
                     "false": "No"
@@ -172,7 +171,6 @@
                 },
                 "dataAccessDelegable": {
                   "label": "Data access for delegated entities",
-                  "description": "Allow entities designated by the users to access the data",
                   "value": {
                     "true": "Yes",
                     "false": "No"
@@ -1106,7 +1104,7 @@
   "eserviceTemplateInstancesGroup": {
     "banner": {
       "title": "This is a collection of e-services",
-      "description": "All e-services on this page have been created using the {{templateName}} template by {{templateProducerName}}.",
+      "description": "All e-services on this page have been created using the <1>{{templateName}}</1> template by {{templateProducerName}}.",
       "buttonLabel": "View template"
     }
   },
