@@ -17,6 +17,8 @@ import itEservice from '@/static/locales/it/eservice.json'
 import enEservice from '@/static/locales/en/eservice.json'
 import itAgreement from '@/static/locales/it/agreement.json'
 import enAgreement from '@/static/locales/en/agreement.json'
+import itPurpose from '@/static/locales/it/purpose.json'
+import enPurpose from '@/static/locales/en/purpose.json'
 import itShared from '@/static/locales/it/shared-components.json'
 import enShared from '@/static/locales/en/shared-components.json'
 import {
@@ -57,8 +59,18 @@ const renderTab = async ({
     lng: language,
     fallbackLng: false,
     resources: {
-      it: { eservice: itEservice, agreement: itAgreement, 'shared-components': itShared },
-      en: { eservice: enEservice, agreement: enAgreement, 'shared-components': enShared },
+      it: {
+        eservice: itEservice,
+        agreement: itAgreement,
+        purpose: itPurpose,
+        'shared-components': itShared,
+      },
+      en: {
+        eservice: enEservice,
+        agreement: enAgreement,
+        purpose: enPurpose,
+        'shared-components': enShared,
+      },
     },
   })
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })
@@ -323,7 +335,7 @@ describe('ProviderEServiceMonitoringTab', () => {
       ],
     },
   ] as const)(
-    'keeps unavailable CTAs disabled and opens the full consumers list in $language',
+    'keeps export disabled and opens the full consumers list in $language',
     async ({ language, labels, notices }) => {
       const user = userEvent.setup()
       await renderTab({ language })
@@ -343,18 +355,46 @@ describe('ProviderEServiceMonitoringTab', () => {
         screen.queryByRole('button', { name: labels.consumption.export })
       ).not.toBeInTheDocument()
 
-      for (const [heading, name] of [
-        [labels.consumption.newPurposesCard.heading, labels.consumption.newPurposesCard.action],
-        [labels.consumption.quotaChangesCard.heading, labels.consumption.quotaChangesCard.action],
-      ] as const) {
-        const card = screen.getByRole('region', { name: heading })
-        const button = within(card).getByRole('button', { name })
-        expect(button).toBeDisabled()
-        expect(button).not.toHaveAttribute('aria-describedby')
-        expect(button).not.toHaveAccessibleDescription()
-        button.click()
-      }
       for (const notice of notices) expect(screen.queryByText(notice)).not.toBeInTheDocument()
+    }
+  )
+
+  it.each(['admin', 'api', 'support', 'viewer'] as const)(
+    'opens waiting purposes from both cards for %s without requiring the e-service name',
+    async (role) => {
+      mockUseJwt({ currentRoles: [role] })
+      const user = userEvent.setup()
+      await renderTab({ eserviceName: null })
+      await waitForData()
+
+      for (const card of [copy.consumption.newPurposesCard, copy.consumption.quotaChangesCard]) {
+        const region = screen.getByRole('region', { name: card.heading })
+        const button = within(region).getByRole('button', { name: card.action })
+        expect(button).toBeEnabled()
+        await user.click(button)
+        expect(navigateMock).toHaveBeenLastCalledWith('PROVIDE_PURPOSE_LIST', {
+          urlParams: {
+            states: 'WAITING_FOR_APPROVAL',
+          },
+        })
+      }
+      expect(navigateMock).toHaveBeenCalledTimes(2)
+    }
+  )
+
+  it.each([{ roles: ['security'] }, { roles: [] }] as const)(
+    'hides both purposes CTAs for inaccessible roles $roles',
+    async ({ roles }) => {
+      mockUseJwt({ currentRoles: [...roles] })
+      await renderTab()
+      await waitForData()
+
+      for (const card of [copy.consumption.newPurposesCard, copy.consumption.quotaChangesCard]) {
+        expect(
+          within(screen.getByRole('region', { name: card.heading })).queryByRole('button')
+        ).not.toBeInTheDocument()
+      }
+      expect(navigateMock).not.toHaveBeenCalled()
     }
   )
 
@@ -739,6 +779,27 @@ describe('ProviderEServiceMonitoringTab', () => {
     const card = await screen.findByRole('region', { name: emptyCard.heading })
     expect(within(card).getByText(emptyCard.empty)).toBeVisible()
     expect(within(card).queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['waitingForApprovalNewPurposes', copy.consumption.quotaChangesCard],
+    ['waitingForApprovalQuotaChanges', copy.consumption.newPurposesCard],
+  ] as const)('keeps the other purpose CTA usable when %s is zero', async (field, activeCard) => {
+    getMonitoring.mockImplementation(async (params) => ({
+      ...getMockProducerEServiceMonitoring(params),
+      [field]: 0,
+    }))
+    const user = userEvent.setup()
+    await renderTab()
+    await waitForData()
+
+    const card = screen.getByRole('region', { name: activeCard.heading })
+    await user.click(within(card).getByRole('button', { name: activeCard.action }))
+    expect(navigateMock).toHaveBeenCalledExactlyOnceWith('PROVIDE_PURPOSE_LIST', {
+      urlParams: {
+        states: 'WAITING_FOR_APPROVAL',
+      },
+    })
   })
 
   it('shows errors per block and recovers on retry', async () => {

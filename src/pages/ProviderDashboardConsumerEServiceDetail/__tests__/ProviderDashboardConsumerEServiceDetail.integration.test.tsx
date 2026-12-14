@@ -12,13 +12,18 @@ import { ThemeProvider } from '@mui/material'
 import { theme } from '@pagopa/mui-italia'
 import { BrowserRouter, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { NuqsAdapter } from 'nuqs/adapters/react-router/v6'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider, queryOptions } from '@tanstack/react-query'
+import type { InternalAxiosRequestConfig } from 'axios'
 import type {
   GetProducerEServiceMonitoringConsumerPurposesParams,
   ProducerEServiceMonitoringConsumerPurposes,
+  ProducerEServices,
 } from '@/api/api.generatedTypes'
 import { ProducerServices } from '@/api/producer'
 import axiosInstance from '@/config/axios'
+import { EServiceQueries } from '@/api/eservice'
+import { createMockPurpose } from '@/../__mocks__/data/purpose.mocks'
+import ProviderPurposesListPage from '@/pages/ProviderPurposesListPage/ProviderPurposesList.page'
 import type * as Env from '@/config/env'
 import { mockUseJwt } from '@/utils/testing.utils'
 import { formatDateStringNumeric } from '@/utils/format.utils'
@@ -37,6 +42,7 @@ import {
 } from '../../../../__mocks__/data/producer-monitoring.mocks'
 import itPages from '@/static/locales/it/pages.json'
 import itCommon from '@/static/locales/it/common.json'
+import itPurpose from '@/static/locales/it/purpose.json'
 import itFilters from '@/static/locales/it/filters.json'
 import itEservice from '@/static/locales/it/eservice.json'
 import itShared from '@/static/locales/it/shared-components.json'
@@ -60,6 +66,7 @@ vi.mock('@/api/producer/producer.services', () => ({
 const getPurposes = vi.mocked(ProducerServices.getEServiceMonitoringConsumerPurposes)
 const getSaturation = vi.mocked(ProducerServices.getEServiceMonitoringSaturation)
 const getDashboardConsumer = vi.mocked(ProducerServices.getDashboardConsumer)
+const originalAxiosAdapter = axiosInstance.defaults.adapter
 
 const copy = itPages.providerDashboardConsumerEServiceDetail
 const routeLabels = itShared.routeLabels
@@ -162,6 +169,10 @@ const renderApp = async (initialEntry: string) => {
                 <Route
                   path="/:language/erogazione/e-service/:eserviceId/:descriptorId"
                   element={<MonitoringEntryPoint />}
+                />
+                <Route
+                  path="/:language/erogazione/finalita"
+                  element={<ProviderPurposesListPage />}
                 />
                 <Route
                   path="/:language/erogazione/finalita/:purposeId"
@@ -283,10 +294,95 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
   })
 
   afterEach(() => {
+    axiosInstance.defaults.adapter = originalAxiosAdapter
     vi.unstubAllGlobals()
     vi.unstubAllEnvs()
     vi.restoreAllMocks()
   })
+
+  it.each(['dashboard', 'monitoring'] as const)(
+    'clicks the %s waiting CTA through the list to serialized HTTP params without losing labels',
+    async (origin) => {
+      const wireUrls: string[] = []
+      // Capture the dispatched request after interceptors, without backend or token access.
+      vi.stubGlobal('localStorage', { getItem: vi.fn(() => null) })
+      axiosInstance.defaults.adapter = async (config: InternalAxiosRequestConfig) => {
+        const uri = axiosInstance.getUri(config)
+        if (!uri.includes('/producers/purposes?')) {
+          throw new Error(`Unexpected HTTP request: ${uri}`)
+        }
+        wireUrls.push(uri)
+        return {
+          config,
+          status: 200,
+          statusText: 'OK',
+          headers: {},
+          data: {
+            results: [
+              createMockPurpose({
+                title: 'Waiting purpose from HTTP',
+                currentVersion: { state: 'WAITING_FOR_APPROVAL' },
+              }),
+            ],
+            pagination: { offset: 0, limit: 10, totalCount: 1 },
+          },
+        }
+      }
+      let resolveConsumers!: (value: {
+        results: (typeof LAZIO)[]
+        pagination: { offset: number; limit: number; totalCount: number }
+      }) => void
+      const consumers = new Promise<Parameters<typeof resolveConsumers>[0]>((resolve) => {
+        resolveConsumers = resolve
+      })
+      vi.spyOn(EServiceQueries, 'getConsumers').mockImplementation((params) =>
+        queryOptions({
+          queryKey: ['waiting-cta-consumers', params],
+          queryFn: () => consumers,
+        })
+      )
+      vi.spyOn(EServiceQueries, 'getProviderList').mockImplementation((params) =>
+        queryOptions({
+          queryKey: ['waiting-cta-eservices', params],
+          queryFn: async (): Promise<ProducerEServices> => ({
+            results: [{ ...ESERVICE, mode: 'DELIVER' as const, isTemplateInstance: false }],
+            pagination: { offset: 0, limit: 50, totalCount: 1 },
+          }),
+        })
+      )
+      mockUseJwt({ currentRoles: ['admin'], jwt: { organizationId: 'provider-id' } })
+      const path = origin === 'dashboard' ? dashboardPath : monitoringPath
+      const { user } = await renderApp(`${path(LAZIO.id)}?offset=24&limit=24`)
+      await user.click(await screen.findByRole('link', { name: copy.waitingApproval.action }))
+
+      expect(await screen.findByText('Waiting purpose from HTTP')).toBeInTheDocument()
+      expect(location()).toBe(
+        `/it/erogazione/finalita?eservicesIds=${ESERVICE.id}&consumersIds=${LAZIO.id}` +
+          '&states=WAITING_FOR_APPROVAL'
+      )
+      const expectedQuery =
+        `eservicesIds=${ESERVICE.id}&consumersIds=${LAZIO.id}` +
+        '&states=WAITING_FOR_APPROVAL&limit=10&offset=0&producersIds=provider-id'
+      expect(wireUrls.length).toBeGreaterThan(0)
+      expect(wireUrls.every((uri) => uri.split('?')[1] === expectedQuery)).toBe(true)
+
+      // Options are asynchronous; the selected UUID must become the human-readable label.
+      await act(async () => {
+        resolveConsumers({
+          results: [LAZIO],
+          pagination: { offset: 0, limit: 50, totalCount: 1 },
+        })
+      })
+      expect(await screen.findByText(LAZIO.name, { selector: 'span' })).toBeInTheDocument()
+      expect(await screen.findByText(ESERVICE.name)).toBeInTheDocument()
+      expect(
+        await screen.findByText(
+          itPurpose.list.filters.statusField.optionLabels.WAITING_FOR_APPROVAL
+        )
+      ).toBeInTheDocument()
+      expect(wireUrls.every((uri) => uri.split('?')[1] === expectedQuery)).toBe(true)
+    }
+  )
 
   describe('entry points and breadcrumbs', () => {
     it.each([

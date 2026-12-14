@@ -3,6 +3,7 @@ import { MIButton } from '@pagopa/mui-italia'
 import { useId } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Trans, useTranslation } from 'react-i18next'
+import { parseAsArrayOf, parseAsString } from 'nuqs'
 import { AuthHooks } from '@/api/auth'
 import { ProducerQueries } from '@/api/producer'
 import type { ProducerEServiceMonitoring } from '@/api/api.generatedTypes'
@@ -60,11 +61,19 @@ export function ProviderEServiceMonitoringTab({
     currentRoles.includes(role)
   )
 
-  // TODO: Enable these actions when purpose lists support version and request-type filters.
-  const unavailablePurposesAction = (text: string): CardDashboardAction => ({
+  const canViewPurposes = routes.PROVIDE_PURPOSE_LIST.authLevels.some((role) =>
+    currentRoles.includes(role)
+  )
+
+  const waitingPurposesAction = (text: string): CardDashboardAction => ({
     type: 'link',
     text,
-    disabled: true,
+    action: () =>
+      navigate('PROVIDE_PURPOSE_LIST', {
+        urlParams: {
+          states: parseAsArrayOf(parseAsString).serialize(['WAITING_FOR_APPROVAL']),
+        },
+      }),
   })
 
   const buildConsumptionCards = (data: ProducerEServiceMonitoring): MonitoringCard[] => [
@@ -108,9 +117,9 @@ export function ProviderEServiceMonitoringTab({
               },
             },
       action:
-        data.waitingForApprovalNewPurposes === 0
-          ? undefined
-          : unavailablePurposesAction(t('consumption.newPurposesCard.action')),
+        data.waitingForApprovalNewPurposes > 0 && canViewPurposes
+          ? waitingPurposesAction(t('consumption.newPurposesCard.action'))
+          : undefined,
     },
     {
       id: 'quotaChanges',
@@ -127,9 +136,9 @@ export function ProviderEServiceMonitoringTab({
               },
             },
       action:
-        data.waitingForApprovalQuotaChanges === 0
-          ? undefined
-          : unavailablePurposesAction(t('consumption.quotaChangesCard.action')),
+        data.waitingForApprovalQuotaChanges > 0 && canViewPurposes
+          ? waitingPurposesAction(t('consumption.quotaChangesCard.action'))
+          : undefined,
     },
   ]
 
