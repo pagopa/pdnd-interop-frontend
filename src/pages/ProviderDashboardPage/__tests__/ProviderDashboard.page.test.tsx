@@ -826,7 +826,7 @@ describe('ProviderDashboardPage tables', () => {
         .slice(0, 4)
         .map((cell) => cell.textContent)
     ).toEqual(['Nome e-service', 'Versione', 'Fruitori', 'Data di archiviazione'])
-    const button = screen.getByRole('button', { name: 'Vai a tutti i consumi previsti' })
+    const button = await screen.findByRole('button', { name: 'Vai a tutti i consumi previsti' })
     expect(button).toHaveAttribute('type', 'button')
     expect(button).toHaveClass('MuiButton-text', 'MuiButton-textPrimary', 'MuiButton-sizeMedium')
     expect(within(button).getByTestId('ArrowForwardIcon')).toBeInTheDocument()
@@ -842,7 +842,9 @@ describe('ProviderDashboardPage tables', () => {
         saturationResponse([saturationRow(1)])
       )
       await renderDashboard()
-      expect(screen.getByRole('button', { name: 'Vai a tutti i consumi previsti' })).toBeVisible()
+      expect(
+        await screen.findByRole('button', { name: 'Vai a tutti i consumi previsti' })
+      ).toBeVisible()
     }
   )
 
