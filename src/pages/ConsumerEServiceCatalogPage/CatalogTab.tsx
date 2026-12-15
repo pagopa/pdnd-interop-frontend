@@ -39,8 +39,8 @@ const producerCategoriesOptions: EServiceProducerCategory[] = [
 const eserviceModesOptions: (EServiceMode | 'ALL')[] = ['ALL', 'DELIVER', 'RECEIVE']
 
 const sortByOptions: EServiceSortBy[] = [
-  'CREATED_AT_ASC',
   'CREATED_AT_DESC',
+  'CREATED_AT_ASC',
   'NAME_ASC',
   'NAME_DESC',
   'RELEVANCE',
@@ -197,7 +197,7 @@ const CatalogTab: React.FC = () => {
 
   const sorting = useSorting(
     sortByOptions.map((sortBy) => ({ value: sortBy, label: tEservice(`sorting.${sortBy}`) })),
-    sortByOptions[1]
+    sortByOptions[0]
   )
 
   const { sortBy, onSortingChange } = sorting

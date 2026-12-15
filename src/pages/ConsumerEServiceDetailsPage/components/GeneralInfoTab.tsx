@@ -113,7 +113,6 @@ const EServiceInformationsSection = () => {
         <Stack spacing={2}>
           <InformationContainer
             label={t('sections.termsOfUse.fields.delegable.label')}
-            labelDescription={t('sections.termsOfUse.fields.delegable.description')}
             content={t(
               `sections.termsOfUse.fields.delegable.value.${descriptor.eservice.isConsumerDelegable ?? false}`
             )}
@@ -121,7 +120,6 @@ const EServiceInformationsSection = () => {
 
           <InformationContainer
             label={t('sections.termsOfUse.fields.dataAccessDelegable.label')}
-            labelDescription={t('sections.termsOfUse.fields.dataAccessDelegable.description')}
             content={t(
               `sections.termsOfUse.fields.dataAccessDelegable.value.${descriptor.eservice.isClientAccessDelegable ?? false}`
             )}
