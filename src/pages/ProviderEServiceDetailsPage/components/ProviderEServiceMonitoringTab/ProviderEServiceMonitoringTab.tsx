@@ -144,7 +144,7 @@ export function ProviderEServiceMonitoringTab({
 
   const buildVersionsCards = (data: ProducerEServiceMonitoring): MonitoringCard[] => {
     const { consumersByKind, consumersByVersion } = data
-    const [latest, second] = consumersByVersion.versions
+    const [latest, second, third] = consumersByVersion.versions
     const statuses: CardDashboardStatus[] = []
     if (latest) {
       statuses.push({
@@ -167,6 +167,13 @@ export function ProviderEServiceMonitoringTab({
         id: 'olderVersions',
         label: t('versions.byVersionCard.olderVersions'),
         count: consumersByVersion.olderVersionsConsumersCount,
+        color: theme.colors.warning[500],
+      })
+    } else if (third) {
+      statuses.push({
+        id: 'thirdVersion',
+        label: t('versions.byVersionCard.version', { version: third.version }),
+        count: third.consumersCount,
         color: theme.colors.warning[500],
       })
     }
