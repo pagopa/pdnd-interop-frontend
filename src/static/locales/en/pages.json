@@ -35,6 +35,7 @@
     "units": {
       "eservices": "total e-services",
       "requests": "requests",
+      "requestSingular": "request",
       "purposes": "purposes",
       "activeAgreements": "active requests",
       "purposesPerEservice": "purposes per e-service"

@@ -160,7 +160,13 @@ export default function ProviderDashboardPage() {
           ? { kind: 'empty', message: t('empty.pendingAgreements'), icon: 'success' }
           : {
               kind: 'metric',
-              metric: { value: dashboard.pendingAgreements, label: t('units.requests') },
+              metric: {
+                value: dashboard.pendingAgreements,
+                label:
+                  dashboard.pendingAgreements === 1
+                    ? t('units.requestSingular')
+                    : t('units.requests'),
+              },
             },
       action: dashboard.pendingAgreements === 0 ? undefined : agreementsAction,
     },

@@ -393,6 +393,7 @@ describe('ProviderDashboardPage', () => {
               units: [
                 'e-service totali',
                 'richieste',
+                'richiesta',
                 'finalità',
                 'richieste attive',
                 'finalità per e-service',
@@ -423,6 +424,7 @@ describe('ProviderDashboardPage', () => {
               units: [
                 'total e-services',
                 'requests',
+                'request',
                 'purposes',
                 'active requests',
                 'purposes per e-service',

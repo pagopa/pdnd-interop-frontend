@@ -36,6 +36,7 @@
     "units": {
       "eservices": "e-service totali",
       "requests": "richieste",
+      "requestSingular": "richiesta",
       "purposes": "finalit\u00e0",
       "activeAgreements": "richieste attive",
       "purposesPerEservice": "finalit\u00e0 per e-service"
