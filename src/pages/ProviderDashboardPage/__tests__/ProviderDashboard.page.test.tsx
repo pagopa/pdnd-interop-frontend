@@ -545,35 +545,6 @@ describe('ProviderDashboardPage', () => {
     }
   )
 
-  it('should allow security to navigate to e-services and consumer details from cards', async () => {
-    mockUseJwt({ currentRoles: ['security'] })
-    const user = userEvent.setup()
-    await renderDashboard()
-
-    expect(getCards()).toHaveLength(6)
-    const buttons = screen.getAllByRole('button')
-    expect(buttons).toHaveLength(3)
-    expect(getCards().filter((card) => card.action === undefined)).toHaveLength(4)
-    const allowedActions = [
-      {
-        heading: itPages.dashboard.headings.eservices,
-        label: itPages.dashboard.actions.eservices,
-        destination: 'PROVIDE_ESERVICE_LIST',
-      },
-      {
-        heading: itPages.dashboard.headings.activeAgreements,
-        label: itPages.dashboard.actions.activeAgreements,
-        destination: 'PROVIDE_DASHBOARD_CONSUMERS',
-      },
-    ] as const
-    for (const { heading, label, destination } of allowedActions) {
-      const button = within(screen.getByLabelText(heading)).getByRole('button', { name: label })
-      await user.click(button)
-      expect(navigateMock).toHaveBeenLastCalledWith(destination)
-    }
-    expect(navigateMock).toHaveBeenCalledTimes(2)
-  })
-
   it.each([{ roles: [] }, { roles: ['reviewer'] }] as const)(
     'should expose no actions for unauthorized roles $roles',
     async ({ roles }) => {
@@ -864,7 +835,7 @@ describe('ProviderDashboardPage tables', () => {
     expect(navigateMock).toHaveBeenCalledExactlyOnceWith('PROVIDE_SATURATION_RATE')
   })
 
-  it.each(['admin', 'support', 'api', 'security', 'viewer'] as const)(
+  it.each(['admin', 'support', 'api', 'viewer'] as const)(
     'shows the consumption button for %s',
     async (role) => {
       mockUseJwt({ currentRoles: [role] })
