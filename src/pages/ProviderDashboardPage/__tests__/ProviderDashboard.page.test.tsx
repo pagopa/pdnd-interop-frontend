@@ -539,7 +539,6 @@ describe('ProviderDashboardPage', () => {
           itPages.dashboard.actions.purposesAwaitingApproval,
           itPages.dashboard.actions.purposesReceived,
           itPages.dashboard.actions.activeAgreements,
-          itPages.dashboard.sections.thresholds.viewAll,
         ])
       )
     }
@@ -839,6 +838,9 @@ describe('ProviderDashboardPage tables', () => {
     'shows the consumption button for %s',
     async (role) => {
       mockUseJwt({ currentRoles: [role] })
+      vi.mocked(ProducerServices.getDashboardSaturation).mockResolvedValue(
+        saturationResponse([saturationRow(1)])
+      )
       await renderDashboard()
       expect(screen.getByRole('button', { name: 'Vai a tutti i consumi previsti' })).toBeVisible()
     }
@@ -846,7 +848,18 @@ describe('ProviderDashboardPage tables', () => {
 
   it('hides the consumption button without route access', async () => {
     mockUseJwt({ currentRoles: ['reviewer'] })
+    vi.mocked(ProducerServices.getDashboardSaturation).mockResolvedValue(
+      saturationResponse([saturationRow(1)])
+    )
     await renderDashboard()
+    expect(
+      screen.queryByRole('button', { name: 'Vai a tutti i consumi previsti' })
+    ).not.toBeInTheDocument()
+  })
+
+  it('hides the consumption button when there are no saturation rows', async () => {
+    await renderDashboard()
+    expect(await screen.findByText(thresholds.empty)).toBeVisible()
     expect(
       screen.queryByRole('button', { name: 'Vai a tutti i consumi previsti' })
     ).not.toBeInTheDocument()

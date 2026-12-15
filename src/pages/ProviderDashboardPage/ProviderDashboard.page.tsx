@@ -44,6 +44,7 @@ export default function ProviderDashboardPage() {
     placeholderData: keepPreviousData,
     throwOnError: false,
   })
+  const hasSaturationItems = (saturation.data?.results.length ?? 0) > 0
 
   const linkAction = (
     destination: DashboardDestination,
@@ -227,21 +228,22 @@ export default function ProviderDashboardPage() {
             isError={saturation.isError}
             onRetry={() => saturation.refetch()}
           />
-          {routes.PROVIDE_SATURATION_RATE.authLevels.some((role: UserProductRole) =>
-            currentRoles.includes(role)
-          ) && (
-            <Box sx={{ mt: 2 }}>
-              <MIButton
-                type="button"
-                variant="text"
-                color="primary"
-                endIcon={<ArrowForward />}
-                onClick={() => navigate('PROVIDE_SATURATION_RATE')}
-              >
-                {t('sections.thresholds.viewAll')}
-              </MIButton>
-            </Box>
-          )}
+          {hasSaturationItems &&
+            routes.PROVIDE_SATURATION_RATE.authLevels.some((role: UserProductRole) =>
+              currentRoles.includes(role)
+            ) && (
+              <Box sx={{ mt: 2 }}>
+                <MIButton
+                  type="button"
+                  variant="text"
+                  color="primary"
+                  endIcon={<ArrowForward />}
+                  onClick={() => navigate('PROVIDE_SATURATION_RATE')}
+                >
+                  {t('sections.thresholds.viewAll')}
+                </MIButton>
+              </Box>
+            )}
         </SectionContainer>
         <SectionContainer
           title={t('sections.archiving.title')}
