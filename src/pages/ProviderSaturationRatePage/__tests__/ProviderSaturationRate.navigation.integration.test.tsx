@@ -132,7 +132,7 @@ it.each([
     ).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'prova' })).not.toBeInTheDocument()
 
-    const breadcrumb = screen.getByRole('navigation')
+    const breadcrumb = screen.getByRole('navigation', { name: 'breadcrumbs' })
     const items = within(breadcrumb).getAllByRole('listitem')
     expect(items.map((item) => item.textContent)).toEqual([
       labels.PROVIDE,
