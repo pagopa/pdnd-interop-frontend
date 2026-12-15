@@ -302,25 +302,25 @@
               "fields": {
                 "interface": "File",
                 "responseTime": {
-                  "label": "Tempo massimo di elaborazione",
+                  "label": "Tempo massimo di risposta",
                   "value_one": "{{count}} secondo",
                   "value_other": "{{count}} secondi"
                 },
-                "maxResultSet": "Limite massimo di entità per risposta",
+                "maxResultSet": "Numero massimo di risultati per risposta",
                 "resourceAvailableTime": {
-                  "label": "Tempo disponibilità della risorsa",
+                  "label": "Durata di disponibilità del dato",
                   "value_one": "{{count}} secondo",
                   "value_other": "{{count}} secondi"
                 },
                 "confirmation": {
-                  "label": "Richiesta conferma di ricezione",
+                  "label": "Richiedi conferma di ricezione",
                   "value": {
                     "true": "Sì",
                     "false": "No"
                   }
                 },
                 "bulk": {
-                  "label": "Download a blocchi",
+                  "label": "Abilita download a blocchi",
                   "value": {
                     "true": "Sì",
                     "false": "No"
