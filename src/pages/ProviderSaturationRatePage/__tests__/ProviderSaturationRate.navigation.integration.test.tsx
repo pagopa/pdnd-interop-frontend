@@ -44,8 +44,19 @@ beforeEach(() => {
   })
   vi.spyOn(ProducerServices, 'getDashboardSaturation').mockResolvedValue({
     summary: { overThreshold: 0, nearThreshold: 0, total: 0 },
-    results: [],
-    pagination: { offset: 0, limit: 10, totalCount: 0 },
+    results: [
+      {
+        eservice: { id: 'eservice-1', name: 'E-service 1' },
+        descriptorId: 'descriptor-1',
+        version: '1',
+        activePurposesCount: 1,
+        approvedDailyCalls: 1000,
+        dailyCallsTotal: 2000,
+        percentage: 50,
+        waitingForApprovalDailyCalls: 0,
+      },
+    ],
+    pagination: { offset: 0, limit: 10, totalCount: 1 },
   })
   vi.spyOn(ProducerServices, 'getDashboardArchiving').mockResolvedValue({
     results: [],
