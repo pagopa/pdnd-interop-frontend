@@ -2,7 +2,7 @@ import { Link } from '@/router'
 import { Alert, AlertTitle, Typography } from '@mui/material'
 import { ButtonNaked } from '@pagopa/mui-italia'
 import React from 'react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 
 type TemplateBannerProps = {
   templateProducerName: string
@@ -34,10 +34,12 @@ const TemplateBanner: React.FC<TemplateBannerProps> = ({
         {t('title')}
       </AlertTitle>
       <Typography variant="body2">
-        {t('description', {
-          templateName: templateName,
-          templateProducerName: templateProducerName,
-        })}
+        <Trans components={{ 1: <strong /> }}>
+          {t('description', {
+            templateName: templateName,
+            templateProducerName: templateProducerName,
+          })}
+        </Trans>
       </Typography>
       <ButtonNaked
         component={Link}
