@@ -160,9 +160,7 @@ describe('provider e-service tabs with the real router and NuqsAdapter', () => {
     await screen.findByRole('tab', { name: 'tabs.eserviceDetails' })
     expect(screen.queryByRole('tab', { name: 'tabs.monitoring' })).not.toBeInTheDocument()
     expectSelectedTab('tabs.eserviceDetails')
-    await waitFor(() =>
-      expect(window.location.search).toBe('?tab=eserviceDetails&filter=active')
-    )
+    await waitFor(() => expect(window.location.search).toBe('?tab=eserviceDetails&filter=active'))
     expect(ProducerServices.getEServiceMonitoring).not.toHaveBeenCalled()
   })
 
