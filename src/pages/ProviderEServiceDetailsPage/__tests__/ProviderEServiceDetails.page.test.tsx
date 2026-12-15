@@ -35,6 +35,9 @@ vi.mock('@/components/layout/containers/NewPageContainer', () => ({
 }))
 
 vi.mock('@/router', () => ({
+  routes: {
+    PROVIDE_DASHBOARD: { authLevels: ['admin', 'support', 'api', 'viewer'] },
+  },
   useParams: () => ({ eserviceId: 'eservice-id', descriptorId: 'descriptor-id' }),
   useNavigate: () => mockedNavigate,
 }))
@@ -122,7 +125,7 @@ function renderPage(search = '') {
 describe('ProviderEServiceDetailsPage', () => {
   beforeEach(() => {
     flags.producerDashboard = true
-    mockUseJwt()
+    mockUseJwt({ currentRoles: ['admin'] })
     mockedGetDescriptorProvider.mockReturnValue({ queryKey: ['EServiceGetDescriptorProvider'] })
     mockedUseQuery.mockReturnValue({
       data: {
@@ -173,7 +176,7 @@ describe('ProviderEServiceDetailsPage', () => {
   })
 
   it('shows the keychain tab and wires the view-keychains action for support users', () => {
-    mockUseJwt({ isAdmin: false, isSupport: true })
+    mockUseJwt({ isAdmin: false, isSupport: true, currentRoles: ['support'] })
 
     renderPage()
 
@@ -183,7 +186,7 @@ describe('ProviderEServiceDetailsPage', () => {
   })
 
   it('shows the keychain tab and wires the view-keychains action for security operators', () => {
-    mockUseJwt({ isAdmin: false, isOperatorSecurity: true })
+    mockUseJwt({ isAdmin: false, isOperatorSecurity: true, currentRoles: ['security'] })
 
     renderPage()
 
@@ -193,9 +196,9 @@ describe('ProviderEServiceDetailsPage', () => {
   })
 
   it.each([
-    ['admin', {}],
-    ['support', { isAdmin: false, isSupport: true }],
-    ['security operator', { isAdmin: false, isOperatorSecurity: true }],
+    ['admin', { currentRoles: ['admin'] }],
+    ['support', { isAdmin: false, isSupport: true, currentRoles: ['support'] }],
+    ['security operator', { isAdmin: false, isOperatorSecurity: true, currentRoles: ['security'] }],
   ])('preserves an authorized keychains deep link for %s users', (_, jwt) => {
     mockUseJwt(jwt)
 
@@ -212,7 +215,7 @@ describe('ProviderEServiceDetailsPage', () => {
   })
 
   it('hides the keychain tab and view-keychains action from API operators', () => {
-    mockUseJwt({ isAdmin: false, isOperatorAPI: true })
+    mockUseJwt({ isAdmin: false, isOperatorAPI: true, currentRoles: ['api'] })
 
     renderPage()
 
@@ -223,7 +226,7 @@ describe('ProviderEServiceDetailsPage', () => {
   })
 
   it('normalizes the keychains tab URL for API operators', async () => {
-    mockUseJwt({ isAdmin: false, isOperatorAPI: true })
+    mockUseJwt({ isAdmin: false, isOperatorAPI: true, currentRoles: ['api'] })
 
     const { onUrlUpdate } = renderPage('?tab=keychains')
 
@@ -235,7 +238,7 @@ describe('ProviderEServiceDetailsPage', () => {
   })
 
   it('shows details and monitoring tabs but hides keychains for viewer users', () => {
-    mockUseJwt({ isAdmin: false, isViewer: true })
+    mockUseJwt({ isAdmin: false, isViewer: true, currentRoles: ['viewer'] })
 
     renderPage()
 
@@ -252,11 +255,10 @@ describe('ProviderEServiceDetailsPage', () => {
   })
 
   it.each([
-    ['admin', {}],
-    ['support', { isAdmin: false, isSupport: true }],
-    ['API operator', { isAdmin: false, isOperatorAPI: true }],
-    ['security operator', { isAdmin: false, isOperatorSecurity: true }],
-    ['viewer', { isAdmin: false, isViewer: true }],
+    ['admin', { currentRoles: ['admin'] }],
+    ['support', { isAdmin: false, isSupport: true, currentRoles: ['support'] }],
+    ['API operator', { isAdmin: false, isOperatorAPI: true, currentRoles: ['api'] }],
+    ['viewer', { isAdmin: false, isViewer: true, currentRoles: ['viewer'] }],
   ])('opens the monitoring tab from ?tab=monitoring for %s users', (_, jwt) => {
     mockUseJwt(jwt)
 
@@ -270,6 +272,21 @@ describe('ProviderEServiceDetailsPage', () => {
     expect(screen.queryByTestId('eservice-details-tab')).not.toBeInTheDocument()
     // The testing adapter reads its own searchParams, not the unrelated memory router.
     expect(onUrlUpdate).not.toHaveBeenCalled()
+  })
+
+  it('normalizes the monitoring deep link for security operators', async () => {
+    mockUseJwt({ isAdmin: false, isOperatorSecurity: true, currentRoles: ['security'] })
+
+    const { onUrlUpdate } = renderPage('?tab=monitoring&filter=active')
+
+    expect(screen.queryByRole('tab', { name: 'tabs.monitoring' })).not.toBeInTheDocument()
+    expect(screen.getByTestId('eservice-details-tab')).toBeInTheDocument()
+    await waitFor(() =>
+      expect(Object.fromEntries(onUrlUpdate.mock.lastCall?.[0].searchParams ?? [])).toEqual({
+        tab: 'eserviceDetails',
+        filter: 'active',
+      })
+    )
   })
 
   it('writes the selected tab, clears tab-specific filters and preserves unrelated query params', async () => {
@@ -329,7 +346,7 @@ describe('ProviderEServiceDetailsPage', () => {
   )
 
   it('keeps normalizing the keychains tab for viewer users', async () => {
-    mockUseJwt({ isAdmin: false, isViewer: true })
+    mockUseJwt({ isAdmin: false, isViewer: true, currentRoles: ['viewer'] })
 
     const { onUrlUpdate } = renderPage('?tab=keychains&filter=active')
 
