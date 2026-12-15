@@ -132,7 +132,10 @@ export function ProviderEServiceMonitoringTab({
               kind: 'metric',
               metric: {
                 value: data.waitingForApprovalQuotaChanges,
-                label: t('consumption.quotaChangesCard.unit'),
+                label:
+                  data.waitingForApprovalQuotaChanges === 1
+                    ? t('consumption.quotaChangesCard.unitSingular')
+                    : t('consumption.quotaChangesCard.unit'),
               },
             },
       action:
