@@ -29,10 +29,6 @@ export default function ProviderDashboardPage() {
   const navigate = useNavigate()
   const { currentRoles } = AuthHooks.useJwt()
   const { data: dashboard } = useSuspenseQuery(ProducerQueries.getDashboard())
-  const { data: consumers } = useSuspenseQuery({
-    ...ProducerQueries.getDashboardConsumers({ offset: 0, limit: 1 }),
-    refetchInterval: 60_000,
-  })
 
   const saturation = useQuery({
     ...ProducerQueries.getDashboardSaturation({
@@ -168,17 +164,21 @@ export default function ProviderDashboardPage() {
     {
       id: 'activeAgreements',
       heading:
-        consumers.totalConsumers === 0
+        dashboard.consumersWithActiveOrSuspendedAgreements === 0
           ? t('empty.consumersHeading')
           : t('headings.activeAgreements'),
       content:
-        consumers.totalConsumers === 0
+        dashboard.consumersWithActiveOrSuspendedAgreements === 0
           ? { kind: 'empty', message: t('empty.consumers') }
           : {
               kind: 'metric',
-              metric: { value: consumers.totalConsumers, label: t('units.consumers') },
+              metric: {
+                value: dashboard.consumersWithActiveOrSuspendedAgreements,
+                label: t('units.consumers'),
+              },
             },
-      action: consumers.totalConsumers === 0 ? undefined : consumersAction,
+      action:
+        dashboard.consumersWithActiveOrSuspendedAgreements === 0 ? undefined : consumersAction,
     },
     {
       id: 'agreementsAndPurposes',
