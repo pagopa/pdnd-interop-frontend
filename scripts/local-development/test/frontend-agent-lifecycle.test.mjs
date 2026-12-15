@@ -3,7 +3,8 @@ import { expect, it, vi } from 'vitest'
 import { execFile, spawn } from 'node:child_process'
 import { EventEmitter } from 'node:events'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { tmpdir } from './tmpdir.mjs'
+import { itLinux } from './platform.mjs'
 import { basename, join } from 'node:path'
 import { setTimeout as pause } from 'node:timers/promises'
 import { promisify } from 'node:util'
@@ -128,7 +129,7 @@ it('closes a listener that finishes opening after shutdown and handles both sign
   expect(request).not.toHaveBeenCalled()
 })
 
-it.each(['install', 'smoke'])(
+itLinux.each(['install', 'smoke'])(
   'cancels %s on SIGTERM, stops Vite and releases its kernel lock',
   async (command) => {
     const root = await mkdtemp(join(tmpdir(), 'interop-frontend-cancel-'))
@@ -348,7 +349,7 @@ it.skip.each(['install', 'start', 'smoke', 'browser'])(
   }
 )
 
-it('does not spawn Vite after a disconnected start resumes its pending port check', async () => {
+itLinux('does not spawn Vite after a disconnected start resumes its pending port check', async () => {
   const root = await mkdtemp(join(tmpdir(), 'interop-frontend-disconnect-before-start-'))
   let releasePort
   const portChecked = vi.fn(
@@ -385,7 +386,7 @@ it('does not spawn Vite after a disconnected start resumes its pending port chec
   }
 })
 
-it.each(['cancelled', 'successful'])(
+itLinux.each(['cancelled', 'successful'])(
   'keeps the lifecycle lock after a %s launcher exits until its TERM-resistant descendant stops',
   async (completion) => {
     const cancelled = completion === 'cancelled'

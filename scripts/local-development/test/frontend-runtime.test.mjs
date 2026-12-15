@@ -4,7 +4,8 @@ import { EventEmitter } from 'node:events'
 import { spawn } from 'node:child_process'
 import { mkdtemp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:net'
-import { tmpdir } from 'node:os'
+import { tmpdir } from './tmpdir.mjs'
+import { itLinux } from './platform.mjs'
 import { join } from 'node:path'
 import { createFrontendRuntime } from '../frontend-runtime.mjs'
 
@@ -282,7 +283,7 @@ async function processFixture({
   }
 }
 
-it('waits for the owned frontend descendant when its launcher exits during startup', async () => {
+itLinux('waits for the owned frontend descendant when its launcher exits during startup', async () => {
   let ownershipDeferred = false
   const probe = vi.fn(async (...args) => {
     const leader = setup.leaders[0]
@@ -321,7 +322,7 @@ it('waits for the owned frontend descendant when its launcher exits during start
   }
 })
 
-it('stops the live owned child while its exited group leader remains a zombie', async () => {
+itLinux('stops the live owned child while its exited group leader remains a zombie', async () => {
   const { root, runtime, environment, childFile, leaderSource, port } = await processFixture()
   const leaderFile = join(root, 'leader.json')
   const supervisorSource = [
@@ -389,7 +390,7 @@ it('stops the live owned child while its exited group leader remains a zombie', 
   }
 }, 10_000)
 
-it.each([false, true])(
+itLinux.each([false, true])(
   'stops and restarts the owned Vite child after its group leader exits (ignores TERM=%s)',
   async (ignoreTerm) => {
     const { runtime, leaders, spawnProcess, port, childFile, cleanup } = await processFixture({
@@ -475,7 +476,7 @@ it('keeps the selected token and identity in frontend files with private permiss
   expect(await runtime.identity()).toEqual({ tenantKey: 'comune', userKey: 'reviewer' })
 })
 
-it('records accepted lifecycle outcomes before releasing its lock', async () => {
+itLinux('records accepted lifecycle outcomes before releasing its lock', async () => {
   const { runtime } = await fixture()
   await runtime.exclusive(() => runtime.start('dev'))
   expect(await runtime.startup()).toEqual({ state: 'passed', phases: [] })
@@ -493,7 +494,7 @@ it('records accepted lifecycle outcomes before releasing its lock', async () => 
   })
 })
 
-it.each([
+itLinux.each([
   { check: 'smoke', script: 'smoke.sh' },
   { check: 'browserChecks', script: 'run-e2e.sh' },
 ])(
@@ -524,7 +525,7 @@ it.each([
   }
 )
 
-it('stops Vite on shutdown while a cancelled check is still cleaning up', async () => {
+itLinux('stops Vite on shutdown while a cancelled check is still cleaning up', async () => {
   let release
   const wait = vi.fn(async () => {})
   wait.mockImplementationOnce(
@@ -567,7 +568,7 @@ it('stops Vite on shutdown while a cancelled check is still cleaning up', async 
   }
 })
 
-it('rejects overlapping lifecycle commands, recovers a stale claim and releases its lock on failure', async () => {
+itLinux('rejects overlapping lifecycle commands, recovers a stale claim and releases its lock on failure', async () => {
   const { root, runtime } = await fixture()
   let finish
   let entered
@@ -603,7 +604,7 @@ it('rejects overlapping lifecycle commands, recovers a stale claim and releases 
   await expect(runtime.exclusive(async () => 'recovered')).resolves.toBe('recovered')
 })
 
-it('allows only one concurrent command when a stale lock file exists', async () => {
+itLinux('allows only one concurrent command when a stale lock file exists', async () => {
   const { root, runtime } = await fixture()
   const stateRoot = join(root, '.local-development/frontend')
   await mkdir(stateRoot, { recursive: true })
@@ -635,7 +636,7 @@ it('allows only one concurrent command when a stale lock file exists', async () 
   expect(outcomes).toContain('Another frontend lifecycle command is running')
 })
 
-it('does not let a completed command signal cancel a later command', async () => {
+itLinux('does not let a completed command signal cancel a later command', async () => {
   const { runtime, signal } = await fixture()
   const previous = new AbortController()
   await runtime.exclusive(() => runtime.start('dev'), { signal: previous.signal })

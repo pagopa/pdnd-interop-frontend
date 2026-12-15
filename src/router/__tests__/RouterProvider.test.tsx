@@ -58,6 +58,11 @@ const sessionToken = `header.${btoa(
 let disposeRouter: (() => void) | undefined
 let clearQueryClient: (() => void) | undefined
 
+// The first import of the whole application is slow on a cold transform cache: pay it here, outside the test timeout.
+beforeAll(async () => {
+  await import('@/App')
+}, 120_000)
+
 beforeEach(() => {
   vi.resetModules()
   vi.clearAllMocks()
