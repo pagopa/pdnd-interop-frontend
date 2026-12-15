@@ -354,13 +354,13 @@
         "description": "This feature guides you through the risk analysis process by providing annotations, supporting documents, and some pre-filled responses. The streamlined template is made available for reuse by other organizations and can be used without restrictions.",
         "filters": {
           "name": {
-            "label": "Template name"
+            "label": "Search by purpose template name"
           },
           "creator": {
-            "label": "Creator name"
+            "label": "Search by creator name"
           },
           "recipient": {
-            "label": "Recipient",
+            "label": "Recipient entity",
             "options": {
               "PA": "Public administrations",
               "PRIVATE": "Public service providers, publicly controlled companies, private individuals"
