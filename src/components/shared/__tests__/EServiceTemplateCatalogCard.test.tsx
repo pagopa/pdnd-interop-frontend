@@ -13,22 +13,16 @@ describe('Checks CatalogCard button', () => {
     const eserviceTemplateMock = createMockCatalogEServiceTemplate()
     const { history, ...screen } = renderWithApplicationContext(
       <EServiceTemplateCatalogCard
-        description={eserviceTemplateMock.description}
-        producerName={eserviceTemplateMock.creator.name}
+        template={eserviceTemplateMock}
         prefetchFn={() => {}}
-        title={eserviceTemplateMock.name}
         avatarURL={`${AVATAR_BASEPATH}/institutions/${eserviceTemplateMock.creator.selfcareId}/logo.png`}
-        params={{
-          eServiceTemplateId: eserviceTemplateMock.id,
-          eServiceTemplateVersionId: eserviceTemplateMock.publishedVersion.id as string,
-        }}
       />,
       {
         withRouterContext: true,
         withReactQueryContext: true,
       }
     )
-    const inspectLink = screen.getByRole('link', { name: 'actions.inspect' })
+    const inspectLink = screen.getByRole('link', { name: 'list.actions.goToTemplate' })
     expect(history.location.pathname).toEqual('/')
     await user.click(inspectLink)
     expect(history.location.pathname).toBe(

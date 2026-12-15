@@ -16,11 +16,19 @@
         "generalInformationTitle": "Informazioni generali",
         "nameAndDescription": {
           "title": "Nome, descrizione e destinatari",
-          "nameField": { "label": "Nome del template" },
-          "descriptionField": { "label": "Descrizione del template" },
-          "targetField": { "label": "A chi è rivolto il template" }
+          "nameField": {
+            "label": "Nome del template"
+          },
+          "descriptionField": {
+            "label": "Descrizione del template"
+          },
+          "targetField": {
+            "label": "A chi è rivolto il template"
+          }
         },
-        "versionSection": { "title": "Versione" },
+        "versionSection": {
+          "title": "Versione"
+        },
         "updateMetadataDrawer": {
           "title": "Modifica nome, descrizione e destinatari",
           "description": "Qui puoi aggiornare il nome, la descrizione e i destinatari del template e-service. Per scegliere nomi chiari e rendere gli e-service facili da trovare, consulta le <1>linee guida</1>",
@@ -192,6 +200,9 @@
     }
   },
   "list": {
+    "actions": {
+      "goToTemplate": "Vai al template"
+    },
     "filters": {
       "nameField": {
         "label": "Cerca per nome"
