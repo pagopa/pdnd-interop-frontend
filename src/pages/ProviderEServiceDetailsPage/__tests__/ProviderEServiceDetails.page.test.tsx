@@ -196,9 +196,12 @@ describe('ProviderEServiceDetailsPage', () => {
   })
 
   it.each([
-    ['admin', { currentRoles: ['admin'] }],
-    ['support', { isAdmin: false, isSupport: true, currentRoles: ['support'] }],
-    ['security operator', { isAdmin: false, isOperatorSecurity: true, currentRoles: ['security'] }],
+    ['admin', { currentRoles: ['admin' as const] }],
+    ['support', { isAdmin: false, isSupport: true, currentRoles: ['support' as const] }],
+    [
+      'security operator',
+      { isAdmin: false, isOperatorSecurity: true, currentRoles: ['security' as const] },
+    ],
   ])('preserves an authorized keychains deep link for %s users', (_, jwt) => {
     mockUseJwt(jwt)
 
@@ -255,10 +258,10 @@ describe('ProviderEServiceDetailsPage', () => {
   })
 
   it.each([
-    ['admin', { currentRoles: ['admin'] }],
-    ['support', { isAdmin: false, isSupport: true, currentRoles: ['support'] }],
-    ['API operator', { isAdmin: false, isOperatorAPI: true, currentRoles: ['api'] }],
-    ['viewer', { isAdmin: false, isViewer: true, currentRoles: ['viewer'] }],
+    ['admin', { currentRoles: ['admin' as const] }],
+    ['support', { isAdmin: false, isSupport: true, currentRoles: ['support' as const] }],
+    ['API operator', { isAdmin: false, isOperatorAPI: true, currentRoles: ['api' as const] }],
+    ['viewer', { isAdmin: false, isViewer: true, currentRoles: ['viewer' as const] }],
   ])('opens the monitoring tab from ?tab=monitoring for %s users', (_, jwt) => {
     mockUseJwt(jwt)
 
