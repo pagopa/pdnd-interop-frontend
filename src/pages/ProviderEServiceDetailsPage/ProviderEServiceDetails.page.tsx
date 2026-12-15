@@ -1,7 +1,7 @@
 import React from 'react'
 import { FEATURE_FLAG_PRODUCER_DASHBOARD } from '@/config/env'
 import { EServiceQueries } from '@/api/eservice'
-import { useParams } from '@/router'
+import { routes, useParams } from '@/router'
 import { useMarkNotificationsAsRead } from '@/hooks/useMarkNotificationsAsRead'
 import { Tab } from '@mui/material'
 import { useGetProviderEServiceActions } from '@/hooks/useGetProviderEServiceActions'
@@ -31,20 +31,22 @@ import {
 const ProviderEServiceDetailsPage: React.FC = () => {
   const { t } = useTranslation('eservice', { keyPrefix: 'read' })
   const { eserviceId, descriptorId } = useParams<'PROVIDE_ESERVICE_MANAGE'>()
-  const { isAdmin, isSupport, isOperatorSecurity, isViewer } = AuthHooks.useJwt()
+  const { currentRoles, isAdmin, isSupport, isOperatorSecurity, isViewer } = AuthHooks.useJwt()
 
   const { activeTab, updateActiveTab } = useActiveTab('eserviceDetails')
   const canViewKeychains = isAdmin || isSupport || isOperatorSecurity
-  // Monitoring is available to every role of this route (viewer included); keychains keep their
-  // existing role restriction. Unknown or unauthorized `?tab=` values fall back to the details.
+  const canViewMonitoring =
+    FEATURE_FLAG_PRODUCER_DASHBOARD &&
+    routes.PROVIDE_DASHBOARD.authLevels.some((role) => currentRoles.includes(role))
   const availableTabs = React.useMemo(
     () => [
       'eserviceDetails',
-      ...(FEATURE_FLAG_PRODUCER_DASHBOARD ? [PROVIDER_ESERVICE_MONITORING_TAB] : []),
+      ...(canViewMonitoring ? [PROVIDER_ESERVICE_MONITORING_TAB] : []),
       ...(canViewKeychains ? ['keychains'] : []),
     ],
-    [canViewKeychains]
+    [canViewKeychains, canViewMonitoring]
   )
+  // Unknown or unauthorized `?tab=` values fall back to the details.
   const isActiveTabAvailable = availableTabs.includes(activeTab)
   const selectedTab = isActiveTabAvailable ? activeTab : 'eserviceDetails'
   const { openDialog } = useDialog()
@@ -167,7 +169,7 @@ const ProviderEServiceDetailsPage: React.FC = () => {
         <TabList onChange={updateActiveTab} aria-label={t('tabs.ariaLabel')} variant="fullWidth">
           <Tab label={t('tabs.eserviceDetails')} value="eserviceDetails" />
           {canViewKeychains && <Tab label={t('tabs.keychain')} value="keychains" />}
-          {FEATURE_FLAG_PRODUCER_DASHBOARD && (
+          {canViewMonitoring && (
             <Tab label={t('tabs.monitoring')} value={PROVIDER_ESERVICE_MONITORING_TAB} />
           )}
         </TabList>
@@ -182,7 +184,7 @@ const ProviderEServiceDetailsPage: React.FC = () => {
           </TabPanel>
         )}
 
-        {FEATURE_FLAG_PRODUCER_DASHBOARD && (
+        {canViewMonitoring && (
           <TabPanel value={PROVIDER_ESERVICE_MONITORING_TAB}>
             <ProviderEServiceMonitoringTab
               eserviceName={descriptor?.eservice.name}
