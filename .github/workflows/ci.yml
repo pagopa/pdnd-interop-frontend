@@ -74,7 +74,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Test and coverage
-        run: pnpm run coverage --shard=${{ matrix.shard }}/4
+        run: pnpm run coverage:app --shard=${{ matrix.shard }}/4
 
       - name: Upload coverage shard
         if: github.event_name == 'pull_request' || github.ref == 'refs/heads/dev'

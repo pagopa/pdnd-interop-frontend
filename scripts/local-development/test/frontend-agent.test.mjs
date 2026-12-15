@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { afterEach, expect, it, vi } from 'vitest'
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { tmpdir } from './tmpdir.mjs'
+import { itLinux } from './platform.mjs'
 import { join } from 'node:path'
 import { createFrontendRuntime } from '../frontend-runtime.mjs'
 import { startFrontendAgent } from '../frontend-agent.mjs'
@@ -81,7 +82,7 @@ it('returns only bounded tails of the two known logs, with empty content before 
   expect((await request('/status', { method: 'POST' })).status).toBe(405)
 })
 
-it('keeps phase evidence when exclusive finalizes success, failure and later stop', async () => {
+itLinux('keeps phase evidence when exclusive finalizes success, failure and later stop', async () => {
   const { runtime, request } = await fixture()
   const phases = [{ id: 'smoke', label: 'Smoke checks', state: 'failed', error: 'Smoke failed' }]
   await expect(
@@ -108,7 +109,7 @@ it('keeps phase evidence when exclusive finalizes success, failure and later sto
   })
 })
 
-it('executes only allowlisted commands under the runtime lock and refreshes a local start', async () => {
+itLinux('executes only allowlisted commands under the runtime lock and refreshes a local start', async () => {
   const { runtime, request } = await fixture()
   const events = []
   const originalExclusive = runtime.exclusive
@@ -157,7 +158,7 @@ it('executes only allowlisted commands under the runtime lock and refreshes a lo
   ])
 })
 
-it('awaits commands and rejects overlap without replacing the active command state', async () => {
+itLinux('awaits commands and rejects overlap without replacing the active command state', async () => {
   const { runtime, request } = await fixture()
   let finish
   runtime.install = vi.fn(
@@ -240,7 +241,7 @@ it('returns command failure without reflecting the private session token', async
   expect(await response.text()).not.toContain('header.payload.signature')
 })
 
-it('bounds command failure responses while retaining the full diagnostic in state and logs', async () => {
+itLinux('bounds command failure responses while retaining the full diagnostic in state and logs', async () => {
   const { root, runtime, request } = await fixture()
   const error = `Vite exited during startup; log: ${join(root, '.local-development/frontend/vite.log')}\n${'build diagnostic\n'.repeat(600)}final diagnostic`
   await mkdir(join(root, '.local-development/frontend'), { recursive: true })

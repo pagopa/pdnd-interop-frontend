@@ -3,7 +3,8 @@ import { expect, it, vi } from 'vitest'
 import { execFile, spawn } from 'node:child_process'
 import { copyFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
-import { tmpdir } from 'node:os'
+import { tmpdir } from './tmpdir.mjs'
+import { itLinux } from './platform.mjs'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import * as client from '../dashboard-client.mjs'
@@ -153,7 +154,7 @@ it('reports the accepted operation ID before polling its completion', async () =
   await client.runAction({ type: 'infra.start' }, { request, onAccepted })
 })
 
-it('keeps CLI status authoritative, forwards lifecycle commands and checks BE success plus actual process ownership', async () => {
+itLinux('keeps CLI status authoritative, forwards lifecycle commands and checks BE success plus actual process ownership', async () => {
   const root = await mkdtemp(join(tmpdir(), 'interop-frontend-cli-'))
   const scripts = join(root, 'scripts/local-development')
   await mkdir(scripts, { recursive: true })

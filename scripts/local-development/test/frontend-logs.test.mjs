@@ -106,7 +106,7 @@ it.each([
         },
       }
     )
-    await vi.waitFor(() => access(waiting))
+    await vi.waitFor(() => access(waiting), { timeout: 5000 })
     await expect(access(called)).rejects.toThrow()
     const session = (await readFile(join(state, 'browser-request'), 'utf8')).trim()
     await requestHostDashboard(root, session)

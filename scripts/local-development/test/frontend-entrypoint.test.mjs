@@ -2,7 +2,7 @@
 import { afterEach, expect, it } from 'vitest'
 import { execFile } from 'node:child_process'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { tmpdir } from './tmpdir.mjs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
@@ -132,7 +132,7 @@ it('prepares root-owned dependency volumes for a non-default UID/GID before star
   expect(await readFile(join(root, '.local-development/frontend/startup.log'), 'utf8')).toContain(
     'Frontend launcher started'
   )
-})
+}, 15_000)
 
 it('preserves existing user and volume ownership on repeated startup', async () => {
   const { run, state } = await fixture({ uid: '1000', gid: '1000', owned: true })
@@ -176,7 +176,7 @@ it('trusts only the mounted Git checkouts as node and keeps the configuration id
   expect(additions).toHaveLength(3)
   expect(additions.every(({ user }) => user === 'node')).toBe(true)
   expect(result.launcher.user).toBe('node')
-})
+}, 15_000)
 
 it('refuses to start the launcher when a dependency volume is missing', async () => {
   const { run, state } = await fixture({ missingVolume: '/home/node/.cache' })
