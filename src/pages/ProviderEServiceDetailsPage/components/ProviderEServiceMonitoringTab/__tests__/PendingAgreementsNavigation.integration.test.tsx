@@ -78,7 +78,7 @@ describe('monitoring pending requests navigation', () => {
       role: 'viewer',
     },
   ] as const)(
-    'passes only waiting from $cardKey in $language ($role) to the purposes HTTP request',
+    'passes the e-service and waiting filters from $cardKey in $language ($role) to the purposes HTTP request',
     async ({ language, eservice, purpose, cardKey, role }) => {
       const organizationId = '30000000-0000-4000-8000-000000000001'
       mockUseJwt({ currentRoles: [role], jwt: { organizationId } })
@@ -134,7 +134,8 @@ describe('monitoring pending requests navigation', () => {
       await waitFor(() => {
         expect(window.location.pathname).toBe(`/${language}/erogazione/finalita`)
         const search = new URLSearchParams(window.location.search)
-        expect([...search.keys()]).toEqual(['states'])
+        expect([...search.keys()].sort()).toEqual(['eservicesIds', 'states'])
+        expect(search.get('eservicesIds')).toBe(ESERVICE_ID)
         expect(search.get('states')).toBe('WAITING_FOR_APPROVAL')
         expect(http.mock.calls.some(([url]) => String(url).endsWith('/producers/purposes'))).toBe(
           true
@@ -151,12 +152,14 @@ describe('monitoring pending requests navigation', () => {
           producersIds: [organizationId],
           q: undefined,
           consumersIds: undefined,
-          eservicesIds: undefined,
+          eservicesIds: [ESERVICE_ID],
         })
         const requestSearch = new URL(axiosInstance.getUri({ ...config, url }), 'http://localhost')
           .searchParams
+        expect(requestSearch.get('eservicesIds')).toBe(ESERVICE_ID)
         expect(requestSearch.get('states')).toBe('WAITING_FOR_APPROVAL')
         expect([...requestSearch.keys()].sort()).toEqual([
+          'eservicesIds',
           'limit',
           'offset',
           'producersIds',
