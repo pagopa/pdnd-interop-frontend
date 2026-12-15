@@ -97,9 +97,7 @@ describe('ConsumerPurposesListPage table', () => {
     renderPage()
 
     await waitFor(() =>
-      expect(spy).toHaveBeenLastCalledWith(
-        expect.objectContaining({ limit: 10, offset: 0 })
-      )
+      expect(spy).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 10, offset: 0 }))
     )
   })
 
