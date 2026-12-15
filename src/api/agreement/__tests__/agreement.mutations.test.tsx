@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ConfirmationDialogMeta } from '@tanstack/react-query'
 import { AgreementMutations } from '../agreement.mutations'
 import { apiGuideLink } from '@/config/constants'
+import SendIcon from '@mui/icons-material/Send'
 
 vi.mock('../agreement.services', () => ({
   AgreementServices: {
@@ -74,6 +75,8 @@ describe('AgreementMutations', () => {
             href: apiGuideLink,
           },
           checkbox: 'confirmDialog.asyncExchange.checkbox',
+          proceedLabel: 'confirmDialog.asyncExchange.proceedLabel',
+          proceedIcon: SendIcon,
         })
       )
     })

@@ -70,6 +70,10 @@ export const DialogCreateAgreement: React.FC<DialogCreateAgreementProps> = ({
     consumerId !== descriptor?.eservice.producer.id &&
     !hasTenantCertifiedAttributes
 
+  // The delegator lacks the certified attributes: a different action label is expected in this scenario
+  const isMissingAttributesDelegated =
+    hasMissingAttributes && hasTenantCertifiedAttributes === false && consumerId !== tenantId
+
   // The error is shown only after the user tries to confirm with a consumer lacking the attributes
   const error = hasMissingAttributes && attemptedConsumerId === consumerId
 
@@ -160,7 +164,9 @@ export const DialogCreateAgreement: React.FC<DialogCreateAgreementProps> = ({
       }
       open
       primaryAction={{
-        label: t('actions.confirm'),
+        label: isMissingAttributesDelegated
+          ? t('actions.confirmMissingAttributes')
+          : t('actions.confirm'),
         onClick: onSubmit,
         color: error ? 'error' : 'primary',
         disabled:

@@ -1,3 +1,4 @@
+import type { ElementType } from 'react'
 import { useDialogStore, useLoadingOverlayStore, useToastNotificationStore } from '@/stores'
 import { useErrorDataStore } from '@/stores/error-data.store'
 import { clearExponentialInterval, setExponentialInterval } from '@/utils/common.utils'
@@ -98,6 +99,7 @@ const resolveMeta = (query: {
       description,
       descriptionLink: confirmationDialog.descriptionLink,
       proceedLabel: confirmationDialog.proceedLabel,
+      proceedIcon: confirmationDialog.proceedIcon,
       checkbox: confirmationDialog.checkbox,
     }
   }
@@ -123,6 +125,7 @@ const waitForUserConfirmation = (confirmationDialog: {
   description?: string
   descriptionLink?: DialogDescriptionLink
   proceedLabel?: string
+  proceedIcon?: ElementType
   checkbox?: string
 }) => {
   return new Promise((resolve) => {
@@ -132,6 +135,7 @@ const waitForUserConfirmation = (confirmationDialog: {
       description: confirmationDialog.description,
       descriptionLink: confirmationDialog.descriptionLink,
       proceedLabel: confirmationDialog.proceedLabel,
+      proceedIcon: confirmationDialog.proceedIcon,
       checkbox: confirmationDialog.checkbox,
       onProceed: () => {
         resolve(true)

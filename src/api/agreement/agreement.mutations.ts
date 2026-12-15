@@ -5,6 +5,7 @@ import type { AgreementPayload, AgreementSubmissionPayload } from '../api.genera
 import { apiGuideLink } from '@/config/constants'
 import type { ConfirmationDialogMeta } from '@tanstack/react-query'
 import type { TFunction } from 'i18next'
+import SendIcon from '@mui/icons-material/Send'
 
 const getAsyncExchangeConfirmationDialog = (
   t: TFunction<'mutations-feedback', 'agreement.submitDraft'>
@@ -15,6 +16,8 @@ const getAsyncExchangeConfirmationDialog = (
     href: apiGuideLink,
   },
   checkbox: t('confirmDialog.asyncExchange.checkbox'),
+  proceedLabel: t('confirmDialog.asyncExchange.proceedLabel'),
+  proceedIcon: SendIcon,
 })
 
 function useCreateDraft(hasConfirmationDialog = true, isAsyncExchange = false) {

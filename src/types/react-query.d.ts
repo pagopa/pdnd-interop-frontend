@@ -1,5 +1,6 @@
 import '@tanstack/react-query'
 import type { DialogDescriptionLink } from '@/types/dialog.types'
+import type { ElementType } from 'react'
 
 declare module '@tanstack/react-query' {
   interface ConfirmationDialogMeta {
@@ -7,6 +8,7 @@ declare module '@tanstack/react-query' {
     description?: string | ((variables: unknown) => string)
     descriptionLink?: DialogDescriptionLink
     proceedLabel?: string
+    proceedIcon?: ElementType
     checkbox?: string
   }
 

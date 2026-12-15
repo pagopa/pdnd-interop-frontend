@@ -1,4 +1,5 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
+import SendIcon from '@mui/icons-material/Send'
 import userEvent from '@testing-library/user-event'
 import { DialogBasic } from '../DialogBasic'
 import { apiGuideLink } from '@/config/constants'
@@ -114,5 +115,32 @@ describe('DialogBasic', () => {
     await user.click(confirmButton)
 
     expect(onProceed).toHaveBeenCalledTimes(1)
+  })
+
+  it('should render the custom proceed label with its icon before the label', () => {
+    renderWithApplicationContext(
+      <DialogBasic
+        type="basic"
+        title="Dialog title"
+        proceedLabel="Proceed label"
+        proceedIcon={SendIcon}
+        onProceed={vi.fn()}
+      />,
+      {}
+    )
+
+    const proceedButton = screen.getByRole('button', { name: 'Proceed label' })
+    expect(within(proceedButton).getByTestId('SendIcon')).toBeInTheDocument()
+  })
+
+  it('should not render an icon in the proceed button by default', () => {
+    renderWithApplicationContext(
+      <DialogBasic type="basic" title="Dialog title" onProceed={vi.fn()} />,
+      {}
+    )
+
+    expect(
+      within(screen.getByRole('button', { name: 'confirm' })).queryByTestId('SendIcon')
+    ).not.toBeInTheDocument()
   })
 })

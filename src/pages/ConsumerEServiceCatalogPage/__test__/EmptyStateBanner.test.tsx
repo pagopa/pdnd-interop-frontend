@@ -17,6 +17,14 @@ describe('EmptyStateBanner', () => {
     expect(getByText(props.description)).toBeInTheDocument()
   })
 
+  it('renders the title in bold and keeps the description at normal weight', () => {
+    const { getByText } = renderWithApplicationContext(<EmptyStateBanner {...props} />, {})
+
+    expect(getByText(props.title)).toHaveStyle({ fontWeight: 700 })
+    expect(getByText(props.description)).not.toHaveStyle({ fontWeight: 700 })
+    expect(getByText(props.description)).not.toHaveStyle({ fontWeight: 500 })
+  })
+
   it('does not render the catalog button without onGoToCatalog', () => {
     const { queryByRole } = renderWithApplicationContext(<EmptyStateBanner {...props} />, {})
 

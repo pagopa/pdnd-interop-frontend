@@ -16,6 +16,7 @@ import type {
 } from '@/pages/ConsumerEServiceDetailsPage/hooks/useActions'
 import type { NavigationTarget, RouteKey } from '@/router'
 import type { DialogProps as MUIDialogProps } from '@mui/material'
+import type { ElementType } from 'react'
 
 export type DialogContent = {
   title: string
@@ -92,6 +93,7 @@ export type DialogBasicProps = DialogDefaultProps & {
   descriptionLink?: DialogDescriptionLink
   cancelLabel?: string
   proceedLabel?: string
+  proceedIcon?: ElementType
   onProceed: VoidFunction
   onCancel?: VoidFunction
   disabled?: boolean

@@ -240,6 +240,39 @@ describe('DialogCreateAgreement', () => {
     // MIAlert does not expose the severity as a role/class: the icon is the only observable marker
     expect(within(alert).getByTestId('InfoRoundedIcon')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'actions.confirm' })).toBeEnabled()
+    expect(
+      screen.queryByRole('button', { name: 'actions.confirmMissingAttributes' })
+    ).not.toBeInTheDocument()
+  })
+
+  it('uses the confirm label only when a delegator lacks the required certified attributes', async () => {
+    server.use(
+      rest.get(`${BACKEND_FOR_FRONTEND_URL}/delegations`, (_, res, ctx) =>
+        res(ctx.json({ results: [{ id: 'delegation-id' }] }))
+      ),
+      rest.get(
+        `${BACKEND_FOR_FRONTEND_URL}/tenants/:tenantId/eservices/:eserviceId/descriptors/:descriptorId/certifiedAttributes/validate`,
+        (_, res, ctx) => res(ctx.json({ hasCertifiedAttributes: false }))
+      )
+    )
+    renderDialog(
+      <DialogCreateAgreement
+        type="createAgreement"
+        consumers={[...consumers, { id: 'delegator-id', name: 'Delegator' }]}
+        eserviceId="eservice-id"
+        descriptorId="descriptor-id"
+      />
+    )
+
+    expect(screen.getByRole('button', { name: 'actions.confirm' })).toBeInTheDocument()
+
+    await selectConsumer('Delegator')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('alerts.missingAttributesDelegated')
+    expect(
+      screen.getByRole('button', { name: 'actions.confirmMissingAttributes' })
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'actions.confirm' })).not.toBeInTheDocument()
   })
 
   describe('when the consumer lacks the required certified attributes', () => {
@@ -269,6 +302,9 @@ describe('DialogCreateAgreement', () => {
       expect(within(alert).getByTestId('InfoRoundedIcon')).toBeInTheDocument()
       expect(within(alert).queryByTestId('ReportRoundedIcon')).not.toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'actions.confirm' })).toBeEnabled()
+      expect(
+        screen.queryByRole('button', { name: 'actions.confirmMissingAttributes' })
+      ).not.toBeInTheDocument()
       expect(screen.queryByText('error')).not.toBeInTheDocument()
     })
 

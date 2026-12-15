@@ -50,6 +50,7 @@ const DialogConfirmation: React.FC<Omit<DialogBasicProps, 'type'>> = ({
   onCancel,
   cancelLabel,
   proceedLabel,
+  proceedIcon: ProceedIcon,
   disabled = false,
   maxWidth,
   checkbox,
@@ -126,7 +127,12 @@ const DialogConfirmation: React.FC<Omit<DialogBasicProps, 'type'>> = ({
         <Button variant="outlined" onClick={handleCancel}>
           {cancelLabel ?? tCommon('cancel')}
         </Button>
-        <Button variant="contained" onClick={handleProceed} disabled={isProceedDisabled}>
+        <Button
+          variant="contained"
+          onClick={handleProceed}
+          disabled={isProceedDisabled}
+          startIcon={ProceedIcon && <ProceedIcon />}
+        >
           {proceedLabel ?? tCommon('confirm')}
         </Button>
       </DialogActions>
