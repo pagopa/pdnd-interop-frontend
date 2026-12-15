@@ -1199,7 +1199,8 @@
           "heading": "Purposes awaiting approval",
           "empty": "You have no purposes to approve",
           "thresholdHeading": "Threshold defined per consumer",
-          "thresholdUnit": "API calls/day",
+          "thresholdUnit_one": "API call/day",
+          "thresholdUnit_other": "API calls/day",
           "unit": "purposes",
           "action": "Go to purposes to approve"
         },
