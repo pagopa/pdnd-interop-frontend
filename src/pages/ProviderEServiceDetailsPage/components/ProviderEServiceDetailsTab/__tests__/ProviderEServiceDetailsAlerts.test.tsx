@@ -1,13 +1,27 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type * as ReactI18next from 'react-i18next'
 import { ProviderEServiceDetailsAlerts } from '../ProviderEServiceDetailsAlerts'
-import type { ProducerEServiceDescriptor } from '@/api/api.generatedTypes'
+import type {
+  DelegatedArchivingRequest,
+  ProducerEServiceDescriptor,
+} from '@/api/api.generatedTypes'
 import { mockUseJwt, renderWithApplicationContext } from '@/utils/testing.utils'
 import {
   createMockEServiceDescriptorProvider,
   createMockEServiceDescriptorProviderAsync,
 } from '@/../__mocks__/data/eservice.mocks'
+
+// Exposes the interpolated delegator name, which the default i18n mock drops
+vi.mock('react-i18next', async (importOriginal) => ({
+  ...(await importOriginal<typeof ReactI18next>()),
+  useTranslation: () => ({
+    t: (key: string, options?: { name?: string }) =>
+      options?.name ? `${key} (${options.name})` : key,
+    i18n: { language: 'it' },
+  }),
+}))
 
 const renderAlerts = (
   descriptor: ProducerEServiceDescriptor | undefined,
@@ -181,7 +195,9 @@ describe('ProviderEServiceDetailsAlerts', () => {
       screen.getByText('delegatedDescriptorArchivingRequestRejectedDrawerTitle')
     ).toBeInTheDocument()
     expect(
-      screen.getByText('delegatedDescriptorArchivingRequestRejectedDrawerSubtitle')
+      screen.getByText(
+        'delegatedDescriptorArchivingRequestRejectedDrawerSubtitle (Comune di Milano)'
+      )
     ).toBeInTheDocument()
     expect(screen.getByText('Motivazione di rifiuto')).toBeInTheDocument()
 
@@ -488,5 +504,96 @@ describe('ProviderEServiceDetailsAlerts', () => {
     )
     expect(screen.queryByText('providerMissingProducerKeychain')).not.toBeInTheDocument()
     expect(screen.queryByText('providerMissingProducerKeychainKeys')).not.toBeInTheDocument()
+  })
+})
+
+const rejectedRequest: DelegatedArchivingRequest = {
+  requestedAt: '2026-12-02T00:00:00.000Z',
+  rejectedAt: '2026-12-02T00:00:00.000Z',
+  rejectionReason: 'Motivazione di rifiuto',
+  requesterId: 'requester-id',
+  gracePeriodDays: 30,
+  archivingReason: 'Motivo archiviazione',
+}
+
+const createDescriptor = (
+  delegator: NonNullable<ProducerEServiceDescriptor['delegation']>['delegator'],
+  descriptorId?: string
+) =>
+  createMockEServiceDescriptorProvider({
+    id: 'descriptor-id-1',
+    state: 'PUBLISHED',
+    delegation: {
+      delegator,
+      delegate: { id: 'delegate-id', name: 'Comune di Roma' },
+    },
+    eservice: {
+      delegatedArchivingRequest: { ...rejectedRequest, ...(descriptorId ? { descriptorId } : {}) },
+    },
+  })
+
+const openRejectionDrawer = async (descriptor: ProducerEServiceDescriptor, action: string) => {
+  renderWithApplicationContext(<ProviderEServiceDetailsAlerts descriptor={descriptor} />, {
+    withRouterContext: true,
+  })
+  await userEvent.click(screen.getByRole('button', { name: action }))
+}
+
+describe('ProviderEServiceDetailsAlerts delegator name', () => {
+  beforeEach(() => {
+    mockUseJwt({ jwt: { organizationId: 'delegate-id' } })
+  })
+
+  it.each([
+    {
+      scope: 'version',
+      descriptorId: 'descriptor-id-1',
+      action: 'delegatedDescriptorArchivingRequestRejectedAction',
+      subtitle: 'delegatedDescriptorArchivingRequestRejectedDrawerSubtitle',
+    },
+    {
+      scope: 'e-service',
+      descriptorId: undefined,
+      action: 'delegatedEServiceArchivingRequestRejectedAction',
+      subtitle: 'delegatedEServiceArchivingRequestRejectedDrawerSubtitle',
+    },
+  ])(
+    'shows the delegator hierarchy in the $scope rejection drawer subtitle',
+    async ({ descriptorId, action, subtitle }) => {
+      await openRejectionDrawer(
+        createDescriptor(
+          {
+            id: 'delegator-id',
+            name: 'Ufficio permessi ZTL',
+            subUnitType: 'UO',
+            parentTenants: [
+              { id: 'aoo-id', name: 'Direzione Mobilità', subUnitType: 'AOO' },
+              { id: 'comune-id', name: 'Comune di Milano' },
+            ],
+          },
+          descriptorId
+        ),
+        action
+      )
+
+      expect(
+        screen.getByText(
+          `${subtitle} (Ufficio permessi ZTL - Direzione Mobilità - Comune di Milano)`
+        )
+      ).toBeInTheDocument()
+    }
+  )
+
+  it('shows only the delegator name in the drawer subtitle when it has no parent tenants', async () => {
+    await openRejectionDrawer(
+      createDescriptor({ id: 'delegator-id', name: 'Comune di Milano' }, 'descriptor-id-1'),
+      'delegatedDescriptorArchivingRequestRejectedAction'
+    )
+
+    expect(
+      screen.getByText(
+        'delegatedDescriptorArchivingRequestRejectedDrawerSubtitle (Comune di Milano)'
+      )
+    ).toBeInTheDocument()
   })
 })

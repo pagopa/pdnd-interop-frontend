@@ -9,6 +9,7 @@ import { useAutocompleteTextInput } from '@pagopa/interop-fe-commons'
 import { useFilters } from '@/hooks/useFilters'
 import type {
   CatalogFilterPayload,
+  CompactOrganization,
   EServiceMode,
   EServiceProducerCategory,
   EServiceSortBy,
@@ -35,11 +36,11 @@ const producerCategoriesOptions: EServiceProducerCategory[] = [
   'STAZIONI_APPALTANTI_GESTORI_PUBBLICI_SERVIZI',
 ]
 
-const eserviceModesOptions: (EServiceMode | 'ALL')[] = ['ALL', 'RECEIVE', 'DELIVER']
+const eserviceModesOptions: (EServiceMode | 'ALL')[] = ['ALL', 'DELIVER', 'RECEIVE']
 
 const sortByOptions: EServiceSortBy[] = [
-  'CREATED_AT_ASC',
   'CREATED_AT_DESC',
+  'CREATED_AT_ASC',
   'NAME_ASC',
   'NAME_DESC',
   'RELEVANCE',
@@ -58,11 +59,7 @@ const CatalogTab: React.FC = () => {
   const { data: producersOptions = [] } = useQuery({
     ...EServiceQueries.getProducers({ offset: 0, limit: 50, q: producersAutocompleteInput }),
     placeholderData: keepPreviousData,
-    select: (data) =>
-      data.results.map((o) => ({
-        label: o.name,
-        value: o.id,
-      })),
+    select: (data) => data.results,
   })
 
   const { filters, ...handlers } = useFilters<
@@ -77,7 +74,7 @@ const CatalogTab: React.FC = () => {
       {
         name: 'producersIds',
         label: tEservice('filters.providerField.label'),
-        type: 'autocomplete-multiple',
+        type: 'autocomplete-tenant-multiple',
         options: producersOptions,
         onTextInputChange: setProducersAutocompleteInput,
       },
@@ -200,10 +197,22 @@ const CatalogTab: React.FC = () => {
 
   const sorting = useSorting(
     sortByOptions.map((sortBy) => ({ value: sortBy, label: tEservice(`sorting.${sortBy}`) })),
-    sortByOptions[1]
+    sortByOptions[0]
   )
 
-  const { sortBy } = sorting
+  const { sortBy, onSortingChange } = sorting
+  const { onChangeActiveFilters } = handlers
+
+  const onChangeFilters = React.useCallback<typeof handlers.onChangeActiveFilters>(
+    (values) => {
+      const keyword = values.keyword
+      if (typeof keyword === 'string' && keyword !== '' && keyword !== filters.keyword) {
+        onSortingChange('RELEVANCE')
+      }
+      onChangeActiveFilters(values)
+    },
+    [filters.keyword, onChangeActiveFilters, onSortingChange]
+  )
   const payload = useMemo(() => {
     const mappedFilters: Partial<CatalogFilterPayload> = {}
     Object.entries(filters).forEach(([key, value]) => {
@@ -300,6 +309,7 @@ const CatalogTab: React.FC = () => {
       <FiltersSection
         filters={filters}
         {...handlers}
+        onChangeActiveFilters={onChangeFilters}
         sorting={sorting}
         results={data?.pagination.totalCount}
       />

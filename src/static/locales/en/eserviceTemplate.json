@@ -16,11 +16,19 @@
         "generalInformationTitle": "General information",
         "nameAndDescription": {
           "title": "Name, description and target audience",
-          "nameField": { "label": "Template name" },
-          "descriptionField": { "label": "Template description" },
-          "targetField": { "label": "Who is the template intended for" }
+          "nameField": {
+            "label": "Template name"
+          },
+          "descriptionField": {
+            "label": "Template description"
+          },
+          "targetField": {
+            "label": "Who is the template intended for"
+          }
         },
-        "versionSection": { "title": "Version" },
+        "versionSection": {
+          "title": "Version"
+        },
         "updateMetadataDrawer": {
           "title": "Edit name, description and target audience",
           "description": "Here you can update the name, description and target audience of the e-service template. To choose clear names and make e-services easy to find, see the <1>guidelines</1>",
@@ -192,6 +200,9 @@
     }
   },
   "list": {
+    "actions": {
+      "goToTemplate": "Go to template"
+    },
     "filters": {
       "nameField": {
         "label": "Find by name"

@@ -1,11 +1,9 @@
+import { parseAsArrayOf, parseAsString } from 'nuqs'
 import type { MUIColor } from '@/types/common.types'
-import type {
-  CompactEServiceLight,
-  CompactOrganization,
-  DateNameSortBy,
-  PurposeVersionState,
-} from '@/api/api.generatedTypes'
+import type { DateNameSortBy, PurposeVersionState } from '@/api/api.generatedTypes'
 import type { RouteKey } from '@/router'
+
+const idListParser = parseAsArrayOf(parseAsString)
 
 /** Entry point the page was opened from; it is encoded in the route itself so it survives refresh/sharing. */
 export type ConsumerEServiceDetailOrigin = 'dashboard' | 'monitoring'
@@ -39,21 +37,20 @@ export function getPercentageChipColor(percentage: number): MUIColor {
 }
 
 /**
- * Builds the search params understood by the provider purposes list (interop-fe-commons
- * `useFilters` serializes `autocomplete-multiple` values as JSON `[[label, value]]`).
+ * Builds the search params understood by the provider purposes list: its `useFilters` hook
+ * (`@/hooks/useFilters`) parses multiple autocomplete fields with nuqs
+ * `parseAsArrayOf(parseAsString)`, so only ids/state values are serialized (no labels).
  */
 export function buildWaitingPurposesListSearch({
-  eservice,
-  consumer,
-  waitingForApprovalLabel,
+  eserviceId,
+  consumerId,
 }: {
-  eservice: CompactEServiceLight
-  consumer: CompactOrganization
-  waitingForApprovalLabel: string
+  eserviceId: string
+  consumerId: string
 }): string {
   return new URLSearchParams({
-    eservicesIds: JSON.stringify([[eservice.name, eservice.id]]),
-    consumersIds: JSON.stringify([[consumer.name, consumer.id]]),
-    states: JSON.stringify([[waitingForApprovalLabel, 'WAITING_FOR_APPROVAL']]),
+    eservicesIds: idListParser.serialize([eserviceId]),
+    consumersIds: idListParser.serialize([consumerId]),
+    states: idListParser.serialize(['WAITING_FOR_APPROVAL']),
   }).toString()
 }

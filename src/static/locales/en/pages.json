@@ -128,21 +128,21 @@
     "noRelationship": "This entity does not use any of your e-services.",
     "loadError": "The consumer's e-services could not be loaded. Please try again.",
     "retry": "Retry",
-    "version": "Version {{version}}",
+    "version": "VERSION {{version}}",
     "goToEService": "View e-service",
     "goToEServiceDetail": "View projected consumption and purposes for e-service {{name}}, version {{version}}",
     "columns": {
-      "eservice": "E-service",
-      "agreementState": "Agreement state",
-      "activePurposesCount": "Active purposes",
-      "approvedDailyCalls": "Approved daily calls",
+      "eservice": "E-service name and version",
+      "agreementState": "Access request status",
+      "activePurposesCount": "Purposes",
+      "approvedDailyCalls": "Estimated total requested calls",
       "actions": "Actions"
     },
     "sorting": {
       "NAME_ASC": "E-service name (A-Z)",
       "NAME_DESC": "E-service name (Z-A)",
-      "DAILY_CALLS_DESC": "Approved daily calls (descending)",
-      "DAILY_CALLS_ASC": "Approved daily calls (ascending)"
+      "DAILY_CALLS_DESC": "Estimated total requested calls (descending)",
+      "DAILY_CALLS_ASC": "Estimated total requested calls (ascending)"
     }
   },
   "providerDashboardConsumerEServiceDetail": {

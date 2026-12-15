@@ -43,13 +43,21 @@
           },
           "subscribe": {
             "title": "Richiedi fruizione dell’e-service",
+            "actions": {
+              "confirm": "Richiedi fruizione"
+            },
+            "fields": {
+              "consumer": {
+                "label": "Ente fruitore"
+              }
+            },
             "description": {
-              "base": "Seleziona il tuo ente o un ente da cui hai ricevuto una delega. L’ente deve possedere gli attributi certificati richiesti dall’e-service.",
+              "base": "Seleziona per chi vuoi creare la richiesta di fruizione dell’e-service {{eserviceName}}.",
               "owned": "Seleziona l’ente per cui vuoi fare una richiesta di fruizione."
             },
             "alerts": {
               "missingAttributes": "Il tuo ente non possiede gli attributi certificati richiesti dall’e-service. Puoi fare richiesta per un ente che ti ha delegato, se possiede gli attributi richiesti.",
-              "missingAttributesDelegated": "L’ente selezionato non possiede gli attributi certificati richiesti dall’e-service, seleziona un altro ente.",
+              "missingAttributesDelegated": "L’ente selezionato non possiede gli attributi certificati richiesti dal tuo e-service, seleziona un altro ente.",
               "delegated": "L’ente selezionato possiede gli attributi certificati richiesti dall’e-service. Per l’approvazione saranno verificati anche gli altri requisiti di accesso.",
               "owned": "Il tuo ente ha creato questo e-service: la richiesta di fruizione sarà approvata automaticamente, anche senza possedere gli attributi necessari.",
               "ownedDelegated": "Stai facendo richiesta di fruizione del tuo e-service per un ente che ti ha delegato: per l’approvazione saranno considerati i suoi attributi. "
@@ -155,16 +163,14 @@
               "title": "Modalità di fruizione",
               "fields": {
                 "delegable": {
-                  "label": "Gestione pratiche ad altra PA",
-                  "description": "Consenti ai fruitori di affidare la gestione delle pratiche ad altra PA",
+                  "label": "Consenti la fruizione con delega",
                   "value": {
                     "true": "Sì",
                     "false": "No"
                   }
                 },
                 "dataAccessDelegable": {
-                  "label": "Accesso dati a enti delegati",
-                  "description": "Consenti che gli enti delegati dai fruitori accedano ai dati",
+                  "label": "Consenti l'accesso ai dati agli enti delegati",
                   "value": {
                     "true": "Sì",
                     "false": "No"
@@ -294,25 +300,25 @@
               "fields": {
                 "interface": "File",
                 "responseTime": {
-                  "label": "Tempo massimo di elaborazione",
+                  "label": "Tempo massimo di risposta",
                   "value_one": "{{count}} secondo",
                   "value_other": "{{count}} secondi"
                 },
-                "maxResultSet": "Limite massimo di entità per risposta",
+                "maxResultSet": "Numero massimo di risultati per risposta",
                 "resourceAvailableTime": {
-                  "label": "Tempo disponibilità della risorsa",
+                  "label": "Durata di disponibilità del dato",
                   "value_one": "{{count}} secondo",
                   "value_other": "{{count}} secondi"
                 },
                 "confirmation": {
-                  "label": "Richiesta conferma di ricezione",
+                  "label": "Richiedi conferma di ricezione",
                   "value": {
                     "true": "Sì",
                     "false": "No"
                   }
                 },
                 "bulk": {
-                  "label": "Download a blocchi",
+                  "label": "Abilita download a blocchi",
                   "value": {
                     "true": "Sì",
                     "false": "No"
@@ -1098,7 +1104,7 @@
   "eserviceTemplateInstancesGroup": {
     "banner": {
       "title": "Questa è una raccolta di e-service",
-      "description": "Tutti gli e-service di questa pagina sono stati creati dal template {{templateName}} di {{templateProducerName}}.",
+      "description": "Tutti gli e-service di questa pagina sono stati creati dal template <1>{{templateName}}</1> di {{templateProducerName}}.",
       "buttonLabel": "Visualizza template"
     }
   },
@@ -1238,11 +1244,15 @@
         "description": "Segui l’andamento dell’e-service e di tutte le versioni.",
         "byVersionCard": {
           "heading": "Fruitori dell’e-service",
-          "totalLabel": "fruitori",
+          "totalLabel": "fruitori totali",
+          "zeroLabel": "fruitori",
+          "latestVersion": "Ultima versione",
           "version": "Versione {{version}}",
           "olderVersions": "Versioni precedenti",
-          "medianUpgradeDays_one": "Tempo mediano di aggiornamento: {{count}} giorno",
-          "medianUpgradeDays_other": "Tempo mediano di aggiornamento: {{count}} giorni"
+          "consumersCount_one": "{{formattedCount}} fruitore",
+          "consumersCount_other": "{{formattedCount}} fruitori",
+          "medianUpgradeDays_one": "Tempo mediano di aggiornamento all’ultima versione: <strong>{{formattedCount}} giorno</strong> dalla pubblicazione.",
+          "medianUpgradeDays_other": "Tempo mediano di aggiornamento all’ultima versione: <strong>{{formattedCount}} giorni</strong> dalla pubblicazione."
         },
         "byKindCard": {
           "heading": "Dettaglio fruitori per tipologia",

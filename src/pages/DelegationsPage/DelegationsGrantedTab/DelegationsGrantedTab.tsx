@@ -1,40 +1,14 @@
-import type { GetDelegationsParams } from '@/api/api.generatedTypes'
-import { Pagination, usePagination } from '@pagopa/interop-fe-commons'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import PlusOneIcon from '@mui/icons-material/PlusOne'
 import { Stack } from '@mui/material'
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { AuthHooks } from '@/api/auth'
-import { DelegationQueries } from '@/api/delegation'
 import { Link } from '@/router'
-import {
-  DelegationsTable,
-  DelegationsTableSkeleton,
-} from '@/components/shared/DelegationTable/DelegationsTable'
+import { DelegationsTable } from '@/components/shared/DelegationTable/DelegationsTable'
 
 export const DelegationsGrantedTab: React.FC = () => {
   const { t: tCommon } = useTranslation('common')
-  const { isAdmin, jwt } = AuthHooks.useJwt()
-  const currentUserOrganizationId = jwt?.organizationId
-
-  const { paginationParams, paginationProps, getTotalPageCount, rowPerPageOptions } =
-    usePagination()
-
-  const defaultParams: Pick<GetDelegationsParams, 'delegatorIds'> = {
-    delegatorIds: [currentUserOrganizationId as string],
-  }
-
-  const queryParams = {
-    ...paginationParams,
-    ...defaultParams,
-  }
-
-  const { data: totalPageCount = 0 } = useQuery({
-    ...DelegationQueries.getList(queryParams),
-    placeholderData: keepPreviousData,
-    select: ({ pagination }) => getTotalPageCount(pagination.totalCount),
-  })
+  const { isAdmin } = AuthHooks.useJwt()
 
   return (
     <>
@@ -51,14 +25,7 @@ export const DelegationsGrantedTab: React.FC = () => {
           </Link>
         </Stack>
       )}
-      <React.Suspense fallback={<DelegationsTableSkeleton delegationType="DELEGATION_GRANTED" />}>
-        <DelegationsTable delegationType="DELEGATION_GRANTED" params={queryParams} />
-      </React.Suspense>
-      <Pagination
-        {...paginationProps}
-        rowPerPageOptions={rowPerPageOptions}
-        totalPages={totalPageCount}
-      />
+      <DelegationsTable delegationType="DELEGATION_GRANTED" />
     </>
   )
 }

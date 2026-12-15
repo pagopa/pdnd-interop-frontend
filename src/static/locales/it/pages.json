@@ -128,21 +128,21 @@
     "noRelationship": "Questo ente non fruisce di nessuno dei tuoi e-service.",
     "loadError": "Non è stato possibile caricare gli e-service del fruitore. Riprova.",
     "retry": "Riprova",
-    "version": "Versione {{version}}",
+    "version": "VERSIONE {{version}}",
     "goToEService": "Vedi e-service",
     "goToEServiceDetail": "Vedi consumi previsti e finalità per l'e-service {{name}}, versione {{version}}",
     "columns": {
-      "eservice": "E-service",
+      "eservice": "Nome e-service e versione",
       "agreementState": "Stato richiesta di fruizione",
-      "activePurposesCount": "Finalità attive",
-      "approvedDailyCalls": "Chiamate giornaliere approvate",
+      "activePurposesCount": "Finalità",
+      "approvedDailyCalls": "Stima totale chiamate richieste",
       "actions": "Azioni"
     },
     "sorting": {
       "NAME_ASC": "Nome e-service (A-Z)",
       "NAME_DESC": "Nome e-service (Z-A)",
-      "DAILY_CALLS_DESC": "Chiamate giornaliere approvate (decrescente)",
-      "DAILY_CALLS_ASC": "Chiamate giornaliere approvate (crescente)"
+      "DAILY_CALLS_DESC": "Stima totale chiamate richieste (decrescente)",
+      "DAILY_CALLS_ASC": "Stima totale chiamate richieste (crescente)"
     }
   },
   "providerDashboardConsumerEServiceDetail": {
