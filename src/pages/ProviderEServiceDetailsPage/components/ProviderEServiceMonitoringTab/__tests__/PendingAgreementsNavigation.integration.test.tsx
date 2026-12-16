@@ -148,7 +148,6 @@ describe('monitoring pending requests navigation', () => {
           states: ['WAITING_FOR_APPROVAL'],
           offset: 0,
           limit: 10,
-          producersIds: [organizationId],
           q: undefined,
           consumersIds: undefined,
           eservicesIds: undefined,
@@ -159,7 +158,6 @@ describe('monitoring pending requests navigation', () => {
         expect([...requestSearch.keys()].sort()).toEqual([
           'limit',
           'offset',
-          'producersIds',
           'states',
         ])
       }
