@@ -44,7 +44,7 @@
           "subscribe": {
             "title": "Richiedi fruizione dell’e-service",
             "actions": {
-              "confirm": "Richiedi fruizione"
+              "confirm": "Conferma"
             },
             "fields": {
               "consumer": {
