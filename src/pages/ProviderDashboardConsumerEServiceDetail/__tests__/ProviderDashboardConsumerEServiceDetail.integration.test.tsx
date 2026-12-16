@@ -362,7 +362,7 @@ describe('ProviderDashboardConsumerEServiceDetail (integration)', () => {
       )
       const expectedQuery =
         `eservicesIds=${ESERVICE.id}&consumersIds=${LAZIO.id}` +
-        '&states=WAITING_FOR_APPROVAL&limit=10&offset=0&producersIds=provider-id'
+        '&states=WAITING_FOR_APPROVAL&limit=10&offset=0'
       expect(wireUrls.length).toBeGreaterThan(0)
       expect(wireUrls.every((uri) => uri.split('?')[1] === expectedQuery)).toBe(true)
 

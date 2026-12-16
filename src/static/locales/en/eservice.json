@@ -44,7 +44,7 @@
           "subscribe": {
             "title": "Request access to the e-service",
             "actions": {
-              "confirm": "Request access"
+              "confirm": "Confirm"
             },
             "fields": {
               "consumer": {
@@ -1207,6 +1207,7 @@
           "heading": "Estimate change requests awaiting approval",
           "empty": "You have no estimate change requests to approve",
           "unit": "requests",
+          "unitSingular": "request",
           "action": "Go to requests to approve"
         }
       },

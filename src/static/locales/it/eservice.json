@@ -44,7 +44,7 @@
           "subscribe": {
             "title": "Richiedi fruizione dell’e-service",
             "actions": {
-              "confirm": "Richiedi fruizione"
+              "confirm": "Conferma"
             },
             "fields": {
               "consumer": {
@@ -1207,6 +1207,7 @@
           "heading": "Richieste di cambio stima in attesa di approvazione",
           "empty": "Non hai richieste di cambio stima da approvare",
           "unit": "richieste",
+          "unitSingular": "richiesta",
           "action": "Vai alle richieste da approvare"
         }
       },
