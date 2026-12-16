@@ -138,7 +138,10 @@ describe('ProviderEServiceMonitoringArchivingVersionsConsumersPage', () => {
     expect(await screen.findByRole('table')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1, name: labels.title })).toBeInTheDocument()
     expect(screen.getByText(labels.description)).toBeInTheDocument()
-    expect(screen.getByText(`${data.eservice.name}, V${data.version}`)).toBeInTheDocument()
+    const versionLabel = screen.getByText(labels.eserviceVersion)
+    const versionRow = versionLabel.parentElement?.parentElement
+    if (!versionRow) throw new Error('Version information row not found')
+    expect(within(versionRow).getByText(`${data.version}`)).toBeInTheDocument()
     expect(screen.getByText(formatDateStringNumeric(data.archivableOn))).toBeInTheDocument()
     expect(
       within(screen.getByRole('table')).getByRole('columnheader', {
