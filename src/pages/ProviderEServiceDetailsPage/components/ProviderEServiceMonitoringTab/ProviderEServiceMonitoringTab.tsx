@@ -71,7 +71,7 @@ export function ProviderEServiceMonitoringTab({
     action: () =>
       navigate('PROVIDE_PURPOSE_LIST', {
         urlParams: {
-          eservicesIds: eserviceId,
+          eservicesIds: parseAsArrayOf(parseAsString).serialize([eserviceId]),
           states: parseAsArrayOf(parseAsString).serialize(['WAITING_FOR_APPROVAL']),
         },
       }),
