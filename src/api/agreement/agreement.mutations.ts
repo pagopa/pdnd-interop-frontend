@@ -15,6 +15,7 @@ const getAsyncExchangeConfirmationDialog = (
     href: apiGuideLink,
   },
   checkbox: t('confirmDialog.asyncExchange.checkbox'),
+  proceedLabel: t('confirmDialog.asyncExchange.proceedLabel'),
 })
 
 function useCreateDraft(hasConfirmationDialog = true, isAsyncExchange = false) {
