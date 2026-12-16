@@ -148,7 +148,6 @@ describe('monitoring pending requests navigation', () => {
           states: ['WAITING_FOR_APPROVAL'],
           offset: 0,
           limit: 10,
-          producersIds: [organizationId],
           q: undefined,
           consumersIds: undefined,
           eservicesIds: undefined,
@@ -156,12 +155,7 @@ describe('monitoring pending requests navigation', () => {
         const requestSearch = new URL(axiosInstance.getUri({ ...config, url }), 'http://localhost')
           .searchParams
         expect(requestSearch.get('states')).toBe('WAITING_FOR_APPROVAL')
-        expect([...requestSearch.keys()].sort()).toEqual([
-          'limit',
-          'offset',
-          'producersIds',
-          'states',
-        ])
+        expect([...requestSearch.keys()].sort()).toEqual(['limit', 'offset', 'states'])
       }
       await user.click(
         await screen.findByRole('combobox', { name: purpose.list.filters.statusField.label })
