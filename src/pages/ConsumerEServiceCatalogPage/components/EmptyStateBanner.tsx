@@ -23,7 +23,7 @@ const EmptyStateBanner: React.FC<EmptyStateBannerProps> = ({
         title={title}
         titleTypographyProps={{
           variant: 'label',
-          fontWeight: 500,
+          fontWeight: 700,
         }}
         sx={(theme) => ({
           '& .MuiCardHeader-avatar': {
