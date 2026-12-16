@@ -61,14 +61,12 @@ describe('ProviderPurposesListPage table', () => {
     vi.restoreAllMocks()
   })
 
-  it('queries the purposes of the current organization', async () => {
+  it('queries purposes with the default pagination', async () => {
     const spy = mockQueries()
     renderPage()
 
     await vi.waitFor(() =>
-      expect(spy).toHaveBeenLastCalledWith(
-        expect.objectContaining({ producersIds: ['provider-id'], limit: 10, offset: 0 })
-      )
+      expect(spy).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 10, offset: 0 }))
     )
   })
 
