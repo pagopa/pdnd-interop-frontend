@@ -837,7 +837,7 @@ describe('ProviderEServiceMonitoringTab', () => {
     name: string
     counts: number[]
     expected: number[]
-    older?: number
+    older?: number | null
     language?: 'it' | 'en'
     median?: number
   }>([
@@ -845,6 +845,37 @@ describe('ProviderEServiceMonitoringTab', () => {
     { name: 'one version', counts: [7], expected: [7] },
     { name: 'one consumer', counts: [1], expected: [1] },
     { name: 'two versions', counts: [7, 4], expected: [7, 4] },
+    ...(['it', 'en'] as const).flatMap((language) => [
+      {
+        name: `${language} three versions without aggregate`,
+        language,
+        counts: [7, 4, 1],
+        expected: [7, 4, 1],
+        median: 1,
+      },
+      {
+        name: `${language} three versions with null aggregate`,
+        language,
+        counts: [7, 4, 2],
+        older: null,
+        expected: [7, 4, 2],
+      },
+      {
+        name: `${language} three versions with positive aggregate`,
+        language,
+        counts: [7, 4, 2],
+        older: 5,
+        expected: [7, 4, 5],
+        median: 3,
+      },
+      {
+        name: `${language} three versions with zero aggregate`,
+        language,
+        counts: [7, 4, 2],
+        older: 0,
+        expected: [7, 4, 0],
+      },
+    ]),
     {
       name: 'two versions and backend aggregate',
       counts: [7, 4],
@@ -883,8 +914,11 @@ describe('ProviderEServiceMonitoringTab', () => {
           version: `v${index}`,
           consumersCount,
         })),
-        ...(older !== undefined && { olderVersionsConsumersCount: older }),
         ...(median !== undefined && { medianUpgradeDays: median }),
+      }
+      if (older !== undefined) {
+        // Exercise a null response without changing the generated API contract.
+        Object.assign(data.consumersByVersion, { olderVersionsConsumersCount: older })
       }
       return data
     })
@@ -894,12 +928,16 @@ describe('ProviderEServiceMonitoringTab', () => {
     const rowLabels = [
       ...(counts.length > 0 ? [labels.versions.byVersionCard.latestVersion] : []),
       ...(counts.length > 1 ? [language === 'en' ? 'Version v1' : 'Versione v1'] : []),
-      ...(older !== undefined ? [labels.versions.byVersionCard.olderVersions] : []),
+      ...(older != null
+        ? [labels.versions.byVersionCard.olderVersions]
+        : counts.length > 2
+          ? [language === 'en' ? 'Version v2' : 'Versione v2']
+          : []),
     ]
     const colors = [
       ...(counts.length > 0 ? [theme.colors.turquoise[600]] : []),
       ...(counts.length > 1 ? [theme.colors.blue[500]] : []),
-      ...(older !== undefined ? [theme.colors.warning[500]] : []),
+      ...(older != null || counts.length > 2 ? [theme.colors.warning[500]] : []),
     ]
     expect(rows).toHaveLength(expected.length)
     rows.forEach((row, index) => {
@@ -927,6 +965,8 @@ describe('ProviderEServiceMonitoringTab', () => {
           : `Tempo mediano di aggiornamento all’ultima versione: ${median} ${median === 1 ? 'giorno' : 'giorni'} dalla pubblicazione.`
       )
       expect(footer?.querySelectorAll('strong')).toHaveLength(1)
+      expect(footer).toHaveStyle({ fontSize: '0.875rem' })
+      expect(value).toHaveStyle({ color: theme.palette.text.primary, fontSize: 'inherit' })
       expect(value.closest('p')).toHaveStyle({ borderTop: '1px solid black' })
     }
     await waitFor(() => {
@@ -951,6 +991,7 @@ describe('ProviderEServiceMonitoringTab', () => {
       versions: [
         { descriptorId: 'latest', version: '3', consumersCount: 2 },
         { descriptorId: 'second', version: '2', consumersCount: 3 },
+        { descriptorId: 'third', version: '1', consumersCount: 4 },
       ],
       olderVersionsConsumersCount: 7,
     }
@@ -965,6 +1006,8 @@ describe('ProviderEServiceMonitoringTab', () => {
       expect.stringContaining('3 fruitori'),
       expect.stringContaining('7 fruitori'),
     ])
+    expect(within(card).queryByText('Versione 1')).not.toBeInTheDocument()
+    expect(within(card).getByText(copy.versions.byVersionCard.olderVersions)).toBeVisible()
     expect(within(card).getByText('99')).toBeVisible()
     expect(data).toEqual(original)
     expect(
