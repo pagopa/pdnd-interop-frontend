@@ -3,7 +3,6 @@ import { MIButton } from '@pagopa/mui-italia'
 import { useId } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Trans, useTranslation } from 'react-i18next'
-import { parseAsArrayOf, parseAsString } from 'nuqs'
 import { AuthHooks } from '@/api/auth'
 import { ProducerQueries } from '@/api/producer'
 import type { ProducerEServiceMonitoring } from '@/api/api.generatedTypes'
@@ -71,8 +70,8 @@ export function ProviderEServiceMonitoringTab({
     action: () =>
       navigate('PROVIDE_PURPOSE_LIST', {
         urlParams: {
-          eservicesIds: parseAsArrayOf(parseAsString).serialize([eserviceId]),
-          states: parseAsArrayOf(parseAsString).serialize(['WAITING_FOR_APPROVAL']),
+          eservicesIds: eserviceId,
+          states: 'WAITING_FOR_APPROVAL',
         },
       }),
   })
