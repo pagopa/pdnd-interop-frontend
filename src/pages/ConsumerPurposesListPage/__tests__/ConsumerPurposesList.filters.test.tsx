@@ -129,12 +129,12 @@ describe('ConsumerPurposesListPage filters', () => {
     vi.restoreAllMocks()
   })
 
-  it('queries only with the current organization and the default pagination when no filter is set', async () => {
+  it('queries with the default pagination when no filter is set', async () => {
     renderPage()
 
     await screen.findByText('A purpose')
 
-    expect(lastQuery()).toEqual({ consumersIds: ['consumer-id'], limit: 10, offset: 0 })
+    expect(lastQuery()).toMatchObject({ limit: 10, offset: 0 })
   })
 
   it('reads the initial filters from the url', async () => {
@@ -178,6 +178,21 @@ describe('ConsumerPurposesListPage filters', () => {
     )
   })
 
+  it('does not send empty filters to the API', async () => {
+    renderPage({ q: '', states: [] })
+
+    await screen.findByText('A purpose')
+
+    expect(lastQuery()).toMatchObject({
+      q: undefined,
+      eservicesIds: undefined,
+      producersIds: undefined,
+      states: undefined,
+      limit: 10,
+      offset: 0,
+    })
+  })
+
   it('removes the filters from the payload when they are reset', async () => {
     const user = userEvent.setup()
     renderPage({ q: 'my-name', states: ['ACTIVE'] })
@@ -190,7 +205,6 @@ describe('ConsumerPurposesListPage filters', () => {
       expect(lastQuery().q).toBeUndefined()
       expect(lastQuery().states).toBeUndefined()
     })
-    expect(lastQuery()).toMatchObject({ consumersIds: ['consumer-id'] })
   })
 
   it('returns to the first page when the filters are applied', async () => {

@@ -29,9 +29,7 @@ export const EServiceTemplateCatalogGrid: React.FC<EServiceTemplateCatalogGridPr
         <Grid item key={eserviceTemplate.id} xs={12} sm={4}>
           <EServiceTemplateCatalogCard
             key={eserviceTemplate.id}
-            producerName={eserviceTemplate.creator.name}
-            description={eserviceTemplate.description}
-            title={eserviceTemplate.name}
+            template={eserviceTemplate}
             avatarURL={
               eserviceTemplate.creator.selfcareId
                 ? `${AVATAR_BASEPATH}/institutions/${eserviceTemplate.creator.selfcareId}/logo.png`
@@ -46,10 +44,6 @@ export const EServiceTemplateCatalogGrid: React.FC<EServiceTemplateCatalogGridPr
                 ),
                 staleTime: PREFETCH_STALE_TIME,
               })
-            }}
-            params={{
-              eServiceTemplateVersionId: eserviceTemplate.publishedVersion.id,
-              eServiceTemplateId: eserviceTemplate.id,
             }}
           />
         </Grid>

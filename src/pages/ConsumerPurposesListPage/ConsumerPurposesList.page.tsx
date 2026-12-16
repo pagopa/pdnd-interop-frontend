@@ -90,7 +90,6 @@ const ConsumerPurposesListPage: React.FC = () => {
   const params = {
     ...filtersParams,
     ...paginationParams,
-    consumersIds: [jwt?.organizationId] as Array<string>,
   }
 
   const { data: hasActiveEServices } = useQuery({
