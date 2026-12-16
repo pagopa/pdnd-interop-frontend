@@ -44,7 +44,7 @@
           "subscribe": {
             "title": "Request access to the e-service",
             "actions": {
-              "confirm": "Request access"
+              "confirm": "Confirm"
             },
             "fields": {
               "consumer": {
