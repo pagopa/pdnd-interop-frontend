@@ -170,7 +170,7 @@ describe('ProviderPurposesListPage filters', () => {
 
       expect(await getProducersPurposesWireQuery(`?${search}`)).toBe(
         `eservicesIds=${ESERVICE_ID}&consumersIds=${CONSUMER_ID}` +
-          '&states=WAITING_FOR_APPROVAL&limit=10&offset=0&producersIds=provider-id'
+          '&states=WAITING_FOR_APPROVAL&limit=10&offset=0'
       )
     })
 
@@ -182,7 +182,7 @@ describe('ProviderPurposesListPage filters', () => {
 
       expect(await getProducersPurposesWireQuery(`?${search}`)).toBe(
         `eservicesIds=${ESERVICE_ID}&consumersIds=${CONSUMER_ID}` +
-          '&states=WAITING_FOR_APPROVAL&limit=10&offset=0&producersIds=provider-id'
+          '&states=WAITING_FOR_APPROVAL&limit=10&offset=0'
       )
     })
   })
