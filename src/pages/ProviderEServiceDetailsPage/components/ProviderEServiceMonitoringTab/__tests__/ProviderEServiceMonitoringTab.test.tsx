@@ -623,7 +623,6 @@ describe('ProviderEServiceMonitoringTab', () => {
     ['en', enEservice],
   ] as const)('renders an empty consumer panel in %s', async (language, resource) => {
     const labels = resource.read.monitoring
-    const shared = language === 'en' ? enShared : itShared
     getSaturation.mockImplementation(async (params) => ({
       ...getMockProducerEServiceMonitoringSaturation(params),
       results: [],
@@ -635,7 +634,7 @@ describe('ProviderEServiceMonitoringTab', () => {
     })
     await renderTab({ language })
 
-    const message = await screen.findByText(shared.table.noResultsTitle)
+    const message = await screen.findByText(labels.consumers.empty)
     const section = screen.getByRole('region', { name: labels.consumers.title })
     expect(within(section).getByText(labels.consumers.description)).toBeInTheDocument()
     expect(within(section).queryByRole('table')).not.toBeInTheDocument()
@@ -643,7 +642,8 @@ describe('ProviderEServiceMonitoringTab', () => {
     expect(within(section).queryByRole('row')).not.toBeInTheDocument()
     expect(within(section).queryByRole('navigation')).not.toBeInTheDocument()
     expect(message.closest('[role="status"]')).toBeInTheDocument()
-    expect(within(section).getByText(shared.table.noResultsDescription)).toBeInTheDocument()
+    expect(within(section).queryByText(itShared.table.noResultsTitle)).not.toBeInTheDocument()
+    expect(within(section).queryByText(enShared.table.noResultsTitle)).not.toBeInTheDocument()
     const archiveMessage = await screen.findByText(labels.archiving.empty)
     const archive = screen.getByRole('region', { name: labels.archiving.title })
     expect(archiveMessage.closest('[role="status"]')).toContainElement(
@@ -655,10 +655,16 @@ describe('ProviderEServiceMonitoringTab', () => {
   })
 
   it.each([
-    ['it', itEservice, '0 / 50.000', '2000'],
-    ['en', enEservice, '0 / 50,000', '2,000'],
-  ] as const)('renders empty cards in %s', async (language, resource, total, perConsumer) => {
-    const labels = resource.read.monitoring
+    ['it', 0, 'chiamate API/giorno'],
+    ['it', 1, 'chiamata API/giorno'],
+    ['it', 2000, 'chiamate API/giorno'],
+    ['en', 0, 'API calls/day'],
+    ['en', 1, 'API call/day'],
+    ['en', 2000, 'API calls/day'],
+  ] as const)('renders empty cards in %s (%i)', async (language, count, unit) => {
+    const labels = (language === 'it' ? itEservice : enEservice).read.monitoring
+    const total = language === 'it' ? '0 / 50.000' : '0 / 50,000'
+    const perConsumer = count === 2000 && language === 'en' ? '2,000' : String(count)
     getMonitoring.mockImplementation(async (params) => ({
       ...getMockProducerEServiceMonitoring(params),
       approvedDailyCalls: 0,
@@ -675,7 +681,7 @@ describe('ProviderEServiceMonitoringTab', () => {
       },
       consumersByKind: { total: 0, pa: 0, gspScp: 0, private: 0 },
     }))
-    await renderTab({ language })
+    await renderTab({ language, dailyCallsPerConsumer: count })
     await waitForData(labels)
 
     const consumption = screen.getByRole('region', {
@@ -733,9 +739,7 @@ describe('ProviderEServiceMonitoringTab', () => {
       within(purposes).getByText(labels.consumption.newPurposesCard.thresholdHeading)
     ).toBeVisible()
     expect(within(purposes).getByText(perConsumer)).toBeVisible()
-    expect(
-      within(purposes).getByText(labels.consumption.newPurposesCard.thresholdUnit)
-    ).toBeVisible()
+    expect(within(purposes).getByText(unit)).toBeVisible()
     for (const [heading, message, hasCheck] of [
       [labels.consumption.newPurposesCard.heading, labels.consumption.newPurposesCard.empty, true],
       [
@@ -751,7 +755,9 @@ describe('ProviderEServiceMonitoringTab', () => {
     ] as const) {
       const card = screen.getByRole('region', { name: heading })
       expect(within(card).getByText(message)).toBeVisible()
-      expect(within(card).queryByText('0')).not.toBeInTheDocument()
+      if (heading !== labels.consumption.newPurposesCard.heading || count !== 0) {
+        expect(within(card).queryByText('0')).not.toBeInTheDocument()
+      }
       expect(within(card).queryByRole('button')).not.toBeInTheDocument()
       expect(within(card).queryByRole('img')).not.toBeInTheDocument()
       if (hasCheck) {

@@ -1199,7 +1199,8 @@
           "heading": "Finalità in attesa di approvazione",
           "empty": "Non hai finalità da approvare",
           "thresholdHeading": "Soglia definita per fruitore",
-          "thresholdUnit": "chiamate API/giorno",
+          "thresholdUnit_one": "chiamata API/giorno",
+          "thresholdUnit_other": "chiamate API/giorno",
           "unit": "finalità",
           "action": "Vai alle finalità da approvare"
         },

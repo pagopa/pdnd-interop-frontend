@@ -105,7 +105,9 @@ export function ProviderEServiceMonitoringTab({
                   ? {
                       heading: t('consumption.newPurposesCard.thresholdHeading'),
                       value: dailyCallsPerConsumer,
-                      label: t('consumption.newPurposesCard.thresholdUnit'),
+                      label: t('consumption.newPurposesCard.thresholdUnit', {
+                        count: dailyCallsPerConsumer,
+                      }),
                     }
                   : undefined,
             }
