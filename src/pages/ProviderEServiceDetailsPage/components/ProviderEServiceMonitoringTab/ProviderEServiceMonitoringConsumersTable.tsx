@@ -16,6 +16,7 @@ import type {
 import { SaturationDonut } from '@/components/shared/SaturationDonut/SaturationDonut'
 import { routes, useNavigate } from '@/router'
 import { formatThousands } from '@/utils/format.utils'
+import { EmptyTableState } from '@/components/shared/EmptyTableState/EmptyTableState'
 
 type ProviderEServiceMonitoringConsumersTableProps = {
   eserviceId: string
