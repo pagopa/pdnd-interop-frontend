@@ -125,7 +125,6 @@ describe('provider e-service tabs with the real router and NuqsAdapter', () => {
     ['admin', {}],
     ['support', { isAdmin: false, isSupport: true }],
     ['api', { isAdmin: false, isOperatorAPI: true }],
-    ['security', { isAdmin: false, isOperatorSecurity: true }],
     ['viewer', { isAdmin: false, isViewer: true }],
   ] as const)('reads a monitoring deep link and reload for %s', async (role, jwt) => {
     mockUseJwt({ ...jwt, currentRoles: [role] })
@@ -143,7 +142,7 @@ describe('provider e-service tabs with the real router and NuqsAdapter', () => {
     expect(window.location.search).toBe('?tab=monitoring&filter=active&offset=20')
     expect(window.location.hash).toBe('#section')
     expect(screen.queryByRole('tab', { name: 'tabs.keychain' }) !== null).toBe(
-      ['admin', 'support', 'security'].includes(role)
+      ['admin', 'support'].includes(role)
     )
 
     const reloadUrl = window.location.href
@@ -152,6 +151,17 @@ describe('provider e-service tabs with the real router and NuqsAdapter', () => {
     await screen.findByRole('tab', { name: 'tabs.monitoring' })
     expectSelectedTab('tabs.monitoring')
     expect(window.location.href).toBe(reloadUrl)
+  })
+
+  it('hides monitoring and normalizes its deep link for the security role', async () => {
+    mockUseJwt({ currentRoles: ['security'] })
+    renderApp(`${detailsPath}?tab=monitoring&filter=active`)
+
+    await screen.findByRole('tab', { name: 'tabs.eserviceDetails' })
+    expect(screen.queryByRole('tab', { name: 'tabs.monitoring' })).not.toBeInTheDocument()
+    expectSelectedTab('tabs.eserviceDetails')
+    await waitFor(() => expect(window.location.search).toBe('?tab=eserviceDetails&filter=active'))
+    expect(ProducerServices.getEServiceMonitoring).not.toHaveBeenCalled()
   })
 
   it('navigates from the saturation action to monitoring and restores it with browser back/forward', async () => {

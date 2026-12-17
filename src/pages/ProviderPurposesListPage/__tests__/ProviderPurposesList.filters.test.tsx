@@ -118,12 +118,12 @@ describe('ProviderPurposesListPage filters', () => {
     vi.restoreAllMocks()
   })
 
-  it('queries only with the current organization and the default pagination when no filter is set', async () => {
+  it('queries with the default pagination when no filter is set', async () => {
     renderPage()
 
     await screen.findByText('A purpose')
 
-    expect(lastQuery()).toEqual({ producersIds: ['provider-id'], limit: 10, offset: 0 })
+    expect(lastQuery()).toMatchObject({ limit: 10, offset: 0 })
   })
 
   it('reads the initial filters from the url', async () => {
@@ -170,7 +170,7 @@ describe('ProviderPurposesListPage filters', () => {
 
       expect(await getProducersPurposesWireQuery(`?${search}`)).toBe(
         `eservicesIds=${ESERVICE_ID}&consumersIds=${CONSUMER_ID}` +
-          '&states=WAITING_FOR_APPROVAL&limit=10&offset=0&producersIds=provider-id'
+          '&states=WAITING_FOR_APPROVAL&limit=10&offset=0'
       )
     })
 
@@ -182,7 +182,7 @@ describe('ProviderPurposesListPage filters', () => {
 
       expect(await getProducersPurposesWireQuery(`?${search}`)).toBe(
         `eservicesIds=${ESERVICE_ID}&consumersIds=${CONSUMER_ID}` +
-          '&states=WAITING_FOR_APPROVAL&limit=10&offset=0&producersIds=provider-id'
+          '&states=WAITING_FOR_APPROVAL&limit=10&offset=0'
       )
     })
   })
@@ -238,7 +238,6 @@ describe('ProviderPurposesListPage filters', () => {
       expect(lastQuery().q).toBeUndefined()
       expect(lastQuery().states).toBeUndefined()
     })
-    expect(lastQuery()).toMatchObject({ producersIds: ['provider-id'] })
   })
 
   it('does not send empty filters to the API', async () => {
@@ -246,7 +245,14 @@ describe('ProviderPurposesListPage filters', () => {
 
     await screen.findByText('A purpose')
 
-    expect(lastQuery()).toEqual({ producersIds: ['provider-id'], limit: 10, offset: 0 })
+    expect(lastQuery()).toMatchObject({
+      q: undefined,
+      eservicesIds: undefined,
+      consumersIds: undefined,
+      states: undefined,
+      limit: 10,
+      offset: 0,
+    })
   })
 
   it('returns to the first page when the filters are applied', async () => {

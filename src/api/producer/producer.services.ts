@@ -74,11 +74,13 @@ async function getDashboardArchiving(
   return response.data
 }
 
-async function getProducerEServiceMonitoringArchivingAgreements(
-  params: GetProducerEServiceMonitoringArchivingAgreementsParams
-): Promise<ProducerEServiceMonitoringArchivingAgreements> {
+async function getProducerEServiceMonitoringArchivingAgreements({
+  eserviceId,
+  descriptorId,
+  ...params
+}: GetProducerEServiceMonitoringArchivingAgreementsParams): Promise<ProducerEServiceMonitoringArchivingAgreements> {
   const response = await axiosInstance.get<ProducerEServiceMonitoringArchivingAgreements>(
-    `${BACKEND_FOR_FRONTEND_URL}/producers/eservices/${params.eserviceId}/descriptors/${params.descriptorId}/monitoring/archivingAgreements`,
+    `${BACKEND_FOR_FRONTEND_URL}/producers/eservices/${eserviceId}/descriptors/${descriptorId}/monitoring/archivingAgreements`,
     { params }
   )
   return response.data

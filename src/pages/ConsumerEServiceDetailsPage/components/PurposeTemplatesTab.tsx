@@ -98,6 +98,7 @@ const PurposeTemplatesTab = () => {
         filters={filters}
         {...handlers}
         results={data?.pagination.totalCount}
+        additionalFiltersLayout="compact"
         submitButtonVariant="outlined"
       />
       {isFetching || (data && data.results.length > 0) ? (
