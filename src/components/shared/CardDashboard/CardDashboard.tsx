@@ -174,7 +174,7 @@ export function CardDashboard({
     <Card
       component="section"
       aria-labelledby={headingId}
-      elevation={8}
+      elevation={0}
       sx={{
         height: '100%',
         minHeight: { xs: 'auto', sm: 300 },
@@ -182,6 +182,7 @@ export function CardDashboard({
         py: '1.25rem',
         px: '1rem',
         borderRadius: '8px',
+        boxShadow: '0px 4px 16px 0px #0E0F131A',
         bgcolor: 'background.paper',
         display: 'flex',
         flexDirection: 'column',

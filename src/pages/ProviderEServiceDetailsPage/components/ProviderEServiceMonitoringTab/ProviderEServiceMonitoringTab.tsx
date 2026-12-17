@@ -323,6 +323,7 @@ export function ProviderEServiceMonitoringTab({
           {...cardsGridState}
         />
         <SectionContainer
+          sx={{ mt: 3, boxShadow: '0px 4px 16px 0px #0E0F131A' }}
           title={t('consumers.title')}
           description={t('consumers.description')}
           aria-labelledby={consumersTitleId}
@@ -361,7 +362,7 @@ export function ProviderEServiceMonitoringTab({
           )}
         </SectionContainer>
       </Box>
-      <Box component="section" aria-labelledby={versionsTitleId} sx={{ mt: 6 }}>
+      <Box component="section" aria-labelledby={versionsTitleId} sx={{ mt: 3 }}>
         <MonitoringSectionHeader
           id={versionsTitleId}
           title={t('versions.title')}
@@ -372,6 +373,7 @@ export function ProviderEServiceMonitoringTab({
           {...cardsGridState}
         />
         <SectionContainer
+          sx={{ mt: 3, boxShadow: '0px 4px 16px 0px #0E0F131A' }}
           title={t('archiving.title')}
           description={t('archiving.description')}
           aria-labelledby={archivingTitleId}
