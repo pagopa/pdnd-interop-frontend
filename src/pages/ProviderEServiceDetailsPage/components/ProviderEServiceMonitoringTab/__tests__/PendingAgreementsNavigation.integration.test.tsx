@@ -20,8 +20,6 @@ import {
 } from '../../../../../../__mocks__/data/producer-monitoring.mocks'
 import itEservice from '@/static/locales/it/eservice.json'
 import enEservice from '@/static/locales/en/eservice.json'
-import itAgreement from '@/static/locales/it/agreement.json'
-import enAgreement from '@/static/locales/en/agreement.json'
 import itPurpose from '@/static/locales/it/purpose.json'
 import enPurpose from '@/static/locales/en/purpose.json'
 
@@ -176,11 +174,11 @@ describe('monitoring pending requests navigation', () => {
   )
 
   it.each([
-    ['it', itEservice, itAgreement],
-    ['en', enEservice, enAgreement],
+    ['it', itEservice],
+    ['en', enEservice],
   ] as const)(
     'passes both real destination filters to the agreements HTTP request in %s',
-    async (language, eservice, agreement) => {
+    async (language, eservice) => {
       mockUseJwt({ currentRoles: ['admin'] })
       vi.spyOn(ProducerServices, 'getEServiceMonitoring').mockImplementation(async (params) =>
         getMockProducerEServiceMonitoring(params)
@@ -235,7 +233,6 @@ describe('monitoring pending requests navigation', () => {
         })
       )
 
-      const pendingLabel = agreement.list.filters.statusField.optionLabels.PENDING
       await waitFor(() => {
         expect(window.location.pathname).toBe(`/${language}/erogazione/richieste`)
         const search = new URLSearchParams(window.location.search)
