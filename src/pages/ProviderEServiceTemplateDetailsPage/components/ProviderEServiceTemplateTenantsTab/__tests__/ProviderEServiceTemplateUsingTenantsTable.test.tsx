@@ -173,7 +173,7 @@ describe('ProviderEServiceTemplateUsingTenantsTable', () => {
     'shows the tenant tooltips only for clipped text (clipped: %s)',
     async (clipped) => {
       const rootName = 'Root organization'
-      const tenantName = `Registry tenant - ${rootName}`
+      const tenantName = `Registry tenant`
       mockInstancesQuery({
         results: [
           {

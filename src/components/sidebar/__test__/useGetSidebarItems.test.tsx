@@ -94,7 +94,7 @@ describe('useGetSidebarItems', () => {
       }
     )
 
-    it.each(['admin', 'support', 'api', 'security', 'viewer'] as const)(
+    it.each(['admin', 'support', 'api', 'viewer'] as const)(
       'should use the dashboard as the provider root and first child for %s',
       (role) => {
         mockUseJwt({ currentRoles: [role], isSupport: role === 'support' })
@@ -113,12 +113,6 @@ describe('useGetSidebarItems', () => {
         expect(result.current.some((item) => item.rootRouteKey === 'PROVIDE_ESERVICE_LIST')).toBe(
           false
         )
-        if (role === 'security') {
-          expect(provider?.children?.map((child) => child.to)).not.toContain(
-            'PROVIDE_AGREEMENT_LIST'
-          )
-          expect(provider?.children?.map((child) => child.to)).not.toContain('PROVIDE_PURPOSE_LIST')
-        }
       }
     )
 
@@ -148,6 +142,17 @@ describe('useGetSidebarItems', () => {
         )
       }
     )
+
+    it('should use the e-service list as the provider root and omit the dashboard for security', () => {
+      mockUseJwt({ currentRoles: ['security'] })
+      mockUseGetActiveUserParty()
+
+      const { result } = renderHook(() => useGetSidebarItems())
+      const provider = result.current.find((item) => item.rootRouteKey === 'PROVIDE_ESERVICE_LIST')
+
+      expect(provider).toBeDefined()
+      expect(provider?.children?.map((child) => child.to)).not.toContain('PROVIDE_DASHBOARD')
+    })
   })
 
   describe('Delegations visibility', () => {

@@ -61,14 +61,12 @@ describe('ProviderPurposesListPage table', () => {
     vi.restoreAllMocks()
   })
 
-  it('queries the purposes of the current organization', async () => {
+  it('queries purposes with the default pagination', async () => {
     const spy = mockQueries()
     renderPage()
 
     await vi.waitFor(() =>
-      expect(spy).toHaveBeenLastCalledWith(
-        expect.objectContaining({ producersIds: ['provider-id'], limit: 10, offset: 0 })
-      )
+      expect(spy).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 10, offset: 0 }))
     )
   })
 
@@ -211,7 +209,8 @@ describe('ProviderPurposesListPage table', () => {
     'shows the consumer tooltips only for clipped text (clipped: %s)',
     async (clipped) => {
       const rootName = 'Root organization'
-      const consumerName = `Registry consumer - ${rootName}`
+      const aooName = 'Registry area'
+      const consumerName = `Registry consumer - ${aooName}`
       mockQueries({
         results: [
           createMockPurpose({
@@ -219,7 +218,10 @@ describe('ProviderPurposesListPage table', () => {
             consumer: {
               name: 'Registry consumer',
               subUnitType: 'UO',
-              parentTenants: [{ id: 'root-id', name: rootName }],
+              parentTenants: [
+                { id: 'area-id', name: aooName, subUnitType: 'AOO' },
+                { id: 'root-id', name: rootName },
+              ],
             },
           }),
         ],

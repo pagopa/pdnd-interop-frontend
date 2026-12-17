@@ -40,6 +40,7 @@ export default function ProviderDashboardPage() {
     placeholderData: keepPreviousData,
     throwOnError: false,
   })
+  const hasSaturationItems = (saturation.data?.results.length ?? 0) > 0
 
   const linkAction = (
     destination: DashboardDestination,
@@ -107,17 +108,26 @@ export default function ProviderDashboardPage() {
     {
       id: 'activeAgreementAndPurpose',
       value: dashboard.alignment.aligned,
-      label: t('metrics.activeAgreementAndPurpose'),
+      label:
+        dashboard.alignment.aligned === 1
+          ? t('metrics.oneActiveAgreementAndPurpose')
+          : t('metrics.activeAgreementAndPurpose'),
     },
     {
       id: 'activeAgreementWithoutActivePurpose',
       value: dashboard.alignment.agreementWithoutPurposes,
-      label: t('metrics.activeAgreementWithoutActivePurpose'),
+      label:
+        dashboard.alignment.agreementWithoutPurposes === 1
+          ? t('metrics.oneActiveAgreementWithoutActivePurpose')
+          : t('metrics.activeAgreementWithoutActivePurpose'),
     },
     {
       id: 'activePurposeWithSuspendedAgreement',
       value: dashboard.alignment.purposesWithoutAgreement,
-      label: t('metrics.activePurposeWithSuspendedAgreement'),
+      label:
+        dashboard.alignment.purposesWithoutAgreement === 1
+          ? t('metrics.oneActivePurposeWithSuspendedAgreement')
+          : t('metrics.activePurposeWithSuspendedAgreement'),
       preserveLineBreaks: true,
     },
   ]
@@ -144,7 +154,13 @@ export default function ProviderDashboardPage() {
           ? { kind: 'empty', message: t('empty.pendingAgreements'), icon: 'success' }
           : {
               kind: 'metric',
-              metric: { value: dashboard.pendingAgreements, label: t('units.requests') },
+              metric: {
+                value: dashboard.pendingAgreements,
+                label:
+                  dashboard.pendingAgreements === 1
+                    ? t('units.requestSingular')
+                    : t('units.requests'),
+              },
             },
       action: dashboard.pendingAgreements === 0 ? undefined : agreementsAction,
     },
@@ -224,21 +240,22 @@ export default function ProviderDashboardPage() {
             isError={saturation.isError}
             onRetry={() => saturation.refetch()}
           />
-          {routes.PROVIDE_SATURATION_RATE.authLevels.some((role: UserProductRole) =>
-            currentRoles.includes(role)
-          ) && (
-            <Box sx={{ mt: 2 }}>
-              <MIButton
-                type="button"
-                variant="text"
-                color="primary"
-                endIcon={<ArrowForward />}
-                onClick={() => navigate('PROVIDE_SATURATION_RATE')}
-              >
-                {t('sections.thresholds.viewAll')}
-              </MIButton>
-            </Box>
-          )}
+          {hasSaturationItems &&
+            routes.PROVIDE_SATURATION_RATE.authLevels.some((role: UserProductRole) =>
+              currentRoles.includes(role)
+            ) && (
+              <Box sx={{ mt: 2 }}>
+                <MIButton
+                  type="button"
+                  variant="text"
+                  color="primary"
+                  endIcon={<ArrowForward />}
+                  onClick={() => navigate('PROVIDE_SATURATION_RATE')}
+                >
+                  {t('sections.thresholds.viewAll')}
+                </MIButton>
+              </Box>
+            )}
         </SectionContainer>
         <SectionContainer
           title={t('sections.archiving.title')}

@@ -206,6 +206,12 @@ const getSectionTable = async (section: 'thresholds' | 'archiving') => {
 
 const getBodyRows = (table: HTMLElement) => within(table).getAllByRole('row').slice(1)
 
+const getDashboardMetricLabels = (metrics: typeof itPages.dashboard.metrics) => [
+  metrics.activeAgreementAndPurpose,
+  metrics.activeAgreementWithoutActivePurpose,
+  metrics.activePurposeWithSuspendedAgreement,
+]
+
 describe('ProviderDashboardPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -244,7 +250,7 @@ describe('ProviderDashboardPage', () => {
       metrics: [{ value: 11001 }, { value: 2202 }, { value: 303 }],
     })
     expect(cards[4].content).toMatchObject({
-      metrics: Object.values(itPages.dashboard.metrics).map((label) => ({ label })),
+      metrics: getDashboardMetricLabels(itPages.dashboard.metrics).map((label) => ({ label })),
     })
     expect(cards[5].content).toMatchObject({
       metric: { value: 4.7, label: itPages.dashboard.units.purposesPerEservice },
@@ -357,25 +363,29 @@ describe('ProviderDashboardPage', () => {
                 'Richieste di fruizione in attesa di approvazione',
                 'Finalità in attesa di approvazione',
                 'Fruitori dei tuoi e-service',
-                'Dettaglio fruitori per stato fruizione e finalità',
+                'Dettaglio richieste di fruizione e finalità',
                 'Media di finalità per e-service',
               ],
               statuses: ['Attivi', 'Sospesi', 'In archiviazione', 'Sospesi in archiviazione'],
               metrics: [
-                'enti con richiesta di fruizione attiva e almeno una finalità attiva',
-                'enti con richiesta di fruizione attiva ma nessuna finalità o finalità sospesa',
-                'enti con almeno una finalità attiva\nma richiesta di fruizione sospesa',
+                'richieste di fruizione attive con almeno una finalità attiva',
+                'richiesta di fruizione attiva con almeno una finalità attiva',
+                'richieste di fruizione attive senza finalità o con finalità sospesa',
+                'richiesta di fruizione attiva senza finalità o con finalità sospesa',
+                'richieste di fruizione sospese con almeno una finalità attiva',
+                'richiesta di fruizione sospesa con almeno una finalità attiva',
               ],
               units: [
                 'e-service totali',
                 'richieste',
+                'richiesta',
                 'finalità',
                 'fruitori',
                 'finalità per e-service',
               ],
               sectionDescriptions: [
                 'Vedi le versioni dei tuoi e-service ordinate per i consumi previsti della soglia totale di chiamate API.',
-                'Vedi le versioni di e-service che stanno per essere archiviate e quanti fruitori ci sono.',
+                'Vedi le versioni o gli e-service che stanno per essere archiviati e quanti fruitori ci sono.',
               ],
             }
           : {
@@ -384,18 +394,22 @@ describe('ProviderDashboardPage', () => {
                 'Fruition requests awaiting approval',
                 'Purposes awaiting approval',
                 'Consumers of your e-services',
-                'Consumer breakdown by fruition status and purpose',
+                'Details of fruition requests and purposes',
                 'Average purposes per e-service',
               ],
               statuses: ['Active', 'Suspended', 'Archiving', 'Suspended in archiving'],
               metrics: [
-                'organizations with an active fruition request and at least one active purpose',
-                'organizations with an active fruition request but no active purpose or a suspended purpose',
-                'organizations with at least one active purpose\nbut a suspended fruition request',
+                'active fruition requests with at least one active purpose',
+                'active fruition request with at least one active purpose',
+                'active fruition requests without a purpose or with a suspended purpose',
+                'active fruition request without a purpose or with a suspended purpose',
+                'suspended fruition requests with at least one active purpose',
+                'suspended fruition request with at least one active purpose',
               ],
               units: [
                 'total e-services',
                 'requests',
+                'request',
                 'purposes',
                 'consumers',
                 'purposes per e-service',
@@ -430,7 +444,7 @@ describe('ProviderDashboardPage', () => {
         statuses: Object.values(dictionary.statuses).map((label) => ({ label })),
       })
       expect(getCards()[4].content).toMatchObject({
-        metrics: Object.values(dictionary.metrics).map((label) => ({ label })),
+        metrics: getDashboardMetricLabels(dictionary.metrics).map((label) => ({ label })),
       })
       expect(getCards()[5].content).toMatchObject({
         metric: { label: dictionary.units.purposesPerEservice },
@@ -530,35 +544,6 @@ describe('ProviderDashboardPage', () => {
     }
   )
 
-  it('should allow security to navigate to e-services and consumer details from cards', async () => {
-    mockUseJwt({ currentRoles: ['security'] })
-    const user = userEvent.setup()
-    await renderDashboard()
-
-    expect(getCards()).toHaveLength(6)
-    const buttons = screen.getAllByRole('button')
-    expect(buttons).toHaveLength(3)
-    expect(getCards().filter((card) => card.action === undefined)).toHaveLength(4)
-    const allowedActions = [
-      {
-        heading: itPages.dashboard.headings.eservices,
-        label: itPages.dashboard.actions.eservices,
-        destination: 'PROVIDE_ESERVICE_LIST',
-      },
-      {
-        heading: itPages.dashboard.headings.activeAgreements,
-        label: itPages.dashboard.actions.viewConsumers,
-        destination: 'PROVIDE_DASHBOARD_CONSUMERS',
-      },
-    ] as const
-    for (const { heading, label, destination } of allowedActions) {
-      const button = within(screen.getByLabelText(heading)).getByRole('button', { name: label })
-      await user.click(button)
-      expect(navigateMock).toHaveBeenLastCalledWith(destination)
-    }
-    expect(navigateMock).toHaveBeenCalledTimes(2)
-  })
-
   it.each([{ roles: [] }, { roles: ['reviewer'] }] as const)(
     'should expose no actions for unauthorized roles $roles',
     async ({ roles }) => {
@@ -630,7 +615,7 @@ describe('ProviderDashboardPage loaded-empty presentation', () => {
         }
       }
       expect(within(regions[4]).getAllByText('0')).toHaveLength(3)
-      for (const label of Object.values(dictionary.metrics)) {
+      for (const label of getDashboardMetricLabels(dictionary.metrics)) {
         expect(
           within(regions[4]).getByText(
             (_, element) =>
@@ -795,7 +780,7 @@ describe('ProviderDashboardPage tables', () => {
         .slice(0, 4)
         .map((cell) => cell.textContent)
     ).toEqual(['Nome e-service', 'Versione', 'Fruitori', 'Data di archiviazione'])
-    const button = screen.getByRole('button', { name: 'Vai a tutti i consumi previsti' })
+    const button = await screen.findByRole('button', { name: 'Vai a tutti i consumi previsti' })
     expect(button).toHaveAttribute('type', 'button')
     expect(button).toHaveClass('MuiButton-text', 'MuiButton-textPrimary', 'MuiButton-sizeMedium')
     expect(within(button).getByTestId('ArrowForwardIcon')).toBeInTheDocument()
@@ -803,18 +788,34 @@ describe('ProviderDashboardPage tables', () => {
     expect(navigateMock).toHaveBeenCalledExactlyOnceWith('PROVIDE_SATURATION_RATE')
   })
 
-  it.each(['admin', 'support', 'api', 'security', 'viewer'] as const)(
+  it.each(['admin', 'support', 'api', 'viewer'] as const)(
     'shows the consumption button for %s',
     async (role) => {
       mockUseJwt({ currentRoles: [role] })
+      vi.mocked(ProducerServices.getDashboardSaturation).mockResolvedValue(
+        saturationResponse([saturationRow(1)])
+      )
       await renderDashboard()
-      expect(screen.getByRole('button', { name: 'Vai a tutti i consumi previsti' })).toBeVisible()
+      expect(
+        await screen.findByRole('button', { name: 'Vai a tutti i consumi previsti' })
+      ).toBeVisible()
     }
   )
 
   it('hides the consumption button without route access', async () => {
     mockUseJwt({ currentRoles: ['reviewer'] })
+    vi.mocked(ProducerServices.getDashboardSaturation).mockResolvedValue(
+      saturationResponse([saturationRow(1)])
+    )
     await renderDashboard()
+    expect(
+      screen.queryByRole('button', { name: 'Vai a tutti i consumi previsti' })
+    ).not.toBeInTheDocument()
+  })
+
+  it('hides the consumption button when there are no saturation rows', async () => {
+    await renderDashboard()
+    expect(await screen.findByText(thresholds.empty)).toBeVisible()
     expect(
       screen.queryByRole('button', { name: 'Vai a tutti i consumi previsti' })
     ).not.toBeInTheDocument()

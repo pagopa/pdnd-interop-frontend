@@ -92,6 +92,20 @@ describe('routes authLevels', () => {
     ])
   })
 
+  it.each([
+    'PROVIDE_ESERVICE_MONITORING_CONSUMER_DETAIL',
+    'PROVIDE_ESERVICE_MONITORING_CONSUMERS',
+    'PROVIDE_DASHBOARD',
+    'PROVIDE_DASHBOARD_CONSUMERS',
+    'PROVIDE_DASHBOARD_CONSUMER_DETAIL_LEGACY',
+    'PROVIDE_DASHBOARD_CONSUMER_DETAIL',
+    'PROVIDE_DASHBOARD_CONSUMER_ESERVICE_DETAIL',
+    'PROVIDE_SATURATION_RATE',
+    'PROVIDE_ESERVICE_MONITORING_ARCHIVING_VERSIONS_CONSUMERS',
+  ] as const)('does not allow the security role on %s', (key) => {
+    expect(routes[key].authLevels).not.toContain('security')
+  })
+
   it('PROVIDE_AGREEMENT_READ page should be accessible from [admin, api, support, viewer]', () => {
     expect([...routes.PROVIDE_AGREEMENT_READ.authLevels].sort()).toEqual([
       'admin',

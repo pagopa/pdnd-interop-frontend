@@ -3,7 +3,6 @@ import { MIButton } from '@pagopa/mui-italia'
 import { useId } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Trans, useTranslation } from 'react-i18next'
-import { parseAsArrayOf, parseAsString } from 'nuqs'
 import { AuthHooks } from '@/api/auth'
 import { ProducerQueries } from '@/api/producer'
 import type { ProducerEServiceMonitoring } from '@/api/api.generatedTypes'
@@ -71,7 +70,8 @@ export function ProviderEServiceMonitoringTab({
     action: () =>
       navigate('PROVIDE_PURPOSE_LIST', {
         urlParams: {
-          states: parseAsArrayOf(parseAsString).serialize(['WAITING_FOR_APPROVAL']),
+          eservicesIds: eserviceId,
+          states: 'WAITING_FOR_APPROVAL',
         },
       }),
   })
@@ -105,7 +105,9 @@ export function ProviderEServiceMonitoringTab({
                   ? {
                       heading: t('consumption.newPurposesCard.thresholdHeading'),
                       value: dailyCallsPerConsumer,
-                      label: t('consumption.newPurposesCard.thresholdUnit'),
+                      label: t('consumption.newPurposesCard.thresholdUnit', {
+                        count: dailyCallsPerConsumer,
+                      }),
                     }
                   : undefined,
             }
@@ -132,7 +134,10 @@ export function ProviderEServiceMonitoringTab({
               kind: 'metric',
               metric: {
                 value: data.waitingForApprovalQuotaChanges,
-                label: t('consumption.quotaChangesCard.unit'),
+                label:
+                  data.waitingForApprovalQuotaChanges === 1
+                    ? t('consumption.quotaChangesCard.unitSingular')
+                    : t('consumption.quotaChangesCard.unit'),
               },
             },
       action:
@@ -144,7 +149,7 @@ export function ProviderEServiceMonitoringTab({
 
   const buildVersionsCards = (data: ProducerEServiceMonitoring): MonitoringCard[] => {
     const { consumersByKind, consumersByVersion } = data
-    const [latest, second] = consumersByVersion.versions
+    const [latest, second, third] = consumersByVersion.versions
     const statuses: CardDashboardStatus[] = []
     if (latest) {
       statuses.push({
@@ -167,6 +172,13 @@ export function ProviderEServiceMonitoringTab({
         id: 'olderVersions',
         label: t('versions.byVersionCard.olderVersions'),
         count: consumersByVersion.olderVersionsConsumersCount,
+        color: theme.colors.warning[500],
+      })
+    } else if (third) {
+      statuses.push({
+        id: 'thirdVersion',
+        label: t('versions.byVersionCard.version', { version: third.version }),
+        count: third.consumersCount,
         color: theme.colors.warning[500],
       })
     }

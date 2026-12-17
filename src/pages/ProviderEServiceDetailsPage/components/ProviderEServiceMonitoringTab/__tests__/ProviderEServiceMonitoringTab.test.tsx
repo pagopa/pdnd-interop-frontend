@@ -374,6 +374,7 @@ describe('ProviderEServiceMonitoringTab', () => {
         await user.click(button)
         expect(navigateMock).toHaveBeenLastCalledWith('PROVIDE_PURPOSE_LIST', {
           urlParams: {
+            eservicesIds: ESERVICE_ID,
             states: 'WAITING_FOR_APPROVAL',
           },
         })
@@ -510,7 +511,7 @@ describe('ProviderEServiceMonitoringTab', () => {
       expect(button).toBeDisabled()
       const row = within(table).getAllByRole('row')[1]
       expect(within(row).getAllByRole('cell')[0]).toHaveTextContent(/^$/)
-      expect(row).not.toHaveTextContent('Intero e-service')
+      expect(row).not.toHaveTextContent('Tutte le versioni')
       expect(row).not.toHaveTextContent('Whole e-service')
       expect(row).not.toHaveTextContent('undefined')
       expect(navigateMock).not.toHaveBeenCalled()
@@ -623,7 +624,6 @@ describe('ProviderEServiceMonitoringTab', () => {
     ['en', enEservice],
   ] as const)('renders an empty consumer panel in %s', async (language, resource) => {
     const labels = resource.read.monitoring
-    const shared = language === 'en' ? enShared : itShared
     getSaturation.mockImplementation(async (params) => ({
       ...getMockProducerEServiceMonitoringSaturation(params),
       results: [],
@@ -635,7 +635,7 @@ describe('ProviderEServiceMonitoringTab', () => {
     })
     await renderTab({ language })
 
-    const message = await screen.findByText(shared.table.noResultsTitle)
+    const message = await screen.findByText(labels.consumers.empty)
     const section = screen.getByRole('region', { name: labels.consumers.title })
     expect(within(section).getByText(labels.consumers.description)).toBeInTheDocument()
     expect(within(section).queryByRole('table')).not.toBeInTheDocument()
@@ -643,7 +643,8 @@ describe('ProviderEServiceMonitoringTab', () => {
     expect(within(section).queryByRole('row')).not.toBeInTheDocument()
     expect(within(section).queryByRole('navigation')).not.toBeInTheDocument()
     expect(message.closest('[role="status"]')).toBeInTheDocument()
-    expect(within(section).getByText(shared.table.noResultsDescription)).toBeInTheDocument()
+    expect(within(section).queryByText(itShared.table.noResultsTitle)).not.toBeInTheDocument()
+    expect(within(section).queryByText(enShared.table.noResultsTitle)).not.toBeInTheDocument()
     const archiveMessage = await screen.findByText(labels.archiving.empty)
     const archive = screen.getByRole('region', { name: labels.archiving.title })
     expect(archiveMessage.closest('[role="status"]')).toContainElement(
@@ -655,10 +656,16 @@ describe('ProviderEServiceMonitoringTab', () => {
   })
 
   it.each([
-    ['it', itEservice, '0 / 50.000', '2000'],
-    ['en', enEservice, '0 / 50,000', '2,000'],
-  ] as const)('renders empty cards in %s', async (language, resource, total, perConsumer) => {
-    const labels = resource.read.monitoring
+    ['it', 0, 'chiamate API/giorno'],
+    ['it', 1, 'chiamata API/giorno'],
+    ['it', 2000, 'chiamate API/giorno'],
+    ['en', 0, 'API calls/day'],
+    ['en', 1, 'API call/day'],
+    ['en', 2000, 'API calls/day'],
+  ] as const)('renders empty cards in %s (%i)', async (language, count, unit) => {
+    const labels = (language === 'it' ? itEservice : enEservice).read.monitoring
+    const total = language === 'it' ? '0 / 50.000' : '0 / 50,000'
+    const perConsumer = count === 2000 && language === 'en' ? '2,000' : String(count)
     getMonitoring.mockImplementation(async (params) => ({
       ...getMockProducerEServiceMonitoring(params),
       approvedDailyCalls: 0,
@@ -675,7 +682,7 @@ describe('ProviderEServiceMonitoringTab', () => {
       },
       consumersByKind: { total: 0, pa: 0, gspScp: 0, private: 0 },
     }))
-    await renderTab({ language })
+    await renderTab({ language, dailyCallsPerConsumer: count })
     await waitForData(labels)
 
     const consumption = screen.getByRole('region', {
@@ -733,9 +740,7 @@ describe('ProviderEServiceMonitoringTab', () => {
       within(purposes).getByText(labels.consumption.newPurposesCard.thresholdHeading)
     ).toBeVisible()
     expect(within(purposes).getByText(perConsumer)).toBeVisible()
-    expect(
-      within(purposes).getByText(labels.consumption.newPurposesCard.thresholdUnit)
-    ).toBeVisible()
+    expect(within(purposes).getByText(unit)).toBeVisible()
     for (const [heading, message, hasCheck] of [
       [labels.consumption.newPurposesCard.heading, labels.consumption.newPurposesCard.empty, true],
       [
@@ -751,7 +756,9 @@ describe('ProviderEServiceMonitoringTab', () => {
     ] as const) {
       const card = screen.getByRole('region', { name: heading })
       expect(within(card).getByText(message)).toBeVisible()
-      expect(within(card).queryByText('0')).not.toBeInTheDocument()
+      if (heading !== labels.consumption.newPurposesCard.heading || count !== 0) {
+        expect(within(card).queryByText('0')).not.toBeInTheDocument()
+      }
       expect(within(card).queryByRole('button')).not.toBeInTheDocument()
       expect(within(card).queryByRole('img')).not.toBeInTheDocument()
       if (hasCheck) {
@@ -797,6 +804,7 @@ describe('ProviderEServiceMonitoringTab', () => {
     await user.click(within(card).getByRole('button', { name: activeCard.action }))
     expect(navigateMock).toHaveBeenCalledExactlyOnceWith('PROVIDE_PURPOSE_LIST', {
       urlParams: {
+        eservicesIds: ESERVICE_ID,
         states: 'WAITING_FOR_APPROVAL',
       },
     })
@@ -831,7 +839,7 @@ describe('ProviderEServiceMonitoringTab', () => {
     name: string
     counts: number[]
     expected: number[]
-    older?: number
+    older?: number | null
     language?: 'it' | 'en'
     median?: number
   }>([
@@ -839,6 +847,37 @@ describe('ProviderEServiceMonitoringTab', () => {
     { name: 'one version', counts: [7], expected: [7] },
     { name: 'one consumer', counts: [1], expected: [1] },
     { name: 'two versions', counts: [7, 4], expected: [7, 4] },
+    ...(['it', 'en'] as const).flatMap((language) => [
+      {
+        name: `${language} three versions without aggregate`,
+        language,
+        counts: [7, 4, 1],
+        expected: [7, 4, 1],
+        median: 1,
+      },
+      {
+        name: `${language} three versions with null aggregate`,
+        language,
+        counts: [7, 4, 2],
+        older: null,
+        expected: [7, 4, 2],
+      },
+      {
+        name: `${language} three versions with positive aggregate`,
+        language,
+        counts: [7, 4, 2],
+        older: 5,
+        expected: [7, 4, 5],
+        median: 3,
+      },
+      {
+        name: `${language} three versions with zero aggregate`,
+        language,
+        counts: [7, 4, 2],
+        older: 0,
+        expected: [7, 4, 0],
+      },
+    ]),
     {
       name: 'two versions and backend aggregate',
       counts: [7, 4],
@@ -877,8 +916,11 @@ describe('ProviderEServiceMonitoringTab', () => {
           version: `v${index}`,
           consumersCount,
         })),
-        ...(older !== undefined && { olderVersionsConsumersCount: older }),
         ...(median !== undefined && { medianUpgradeDays: median }),
+      }
+      if (older !== undefined) {
+        // Exercise a null response without changing the generated API contract.
+        Object.assign(data.consumersByVersion, { olderVersionsConsumersCount: older })
       }
       return data
     })
@@ -888,12 +930,16 @@ describe('ProviderEServiceMonitoringTab', () => {
     const rowLabels = [
       ...(counts.length > 0 ? [labels.versions.byVersionCard.latestVersion] : []),
       ...(counts.length > 1 ? [language === 'en' ? 'Version v1' : 'Versione v1'] : []),
-      ...(older !== undefined ? [labels.versions.byVersionCard.olderVersions] : []),
+      ...(older != null
+        ? [labels.versions.byVersionCard.olderVersions]
+        : counts.length > 2
+          ? [language === 'en' ? 'Version v2' : 'Versione v2']
+          : []),
     ]
     const colors = [
       ...(counts.length > 0 ? [theme.colors.turquoise[600]] : []),
       ...(counts.length > 1 ? [theme.colors.blue[500]] : []),
-      ...(older !== undefined ? [theme.colors.warning[500]] : []),
+      ...(older != null || counts.length > 2 ? [theme.colors.warning[500]] : []),
     ]
     expect(rows).toHaveLength(expected.length)
     rows.forEach((row, index) => {
@@ -921,6 +967,8 @@ describe('ProviderEServiceMonitoringTab', () => {
           : `Tempo mediano di aggiornamento all’ultima versione: ${median} ${median === 1 ? 'giorno' : 'giorni'} dalla pubblicazione.`
       )
       expect(footer?.querySelectorAll('strong')).toHaveLength(1)
+      expect(footer).toHaveStyle({ fontSize: '0.875rem' })
+      expect(value).toHaveStyle({ color: theme.palette.text.primary, fontSize: 'inherit' })
       expect(value.closest('p')).toHaveStyle({ borderTop: '1px solid black' })
     }
     await waitFor(() => {
@@ -945,6 +993,7 @@ describe('ProviderEServiceMonitoringTab', () => {
       versions: [
         { descriptorId: 'latest', version: '3', consumersCount: 2 },
         { descriptorId: 'second', version: '2', consumersCount: 3 },
+        { descriptorId: 'third', version: '1', consumersCount: 4 },
       ],
       olderVersionsConsumersCount: 7,
     }
@@ -959,6 +1008,8 @@ describe('ProviderEServiceMonitoringTab', () => {
       expect.stringContaining('3 fruitori'),
       expect.stringContaining('7 fruitori'),
     ])
+    expect(within(card).queryByText('Versione 1')).not.toBeInTheDocument()
+    expect(within(card).getByText(copy.versions.byVersionCard.olderVersions)).toBeVisible()
     expect(within(card).getByText('99')).toBeVisible()
     expect(data).toEqual(original)
     expect(

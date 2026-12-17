@@ -48,17 +48,17 @@ export function formatHierarchyWithoutParentRoot(
   },
   parentTenants?: ParentTenant[]
 ): string {
-  /* Case root: gets the tenant name only */
-  if (!tenant.subUnitType) {
+  /* Case root or AOO: gets the tenant name only */
+  if (!tenant.subUnitType || tenant.subUnitType === 'AOO') {
     return tenant.name
   }
 
-  /* Case UO: include the first parent tenant in the title */
-  if (tenant.subUnitType === 'UO' && parentTenants?.length) {
-    return [tenant.name, parentTenants[0]?.name].filter(Boolean).join(' - ')
+  /* Case UO: include the AOO parent tenant in the title if exists */
+  const aooParent = parentTenants?.find((parent) => parent.subUnitType === 'AOO')
+  if (aooParent) {
+    return [tenant.name, aooParent.name].join(' - ')
   }
 
-  /* Case AOO: gets the tenant name only */
   return tenant.name
 }
 
