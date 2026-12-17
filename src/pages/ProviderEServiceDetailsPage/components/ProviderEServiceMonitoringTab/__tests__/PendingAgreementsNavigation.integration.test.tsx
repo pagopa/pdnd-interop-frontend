@@ -149,7 +149,6 @@ describe('monitoring pending requests navigation', () => {
           states: ['WAITING_FOR_APPROVAL'],
           offset: 0,
           limit: 10,
-          producersIds: [organizationId],
           q: undefined,
           consumersIds: undefined,
           eservicesIds: [ESERVICE_ID],
@@ -162,7 +161,6 @@ describe('monitoring pending requests navigation', () => {
           'eservicesIds',
           'limit',
           'offset',
-          'producersIds',
           'states',
         ])
       }

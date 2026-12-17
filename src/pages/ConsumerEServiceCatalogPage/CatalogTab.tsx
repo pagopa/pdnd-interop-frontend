@@ -9,7 +9,6 @@ import { useAutocompleteTextInput } from '@pagopa/interop-fe-commons'
 import { useFilters } from '@/hooks/useFilters'
 import type {
   CatalogFilterPayload,
-  CompactOrganization,
   EServiceMode,
   EServiceProducerCategory,
   EServiceSortBy,

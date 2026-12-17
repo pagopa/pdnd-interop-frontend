@@ -75,6 +75,7 @@ export const RHFNewTextField: React.FC<RHFNewTextFieldProps> = ({
         render={({ field: { ref, onChange: _onChange, ...fieldProps } }) => (
           <MITextField
             {...props}
+            onDelete={() => _onChange('')}
             autoFocus={focusOnMount}
             id={fieldName}
             label={label}
