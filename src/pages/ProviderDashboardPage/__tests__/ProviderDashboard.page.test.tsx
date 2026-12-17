@@ -553,7 +553,6 @@ describe('ProviderDashboardPage', () => {
           itPages.dashboard.actions.purposesAwaitingApproval,
           itPages.dashboard.actions.purposesReceived,
           itPages.dashboard.actions.activeAgreements,
-          itPages.dashboard.sections.thresholds.viewAll,
         ])
       )
     }
@@ -841,7 +840,7 @@ describe('ProviderDashboardPage tables', () => {
         .slice(0, 4)
         .map((cell) => cell.textContent)
     ).toEqual(['Nome e-service', 'Versione', 'Fruitori', 'Data di archiviazione'])
-    const button = screen.getByRole('button', { name: 'Vai a tutti i consumi previsti' })
+    const button = await screen.findByRole('button', { name: 'Vai a tutti i consumi previsti' })
     expect(button).toHaveAttribute('type', 'button')
     expect(button).toHaveClass('MuiButton-text', 'MuiButton-textPrimary', 'MuiButton-sizeMedium')
     expect(within(button).getByTestId('ArrowForwardIcon')).toBeInTheDocument()
@@ -853,14 +852,30 @@ describe('ProviderDashboardPage tables', () => {
     'shows the consumption button for %s',
     async (role) => {
       mockUseJwt({ currentRoles: [role] })
+      vi.mocked(ProducerServices.getDashboardSaturation).mockResolvedValue(
+        saturationResponse([saturationRow(1)])
+      )
       await renderDashboard()
-      expect(screen.getByRole('button', { name: 'Vai a tutti i consumi previsti' })).toBeVisible()
+      expect(
+        await screen.findByRole('button', { name: 'Vai a tutti i consumi previsti' })
+      ).toBeVisible()
     }
   )
 
   it('hides the consumption button without route access', async () => {
     mockUseJwt({ currentRoles: ['reviewer'] })
+    vi.mocked(ProducerServices.getDashboardSaturation).mockResolvedValue(
+      saturationResponse([saturationRow(1)])
+    )
     await renderDashboard()
+    expect(
+      screen.queryByRole('button', { name: 'Vai a tutti i consumi previsti' })
+    ).not.toBeInTheDocument()
+  })
+
+  it('hides the consumption button when there are no saturation rows', async () => {
+    await renderDashboard()
+    expect(await screen.findByText(thresholds.empty)).toBeVisible()
     expect(
       screen.queryByRole('button', { name: 'Vai a tutti i consumi previsti' })
     ).not.toBeInTheDocument()

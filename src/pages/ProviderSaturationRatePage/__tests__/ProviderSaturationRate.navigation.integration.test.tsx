@@ -44,8 +44,19 @@ beforeEach(() => {
   })
   vi.spyOn(ProducerServices, 'getDashboardSaturation').mockResolvedValue({
     summary: { overThreshold: 0, nearThreshold: 0, total: 0 },
-    results: [],
-    pagination: { offset: 0, limit: 10, totalCount: 0 },
+    results: [
+      {
+        eservice: { id: 'eservice-1', name: 'E-service 1' },
+        descriptorId: 'descriptor-1',
+        version: '1',
+        activePurposesCount: 1,
+        approvedDailyCalls: 1000,
+        dailyCallsTotal: 2000,
+        percentage: 50,
+        waitingForApprovalDailyCalls: 0,
+      },
+    ],
+    pagination: { offset: 0, limit: 10, totalCount: 1 },
   })
   vi.spyOn(ProducerServices, 'getDashboardArchiving').mockResolvedValue({
     results: [],
@@ -121,7 +132,7 @@ it.each([
     ).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'prova' })).not.toBeInTheDocument()
 
-    const breadcrumb = screen.getByRole('navigation')
+    const breadcrumb = screen.getByRole('navigation', { name: 'breadcrumbs' })
     const items = within(breadcrumb).getAllByRole('listitem')
     expect(items.map((item) => item.textContent)).toEqual([
       labels.PROVIDE,
