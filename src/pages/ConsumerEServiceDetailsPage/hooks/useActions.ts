@@ -501,6 +501,35 @@ export const useActions = (): {
         icon: FeedIcon,
       })
     }
+
+    //EDIT ACTION
+    if (!isDelegator && editables.length > 0) {
+      actions.push({
+        action: () => edit(editables, consumers),
+        label: t('edit'),
+        icon: PendingActionsIcon,
+      })
+    }
+  }
+
+  if (descriptor.state === 'ARCHIVED') {
+    // INSPECT ACTION
+    if (inspectables.length > 0) {
+      actions.push({
+        action: () => inspect(inspectables, consumers),
+        label: t('inspect'),
+        icon: FeedIcon,
+      })
+    }
+
+    //EDIT ACTION
+    if (!isDelegator && editables.length > 0) {
+      actions.push({
+        action: () => edit(editables, consumers),
+        label: t('edit'),
+        icon: PendingActionsIcon,
+      })
+    }
   }
 
   // This is the logic to determine the primary, scondary and menu actions based on the number of available actions

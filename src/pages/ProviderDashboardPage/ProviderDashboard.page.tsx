@@ -224,9 +224,9 @@ export default function ProviderDashboardPage() {
           </Grid>
         ))}
       </Grid>
-      <Box sx={{ mt: 2 }}>
+      <Box sx={{ mt: 3 }}>
         <SectionContainer
-          sx={{ mt: 0 }}
+          sx={{ mt: 0, boxShadow: '0px 4px 16px 0px #0E0F131A' }}
           title={t('sections.thresholds.title')}
           description={t('sections.thresholds.description')}
           aria-labelledby="dashboard-thresholds-title"
@@ -258,6 +258,7 @@ export default function ProviderDashboardPage() {
             )}
         </SectionContainer>
         <SectionContainer
+          sx={{ mt: 3, boxShadow: '0px 4px 16px 0px #0E0F131A' }}
           title={t('sections.archiving.title')}
           description={t('sections.archiving.description')}
           aria-labelledby="dashboard-archiving-title"

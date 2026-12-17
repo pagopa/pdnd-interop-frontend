@@ -296,4 +296,39 @@ describe('useActions', () => {
       consumers: [{ id: TENANT_ID, name: TENANT_NAME }],
     })
   })
+
+  it('offers inspect and edit actions for agreements on an archived descriptor', () => {
+    mockQueryResults({
+      descriptor: createDescriptor({ state: 'ARCHIVED' }),
+      agreements: [
+        createMockAgreementListingItem({
+          id: AGREEMENT_ID,
+          state: 'ACTIVE',
+          consumer: { id: TENANT_ID, name: TENANT_NAME },
+          descriptor: { id: DESCRIPTOR_ID, version: '1' },
+        }),
+        createMockAgreementListingItem({
+          id: 'draft-agreement-id',
+          state: 'DRAFT',
+          consumer: { id: TENANT_ID, name: TENANT_NAME },
+          descriptor: { id: DESCRIPTOR_ID, version: '1' },
+        }),
+      ],
+    })
+
+    const { result } = renderUseActions()
+
+    expect(result.current.primary?.variant).toBe('contained')
+    expect(result.current.secondary?.variant).toBe('outlined')
+
+    result.current.primary?.action()
+    expect(navigate).toHaveBeenCalledWith('SUBSCRIBE_AGREEMENT_READ', {
+      params: { agreementId: AGREEMENT_ID },
+    })
+
+    result.current.secondary?.action()
+    expect(navigate).toHaveBeenCalledWith('SUBSCRIBE_AGREEMENT_EDIT', {
+      params: { agreementId: 'draft-agreement-id' },
+    })
+  })
 })
