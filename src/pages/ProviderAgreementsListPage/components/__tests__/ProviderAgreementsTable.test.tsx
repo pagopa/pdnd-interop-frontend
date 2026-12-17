@@ -213,7 +213,37 @@ describe.each(['desktop', 'mobile'])('ProviderAgreementsTable on %s', (layout) =
     }
   )
 
-  it('preserves the delegation indicator', () => {
+  it('shows the entrusted-by-delegation label when the current organization is the delegator', () => {
+    mockUseJwt({ jwt: { organizationId: 'delegator-id' } })
+    renderTable([
+      createMockAgreementListingItem({
+        delegation: {
+          id: 'delegation-id',
+          delegator: { id: 'delegator-id', name: 'Delegator' },
+          delegate: { id: 'delegate-id', name: 'Delegate' },
+        },
+      }),
+    ])
+
+    expect(screen.getByText('label.delegator')).toBeInTheDocument()
+  })
+
+  it('shows the received-by-delegation label when the current organization is the delegate', () => {
+    mockUseJwt({ jwt: { organizationId: 'delegate-id' } })
+    renderTable([
+      createMockAgreementListingItem({
+        delegation: {
+          id: 'delegation-id',
+          delegator: { id: 'delegator-id', name: 'Delegator' },
+          delegate: { id: 'delegate-id', name: 'Delegate' },
+        },
+      }),
+    ])
+
+    expect(screen.getByText('label.delegate')).toBeInTheDocument()
+  })
+
+  it('uses the generic delegation label when the current organization matches neither party', () => {
     renderTable([
       createMockAgreementListingItem({
         delegation: {
