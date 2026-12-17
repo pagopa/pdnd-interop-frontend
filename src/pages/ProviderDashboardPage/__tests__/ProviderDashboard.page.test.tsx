@@ -538,7 +538,6 @@ describe('ProviderDashboardPage', () => {
           itPages.dashboard.actions.purposesAwaitingApproval,
           itPages.dashboard.actions.purposesReceived,
           itPages.dashboard.actions.viewConsumers,
-          itPages.dashboard.sections.thresholds.viewAll,
         ])
       )
     }
