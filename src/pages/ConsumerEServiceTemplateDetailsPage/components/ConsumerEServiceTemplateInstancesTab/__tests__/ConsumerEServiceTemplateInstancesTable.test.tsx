@@ -184,14 +184,18 @@ describe('ConsumerEServiceTemplateInstancesTable', () => {
     'shows the tenant tooltips only for clipped text (clipped: %s)',
     async (clipped) => {
       const rootName = 'Root organization'
-      const tenantName = `Registry tenant - ${rootName}`
+      const aooName = 'Registry area'
+      const tenantName = `Registry tenant - ${aooName}`
       mockInstancesQuery({
         results: [
           {
             ...baseInstance,
             producerName: 'Registry tenant',
             producerSubUnitType: 'UO',
-            producerParentTenants: [{ id: 'root-id', name: rootName }],
+            producerParentTenants: [
+              { id: 'area-id', name: aooName, subUnitType: 'AOO' },
+              { id: 'root-id', name: rootName },
+            ],
           },
         ],
         pagination: { offset: 0, limit: 10, totalCount: 1 },
