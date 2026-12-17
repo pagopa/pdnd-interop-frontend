@@ -374,6 +374,7 @@ describe('ProviderEServiceMonitoringTab', () => {
         await user.click(button)
         expect(navigateMock).toHaveBeenLastCalledWith('PROVIDE_PURPOSE_LIST', {
           urlParams: {
+            eservicesIds: ESERVICE_ID,
             states: 'WAITING_FOR_APPROVAL',
           },
         })
@@ -803,6 +804,7 @@ describe('ProviderEServiceMonitoringTab', () => {
     await user.click(within(card).getByRole('button', { name: activeCard.action }))
     expect(navigateMock).toHaveBeenCalledExactlyOnceWith('PROVIDE_PURPOSE_LIST', {
       urlParams: {
+        eservicesIds: ESERVICE_ID,
         states: 'WAITING_FOR_APPROVAL',
       },
     })
