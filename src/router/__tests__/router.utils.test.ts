@@ -38,10 +38,11 @@ describe('checks router utils functions behavior', () => {
       path: '/erogazione/panoramica',
       public: false,
       hideSideNav: false,
-      authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+      authLevels: ['admin', 'support', 'api', 'viewer'],
       element: expect.objectContaining({ type: ProviderDashboardPage }),
     })
     expect(routes.PROVIDE_DASHBOARD.authLevels).not.toContain('reviewer')
+    expect(routes.PROVIDE_DASHBOARD.authLevels).not.toContain('security')
     expect(isProviderOrConsumerRoute(routes.PROVIDE_DASHBOARD.path)).toBe('provider')
   })
 

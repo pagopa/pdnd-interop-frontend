@@ -213,7 +213,7 @@ export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new In
     ...producerDashboardRoute(<ProviderDashboardConsumerEServiceDetail origin="monitoring" />),
     public: false,
     hideSideNav: false,
-    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+    authLevels: ['admin', 'support', 'api', 'viewer'],
   })
   .addRoute({
     key: 'PROVIDE_ESERVICE_MONITORING_CONSUMERS',
@@ -229,7 +229,7 @@ export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new In
     ...producerDashboardRoute(<ProviderDashboardPage />),
     public: false,
     hideSideNav: false,
-    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+    authLevels: ['admin', 'support', 'api', 'viewer'],
   })
   .addRoute({
     key: 'PROVIDE_DASHBOARD_CONSUMERS',
@@ -237,7 +237,7 @@ export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new In
     ...producerDashboardRoute(<ProviderDashboardConsumerList />),
     public: false,
     hideSideNav: false,
-    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+    authLevels: ['admin', 'support', 'api', 'viewer'],
   })
   .addRoute({
     key: 'PROVIDE_DASHBOARD_CONSUMER_DETAIL_LEGACY',
@@ -245,7 +245,7 @@ export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new In
     ...legacyProducerDashboardConsumerRoute,
     public: false,
     hideSideNav: false,
-    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+    authLevels: ['admin', 'support', 'api', 'viewer'],
   })
   .addRoute({
     key: 'PROVIDE_DASHBOARD_CONSUMER_DETAIL',
@@ -253,7 +253,7 @@ export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new In
     ...producerDashboardRoute(<ProviderDashboardConsumerDetail />),
     public: false,
     hideSideNav: false,
-    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+    authLevels: ['admin', 'support', 'api', 'viewer'],
   })
   .addRoute({
     // Dashboard-origin alias: nested under PROVIDE_DASHBOARD_CONSUMER_DETAIL so breadcrumbs derive from the URL.
@@ -262,7 +262,7 @@ export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new In
     ...producerDashboardRoute(<ProviderDashboardConsumerEServiceDetail origin="dashboard" />),
     public: false,
     hideSideNav: false,
-    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+    authLevels: ['admin', 'support', 'api', 'viewer'],
   })
   .addRoute({
     key: 'PROVIDE_SATURATION_RATE',
@@ -270,7 +270,7 @@ export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new In
     ...producerDashboardRoute(<ProviderSaturationRatePage />),
     public: false,
     hideSideNav: false,
-    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+    authLevels: ['admin', 'support', 'api', 'viewer'],
   })
   .addRoute({
     key: 'PROVIDE_ESERVICE_MONITORING_ARCHIVING_VERSIONS_CONSUMERS',
@@ -278,7 +278,7 @@ export const { routes, reactRouterDOMRoutes, hooks, components, utils } = new In
     ...producerDashboardRoute(<ProviderEServiceMonitoringArchivingVersionsConsumersPage />),
     public: false,
     hideSideNav: false,
-    authLevels: ['admin', 'support', 'api', 'security', 'viewer'],
+    authLevels: ['admin', 'support', 'api', 'viewer'],
   })
   .addRoute({
     key: 'PROVIDE_ESERVICE_LIST',
