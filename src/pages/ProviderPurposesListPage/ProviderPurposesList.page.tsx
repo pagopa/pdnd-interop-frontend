@@ -83,7 +83,6 @@ const ProviderPurposesListPage: React.FC = () => {
   const params = {
     ...filtersParams,
     ...paginationParams,
-    producersIds: [jwt?.organizationId] as Array<string>,
   }
 
   const { data, isFetching } = useQuery({

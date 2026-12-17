@@ -44,7 +44,7 @@
           "subscribe": {
             "title": "Request access to the e-service",
             "actions": {
-              "confirm": "Request access"
+              "confirm": "Confirm"
             },
             "fields": {
               "consumer": {
@@ -354,13 +354,13 @@
         "description": "This feature guides you through the risk analysis process by providing annotations, supporting documents, and some pre-filled responses. The streamlined template is made available for reuse by other organizations and can be used without restrictions.",
         "filters": {
           "name": {
-            "label": "Template name"
+            "label": "Search by purpose template name"
           },
           "creator": {
-            "label": "Creator name"
+            "label": "Search by creator name"
           },
           "recipient": {
-            "label": "Recipient",
+            "label": "Recipient entity",
             "options": {
               "PA": "Public administrations",
               "PRIVATE": "Public service providers, publicly controlled companies, private individuals"
@@ -1199,7 +1199,8 @@
           "heading": "Purposes awaiting approval",
           "empty": "You have no purposes to approve",
           "thresholdHeading": "Threshold defined per consumer",
-          "thresholdUnit": "API calls/day",
+          "thresholdUnit_one": "API call/day",
+          "thresholdUnit_other": "API calls/day",
           "unit": "purposes",
           "action": "Go to purposes to approve"
         },
@@ -1207,6 +1208,7 @@
           "heading": "Estimate change requests awaiting approval",
           "empty": "You have no estimate change requests to approve",
           "unit": "requests",
+          "unitSingular": "request",
           "action": "Go to requests to approve"
         }
       },

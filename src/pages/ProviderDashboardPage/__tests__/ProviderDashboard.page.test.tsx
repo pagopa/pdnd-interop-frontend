@@ -219,6 +219,12 @@ const getSectionTable = async (section: 'thresholds' | 'archiving') => {
 
 const getBodyRows = (table: HTMLElement) => within(table).getAllByRole('row').slice(1)
 
+const getDashboardMetricLabels = (metrics: typeof itPages.dashboard.metrics) => [
+  metrics.activeAgreementAndPurpose,
+  metrics.activeAgreementWithoutActivePurpose,
+  metrics.activePurposeWithSuspendedAgreement,
+]
+
 describe('ProviderDashboardPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -258,7 +264,7 @@ describe('ProviderDashboardPage', () => {
       metrics: [{ value: 11001 }, { value: 2202 }, { value: 303 }],
     })
     expect(cards[4].content).toMatchObject({
-      metrics: Object.values(itPages.dashboard.metrics).map((label) => ({ label })),
+      metrics: getDashboardMetricLabels(itPages.dashboard.metrics).map((label) => ({ label })),
     })
     expect(cards[5].content).toMatchObject({
       metric: { value: 4.7, label: itPages.dashboard.units.purposesPerEservice },
@@ -372,18 +378,22 @@ describe('ProviderDashboardPage', () => {
                 'Richieste di fruizione in attesa di approvazione',
                 'Finalità in attesa di approvazione',
                 'Fruitori dei tuoi e-service',
-                'Dettaglio fruitori per stato fruizione e finalità',
+                'Dettaglio richieste di fruizione e finalità',
                 'Media di finalità per e-service',
               ],
               statuses: ['Attivi', 'Sospesi', 'In archiviazione', 'Sospesi in archiviazione'],
               metrics: [
-                'enti con richiesta di fruizione attiva e almeno una finalità attiva',
-                'enti con richiesta di fruizione attiva ma nessuna finalità o finalità sospesa',
-                'enti con almeno una finalità attiva\nma richiesta di fruizione sospesa',
+                'richieste di fruizione attive con almeno una finalità attiva',
+                'richiesta di fruizione attiva con almeno una finalità attiva',
+                'richieste di fruizione attive senza finalità o con finalità sospesa',
+                'richiesta di fruizione attiva senza finalità o con finalità sospesa',
+                'richieste di fruizione sospese con almeno una finalità attiva',
+                'richiesta di fruizione sospesa con almeno una finalità attiva',
               ],
               units: [
                 'e-service totali',
                 'richieste',
+                'richiesta',
                 'finalità',
                 'richieste attive',
                 'finalità per e-service',
@@ -399,18 +409,22 @@ describe('ProviderDashboardPage', () => {
                 'Fruition requests awaiting approval',
                 'Purposes awaiting approval',
                 'Consumers of your e-services',
-                'Consumer breakdown by fruition status and purpose',
+                'Details of fruition requests and purposes',
                 'Average purposes per e-service',
               ],
               statuses: ['Active', 'Suspended', 'Archiving', 'Suspended in archiving'],
               metrics: [
-                'organizations with an active fruition request and at least one active purpose',
-                'organizations with an active fruition request but no active purpose or a suspended purpose',
-                'organizations with at least one active purpose\nbut a suspended fruition request',
+                'active fruition requests with at least one active purpose',
+                'active fruition request with at least one active purpose',
+                'active fruition requests without a purpose or with a suspended purpose',
+                'active fruition request without a purpose or with a suspended purpose',
+                'suspended fruition requests with at least one active purpose',
+                'suspended fruition request with at least one active purpose',
               ],
               units: [
                 'total e-services',
                 'requests',
+                'request',
                 'purposes',
                 'active requests',
                 'purposes per e-service',
@@ -445,7 +459,7 @@ describe('ProviderDashboardPage', () => {
         statuses: Object.values(dictionary.statuses).map((label) => ({ label })),
       })
       expect(getCards()[4].content).toMatchObject({
-        metrics: Object.values(dictionary.metrics).map((label) => ({ label })),
+        metrics: getDashboardMetricLabels(dictionary.metrics).map((label) => ({ label })),
       })
       expect(getCards()[5].content).toMatchObject({
         metric: { label: dictionary.units.purposesPerEservice },
@@ -616,7 +630,7 @@ describe('ProviderDashboardPage loaded-empty presentation', () => {
         }
       }
       expect(within(regions[4]).getAllByText('0')).toHaveLength(3)
-      for (const label of Object.values(dictionary.metrics)) {
+      for (const label of getDashboardMetricLabels(dictionary.metrics)) {
         expect(
           within(regions[4]).getByText(
             (_, element) =>

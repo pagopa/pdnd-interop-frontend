@@ -178,6 +178,8 @@ describe('UpdateMetadataDrawer', () => {
     await user.click(screen.getByRole('textbox', { name: 'Template name' }))
     await user.tab()
     await user.tab()
+    await user.tab()
+    await user.tab()
     expect(screen.getByLabelText('shared-components.drawer.supportDisableInfo')).toHaveFocus()
     expect(await screen.findByRole('tooltip')).toHaveTextContent(
       'shared-components.drawer.supportDisableInfo'

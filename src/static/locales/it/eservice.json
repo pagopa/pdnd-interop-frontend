@@ -44,7 +44,7 @@
           "subscribe": {
             "title": "Richiedi fruizione dell’e-service",
             "actions": {
-              "confirm": "Richiedi fruizione"
+              "confirm": "Conferma"
             },
             "fields": {
               "consumer": {
@@ -354,13 +354,13 @@
         "description": "Questa funzionalità ti guida durante l'analisi del rischio con annotazioni, documenti di supporto e alcune risposte precompilate. Il modello agevolato è reso disponibile per il riuso da altri enti e può essere usato senza vincoli.",
         "filters": {
           "name": {
-            "label": "Nome template"
+            "label": "Cerca per nome template finalità"
           },
           "creator": {
-            "label": "Nome creatore"
+            "label": "Cerca per nome creatore"
           },
           "recipient": {
-            "label": "Destinatario",
+            "label": "Ente destinatario",
             "options": {
               "PA": "Pubbliche amministrazioni",
               "PRIVATE": "Gestori di pubblici servizi, Società a controllo pubblico, Privati"
@@ -1199,7 +1199,8 @@
           "heading": "Finalità in attesa di approvazione",
           "empty": "Non hai finalità da approvare",
           "thresholdHeading": "Soglia definita per fruitore",
-          "thresholdUnit": "chiamate API/giorno",
+          "thresholdUnit_one": "chiamata API/giorno",
+          "thresholdUnit_other": "chiamate API/giorno",
           "unit": "finalità",
           "action": "Vai alle finalità da approvare"
         },
@@ -1207,6 +1208,7 @@
           "heading": "Richieste di cambio stima in attesa di approvazione",
           "empty": "Non hai richieste di cambio stima da approvare",
           "unit": "richieste",
+          "unitSingular": "richiesta",
           "action": "Vai alle richieste da approvare"
         }
       },
