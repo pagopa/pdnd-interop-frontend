@@ -30,13 +30,8 @@ const clients: QueryClient[] = []
 const scopes = [
   {
     name: 'ProviderDashboard',
-    queryCount: 4,
-    services: [
-      'getDashboard',
-      'getDashboardConsumers',
-      'getDashboardSaturation',
-      'getDashboardArchiving',
-    ],
+    queryCount: 3,
+    services: ['getDashboard', 'getDashboardSaturation', 'getDashboardArchiving'],
     element: <ProviderDashboardPage />,
   },
   {
