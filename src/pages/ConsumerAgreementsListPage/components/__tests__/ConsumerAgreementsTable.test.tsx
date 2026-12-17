@@ -170,19 +170,23 @@ describe.each(['desktop', 'mobile'])('ConsumerAgreementsTable on %s', (layout) =
     'shows provider tooltips only for clipped text (clipped: %s)',
     async (clipped) => {
       const rootName = 'Root organization'
+      const aooName = 'Registry area'
       renderTable([
         createMockAgreementListingItem({
           eservice: {
             producer: {
               name: 'Registry provider',
               subUnitType: 'UO',
-              parentTenants: [{ id: 'root', name: rootName }],
+              parentTenants: [
+                { id: 'area', name: aooName, subUnitType: 'AOO' },
+                { id: 'root', name: rootName },
+              ],
             },
           },
         }),
       ])
       const user = userEvent.setup()
-      const providerName = `Registry provider - ${rootName}`
+      const providerName = `Registry provider - ${aooName}`
       const provider = screen.getByText(providerName)
       const root = screen.getByText(rootName)
       for (const element of [provider, root]) {

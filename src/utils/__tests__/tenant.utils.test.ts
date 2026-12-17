@@ -75,6 +75,31 @@ describe('Party registry page title and description', () => {
     expect(getRootTenantFromHierarchy(parentTenants)).toBe('Comune di Milano')
   })
 
+  it('UO case: finds the AOO parent even if it is not the first parent', () => {
+    const tenant = { name: 'Ufficio Permessi ZTL', subUnitType: 'UO' as const }
+    const parentTenants = [
+      { id: 'comune-id', name: 'Comune di Milano' },
+      { id: 'aoo-id', name: 'Direzione Mobilità', subUnitType: 'AOO' as const },
+    ]
+
+    expect(formatHierarchyWithoutParentRoot(tenant, parentTenants)).toBe(
+      'Ufficio Permessi ZTL - Direzione Mobilità'
+    )
+  })
+
+  it('UO case: title is UO only when no AOO parent exists', () => {
+    const tenant = { name: 'Ufficio Permessi ZTL', subUnitType: 'UO' as const }
+    const parentTenants = [{ id: 'comune-id', name: 'Comune di Milano' }]
+
+    expect(formatHierarchyWithoutParentRoot(tenant, parentTenants)).toBe('Ufficio Permessi ZTL')
+  })
+
+  it('UO case: title is UO only when parent tenants are undefined', () => {
+    const tenant = { name: 'Ufficio Permessi ZTL', subUnitType: 'UO' as const }
+
+    expect(formatHierarchyWithoutParentRoot(tenant)).toBe('Ufficio Permessi ZTL')
+  })
+
   it('AOO case: title is AOO only, description shows root', () => {
     const tenant = { name: 'Direzione Mobilità', subUnitType: 'AOO' as const }
     const parentTenants = [{ id: 'comune-id', name: 'Comune di Milano' }]
