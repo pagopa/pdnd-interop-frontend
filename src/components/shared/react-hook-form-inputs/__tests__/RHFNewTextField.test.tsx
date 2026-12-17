@@ -93,6 +93,29 @@ describe('determine whether the integration between react-hook-form and MUI’s 
     })
   })
 
+  it('clears the field value when the delete button is clicked', async () => {
+    const user = userEvent.setup()
+    const formContext = renderHook(() => useFormContext(), {
+      wrapper: ({ children }) => (
+        <WithTheme>
+          <TestInputWrapper>
+            {children}
+            <RHFNewTextField label="label" name="testText" />
+          </TestInputWrapper>
+        </WithTheme>
+      ),
+    })
+
+    const input = screen.getByRole('textbox')
+    await user.type(input, testValues.first)
+    await user.click(screen.getByRole('button', { name: /clear input|pulisci input/i }))
+
+    await waitFor(() => {
+      expect(input).toHaveValue('')
+      expect(formContext.result.current.watch('testText')).toBe('')
+    })
+  })
+
   it('should allow clearing a number input without forcing 0', async () => {
     const user = userEvent.setup()
     const formContext = renderHook(() => useFormContext(), {
