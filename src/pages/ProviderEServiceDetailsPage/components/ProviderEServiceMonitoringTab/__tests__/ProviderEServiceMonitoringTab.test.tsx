@@ -510,7 +510,7 @@ describe('ProviderEServiceMonitoringTab', () => {
       expect(button).toBeDisabled()
       const row = within(table).getAllByRole('row')[1]
       expect(within(row).getAllByRole('cell')[0]).toHaveTextContent(/^$/)
-      expect(row).not.toHaveTextContent('Intero e-service')
+      expect(row).not.toHaveTextContent('Tutte le versioni')
       expect(row).not.toHaveTextContent('Whole e-service')
       expect(row).not.toHaveTextContent('undefined')
       expect(navigateMock).not.toHaveBeenCalled()

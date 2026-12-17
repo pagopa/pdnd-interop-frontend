@@ -66,7 +66,7 @@
       },
       "archiving": {
         "title": "In fase di archiviazione",
-        "description": "Vedi le versioni di e-service che stanno per essere archiviate e quanti fruitori ci sono.",
+        "description": "Vedi le versioni o gli e-service che stanno per essere archiviati e quanti fruitori ci sono.",
         "columns": {
           "eservice": "Nome e-service",
           "version": "Versione",
@@ -75,7 +75,7 @@
           "actions": "Azioni"
         },
         "version": "Versione {{version}}",
-        "wholeEService": "Intero e-service",
+        "wholeEService": "Tutte le versioni",
         "loading": "Caricamento degli e-service in fase di archiviazione",
         "loadError": "Non è stato possibile caricare gli e-service in fase di archiviazione.",
         "retry": "Riprova",

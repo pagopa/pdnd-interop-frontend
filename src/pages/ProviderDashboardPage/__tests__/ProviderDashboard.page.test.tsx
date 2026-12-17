@@ -400,7 +400,7 @@ describe('ProviderDashboardPage', () => {
               ],
               sectionDescriptions: [
                 'Vedi le versioni dei tuoi e-service ordinate per i consumi previsti della soglia totale di chiamate API.',
-                'Vedi le versioni di e-service che stanno per essere archiviate e quanti fruitori ci sono.',
+                'Vedi le versioni o gli e-service che stanno per essere archiviati e quanti fruitori ci sono.',
               ],
             }
           : {
