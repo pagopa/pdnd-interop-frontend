@@ -1410,6 +1410,13 @@ export interface SelfcareInstitution {
   userProductRoles: string[];
   /** The name of the root parent */
   parent?: string;
+  subUnitType?: TenantUnitType;
+  /**
+   * Parent tenants, from the immediate parent up to the root, when available. Omitted when none are resolved.
+   * @maxItems 2
+   * @minItems 1
+   */
+  parentTenants?: ParentTenant[];
 }
 
 export interface Purpose {

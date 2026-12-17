@@ -20,6 +20,7 @@ import { SelfcareQueries } from '@/api/selfcare'
 import { useErrorData } from '@/stores/error-data.store'
 import useCurrentLanguage from '@/hooks/useCurrentLanguage'
 import { isLocalIdentitySelectionEnabled } from '@/config/local-development'
+import { formatHierarchyWithoutParentRoot, getRootTenantFromHierarchy } from '@/utils/tenant.utils'
 
 /**
  * Generate the party list to be used in the HeaderProduct component to show the party switcher
@@ -32,12 +33,16 @@ export const getPartyList = (
 ): PartySwitchItem[] => {
   const generatePartyItem = (party: SelfcareInstitution) => ({
     id: party.id,
-    name: party.description,
+    name: formatHierarchyWithoutParentRoot(
+      { name: party.description, subUnitType: party.subUnitType },
+      party.parentTenants
+    ),
     logoUrl: `${AVATAR_BASEPATH}/institutions/${party.id}/logo.png`,
     productRole: (party.userProductRoles as Array<UserProductRole>)
       .map((role) => t(`userProductRole.${role}`))
       .join(', '),
-    parentName: party.parent,
+    parentName:
+      'parentTenants' in party ? getRootTenantFromHierarchy(party.parentTenants) : party.parent,
   })
 
   if (parties && parties.length > 0) {

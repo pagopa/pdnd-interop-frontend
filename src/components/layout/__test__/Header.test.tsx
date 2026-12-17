@@ -118,12 +118,19 @@ const mockParties: Array<SelfcareInstitution> = [
     id: 'id1',
     description: 'description1',
     parent: 'parent1',
+    subUnitType: 'AOO',
+    parentTenants: [{ id: 'root1', name: 'parent1' }],
     userProductRoles: ['admin'],
   }),
   createMockSelfcareInsitution({
     id: 'id2',
     description: 'description2',
     parent: 'parent2',
+    subUnitType: 'UO',
+    parentTenants: [
+      { id: 'aoo2', name: 'aoo2', subUnitType: 'AOO' },
+      { id: 'root2', name: 'parent2' },
+    ],
     userProductRoles: ['security', 'api'],
   }),
 ]
@@ -146,7 +153,7 @@ describe('Header', () => {
       },
       {
         id: 'id2',
-        name: 'description2',
+        name: 'description2 - aoo2',
         productRole: 'userProductRole.security, userProductRole.api',
         parentName: 'parent2',
         logoUrl: `${AVATAR_BASEPATH}/institutions/id2/logo.png`,
@@ -160,6 +167,7 @@ describe('Header', () => {
         name: 'orgName',
         roles: [{ role: 'admin' }],
       },
+      rootParent: { id: 'root-id', description: 'Root organization' },
     })
 
     const result = getPartyList(mockParties, jwtMock, mockTFunction as TFunction<'common'>)
@@ -174,7 +182,7 @@ describe('Header', () => {
       },
       {
         id: 'id2',
-        name: 'description2',
+        name: 'description2 - aoo2',
         productRole: 'userProductRole.security, userProductRole.api',
         parentName: 'parent2',
         logoUrl: `${AVATAR_BASEPATH}/institutions/id2/logo.png`,
@@ -183,8 +191,46 @@ describe('Header', () => {
         id: jwtMock.selfcareId,
         name: 'orgName',
         productRole: 'userProductRole.admin',
-        parentName: jwtMock.rootParent?.description,
+        parentName: 'Root organization',
         logoUrl: `${AVATAR_BASEPATH}/institutions/${jwtMock.selfcareId}/logo.png`,
+      },
+    ])
+  })
+
+  it('getPartyList displays a root institution without a parent name', () => {
+    const party = createMockSelfcareInsitution({
+      id: 'root',
+      description: 'Root institution',
+      parentTenants: undefined,
+      subUnitType: undefined,
+    })
+
+    expect(getPartyList([party], undefined, mockTFunction as TFunction<'common'>)).toStrictEqual([
+      {
+        id: 'root',
+        name: 'Root institution',
+        productRole: 'userProductRole.admin',
+        parentName: undefined,
+        logoUrl: `${AVATAR_BASEPATH}/institutions/root/logo.png`,
+      },
+    ])
+  })
+
+  it('getPartyList uses the legacy parent when the hierarchy is absent', () => {
+    const party: SelfcareInstitution = {
+      id: 'legacy',
+      description: 'Legacy institution',
+      parent: 'Root organization',
+      userProductRoles: ['admin'],
+    }
+
+    expect(getPartyList([party], undefined, mockTFunction as TFunction<'common'>)).toStrictEqual([
+      {
+        id: 'legacy',
+        name: 'Legacy institution',
+        productRole: 'userProductRole.admin',
+        parentName: 'Root organization',
+        logoUrl: `${AVATAR_BASEPATH}/institutions/legacy/logo.png`,
       },
     ])
   })
@@ -195,6 +241,7 @@ describe('Header', () => {
         name: 'orgName',
         roles: [{ role: 'admin' }],
       },
+      rootParent: { id: 'root-id', description: 'Root organization' },
     })
 
     const mockParties: Array<SelfcareInstitution> = []
@@ -206,7 +253,7 @@ describe('Header', () => {
         id: jwtMock.selfcareId,
         name: jwtMock.organization.name,
         productRole: 'userProductRole.admin',
-        parentName: jwtMock.rootParent?.description,
+        parentName: 'Root organization',
         logoUrl: `${AVATAR_BASEPATH}/institutions/${jwtMock.selfcareId}/logo.png`,
       },
     ])

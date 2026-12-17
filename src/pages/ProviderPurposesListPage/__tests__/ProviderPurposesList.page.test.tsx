@@ -209,7 +209,8 @@ describe('ProviderPurposesListPage table', () => {
     'shows the consumer tooltips only for clipped text (clipped: %s)',
     async (clipped) => {
       const rootName = 'Root organization'
-      const consumerName = `Registry consumer - ${rootName}`
+      const aooName = 'Registry area'
+      const consumerName = `Registry consumer - ${aooName}`
       mockQueries({
         results: [
           createMockPurpose({
@@ -217,7 +218,10 @@ describe('ProviderPurposesListPage table', () => {
             consumer: {
               name: 'Registry consumer',
               subUnitType: 'UO',
-              parentTenants: [{ id: 'root-id', name: rootName }],
+              parentTenants: [
+                { id: 'area-id', name: aooName, subUnitType: 'AOO' },
+                { id: 'root-id', name: rootName },
+              ],
             },
           }),
         ],
