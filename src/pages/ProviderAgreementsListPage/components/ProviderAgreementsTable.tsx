@@ -44,7 +44,7 @@ export const ProviderAgreementsTable: React.FC<ProviderAgreementsProps> = ({
             name: agreement.eservice.name,
             version: agreement.descriptor.version,
           })}
-          {agreement.delegation && <ByDelegationChip />}
+          {agreement.delegation && <ByDelegationChip delegation={agreement.delegation} />}
         </Stack>
       ),
     },
