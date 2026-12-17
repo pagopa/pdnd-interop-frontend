@@ -193,23 +193,17 @@ export const AttributeContainer = <
                   </Stack>
                 )}
             </Stack>
-            <Stack direction="row">
-              <Box alignSelf="center">
-                {propagationInfo && (
-                  <Tooltip title={propagationInfo.tooltip} arrow describeChild placement="top">
-                    {propagationInfo.isChip ? (
-                      <MIChip label={t('attributePropagatedLabel')} />
-                    ) : (
-                      <InfoOutlinedIcon color="secondary" />
-                    )}
-                  </Tooltip>
-                )}
-              </Box>
-              <Box
-                alignSelf="center"
-                onPointerEnter={handlePrefetchAttribute}
-                onFocus={handlePrefetchAttribute}
-              >
+            <Stack direction="row" alignItems="center">
+              {propagationInfo && (
+                <Tooltip title={propagationInfo.tooltip} arrow describeChild placement="top">
+                  {propagationInfo.isChip ? (
+                    <MIChip label={t('attributePropagatedLabel')} />
+                  ) : (
+                    <InfoOutlinedIcon sx={{ color: 'text.secondary' }} />
+                  )}
+                </Tooltip>
+              )}
+              <Box onPointerEnter={handlePrefetchAttribute} onFocus={handlePrefetchAttribute}>
                 <ActionMenu actions={menuActions} iconColor="action" />
               </Box>
             </Stack>
