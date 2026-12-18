@@ -156,7 +156,7 @@ export const DialogCreateAgreement: React.FC<DialogCreateAgreementProps> = ({
       description={
         tenantId === descriptor?.eservice.producer.id
           ? t('description.owned')
-          : t('description.base', { eserviceName: descriptor?.eservice.name ?? '' })
+          : t('description.base')
       }
       open
       primaryAction={{
