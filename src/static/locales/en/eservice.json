@@ -52,7 +52,7 @@
               }
             },
             "description": {
-              "base": "Select for whom you want to create the access request for the e-service {{eserviceName}}.",
+              "base": "Select your organization or an organization that has delegated authority to you. The organization must possess the certified attributes required by the e-service.",
               "owned": "Select the organization for which you wish to submit a request for access or use."
             },
             "alerts": {
