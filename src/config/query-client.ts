@@ -32,16 +32,21 @@ const getBackendProblem = (error: unknown): Problem | undefined => {
 }
 
 /** Shows the backend `userMessage` when available, otherwise the fallback label. */
-export const showBackendErrorToast = (error: unknown, fallbackLabel?: string) => {
+export const showBackendErrorToast = (
+  error: unknown,
+  fallbackLabel?: string,
+  skipDetails = false
+) => {
   const problem = getBackendProblem(error)
   const errorToastLabel =
-    (problem?.userMessage ?? fallbackLabel) || configuredI18n.t('error:default.title')
+    (skipDetails ? fallbackLabel : (problem?.userMessage ?? fallbackLabel)) ||
+    configuredI18n.t('error:default.title')
   const correlationId = problem?.correlationId
   const errorCode = problem?.errors?.[0]?.code
   if (correlationId && errorCode) {
     getSetErrorData()(correlationId, errorCode)
   }
-  getShowToast()(errorToastLabel, 'error', correlationId)
+  getShowToast()(errorToastLabel, 'error', skipDetails ? undefined : correlationId)
 }
 
 const resolveMeta = (query: {
@@ -67,7 +72,15 @@ const resolveMeta = (query: {
       ? meta.errorToastLabel(error, variables, context)
       : meta.errorToastLabel
 
-  const errorToastLabel = getBackendProblem(error)?.userMessage ?? fallbackLabel
+  const skipErrorToastDetails =
+    typeof meta.skipErrorToastDetails === 'function'
+      ? meta.skipErrorToastDetails(error, variables, context)
+      : meta.skipErrorToastDetails
+
+  const errorToastLabel =
+    (skipErrorToastDetails
+      ? fallbackLabel
+      : (getBackendProblem(error)?.userMessage ?? fallbackLabel)) ?? undefined
 
   const resolveConfirmationDialog = (confirmationDialog: ConfirmationDialogMeta) => {
     const title =
@@ -99,6 +112,7 @@ const resolveMeta = (query: {
     loadingLabel,
     successToastLabel,
     errorToastLabel,
+    skipErrorToastDetails,
     confirmationDialog,
     skipActiveQueriesPolling: meta.skipActiveQueriesPolling,
   }
@@ -210,7 +224,7 @@ mutationCache.config.onError = (error, variables, context, mutation) => {
   if (error instanceof CancellationError) return
 
   const meta = resolveMeta({ mutation, error, variables, context })
-  showBackendErrorToast(error, meta.errorToastLabel)
+  showBackendErrorToast(error, meta.errorToastLabel, meta.skipErrorToastDetails)
 }
 
 mutationCache.config.onSettled = (data, error, variables, context, mutation) => {

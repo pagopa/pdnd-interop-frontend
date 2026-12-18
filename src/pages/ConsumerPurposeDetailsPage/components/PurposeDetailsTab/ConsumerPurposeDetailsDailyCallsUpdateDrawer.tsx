@@ -68,14 +68,16 @@ export const ConsumerPurposeDetailsDailyCallsUpdateDrawer: React.FC<
         onClose={onClose}
         title={t('title')}
         subtitle={
-          <Trans
-            components={{
-              1: <Link underline="hover" href={purposeUpgradeGuideLink} target="_blank" />,
-              strong: <Typography component="span" variant="inherit" fontWeight={700} />,
-            }}
-          >
-            {t('subtitle')}
-          </Trans>
+          <Typography variant="body2">
+            <Trans
+              components={{
+                1: <Link underline="hover" href={purposeUpgradeGuideLink} target="_blank" />,
+                strong: <Typography component="span" variant="inherit" fontWeight={700} />,
+              }}
+            >
+              {t('subtitle')}
+            </Trans>
+          </Typography>
         }
         buttonAction={{
           label: t('submitButton.label'),

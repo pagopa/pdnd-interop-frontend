@@ -59,9 +59,11 @@
     "marsAsNotRead": "Mark as not read",
     "specifyProcessing": "Specify processing",
     "save": "Save",
-    "simulateVoucher": "Simulate obtaining the voucher"
+    "simulateVoucher": "Simulate obtaining the voucher",
+    "export": "Export"
   },
   "table": {
+    "itemsPerPage": "Items per page",
     "headData": {
       "eserviceName": "E-service",
       "clientName": "Client",
@@ -106,6 +108,7 @@
     }
   },
   "status": {
+    "dashboardWaitingForApproval": "Pending approval",
     "eservice": {
       "PUBLISHED": "active",
       "DRAFT": "draft",

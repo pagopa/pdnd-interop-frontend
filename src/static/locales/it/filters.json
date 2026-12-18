@@ -1,10 +1,10 @@
 {
   "button": "Cerca",
   "results": "<1>{{count}}</1> risultati",
-  "remove": "Rimuovi filtri",
+  "remove": "Cancella tutto",
   "additionals": {
-    "trigger": "Filtri",
-    "title": "Filtri",
+    "trigger": "Filtri avanzati",
+    "title": "Filtri avanzati",
     "subtitle": "Usa i filtri per una ricerca più specifica.",
     "actions": {
       "reset": "Rimuovi filtri",

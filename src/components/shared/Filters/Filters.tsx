@@ -1,6 +1,6 @@
 import type { FilterFields, FilterFieldsValues, FiltersHandler } from '@/types/filters.types'
 import { Grid } from '@mui/material'
-import { MIButton as Button } from '@pagopa/mui-italia'
+import { MIButton as Button, type MIButtonProps } from '@pagopa/mui-italia'
 import { FilterField } from './FilterField'
 import { FormProvider, type SubmitHandler, useForm } from 'react-hook-form'
 import {
@@ -16,9 +16,15 @@ type FiltersProps = {
   filters: FilterFieldsValues
   fields: FilterFields
   onChangeActiveFilters: FiltersHandler
+  submitButtonVariant?: 'text' | 'contained' | 'outlined'
 }
 
-export const Filters: React.FC<FiltersProps> = ({ fields, filters, onChangeActiveFilters }) => {
+export const Filters: React.FC<FiltersProps> = ({
+  fields,
+  filters,
+  onChangeActiveFilters,
+  submitButtonVariant = 'contained',
+}) => {
   const { t } = useTranslation('filters')
   const values = getFiltersValues(fields, filters)
 
@@ -39,6 +45,8 @@ export const Filters: React.FC<FiltersProps> = ({ fields, filters, onChangeActiv
   const prevActiveFiltersCount = useRef(activeFiltersCount)
   const fieldsRef = useRef(fields)
   fieldsRef.current = fields
+  const shouldFillRow = fields.length >= 4
+  const md = shouldFillRow ? 'auto' : 3
 
   useEffect(() => {
     // Reset only when active filters are removed from outside (active -> none),
@@ -61,15 +69,21 @@ export const Filters: React.FC<FiltersProps> = ({ fields, filters, onChangeActiv
       >
         {fields.map((field) => {
           return (
-            <Grid item xs={12} md={4} key={field.name}>
+            <Grid
+              item
+              xs={12}
+              md={md}
+              key={field.name}
+              sx={shouldFillRow ? { flex: { md: '1 1 0%' }, minWidth: 0 } : undefined}
+            >
               <FilterField field={field} />
             </Grid>
           )
         })}
-        <Grid item xs={12} md={4}>
+        <Grid item xs={12} md={md}>
           <Button
             type="submit"
-            variant="contained"
+            variant={submitButtonVariant}
             color="primary"
             sx={{ width: { xs: '100%', md: 'auto' } }}
           >

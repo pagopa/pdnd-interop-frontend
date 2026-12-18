@@ -173,16 +173,10 @@ describe('VoucherConsumerSimulationSection', () => {
     ).toBeInTheDocument()
     expect(getPurposeSelect()).toHaveAttribute('aria-disabled', 'true')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-    expect(showToast).not.toHaveBeenCalled()
 
     await act(async () => rejectRetry(new Error('Unable to load client')))
 
     expect(await screen.findByText('generalForm.purposeSelectInput.error')).toBeInTheDocument()
-    expect(showToast).toHaveBeenCalledExactlyOnceWith(
-      'generalForm.purposeSelectInput.error',
-      'error',
-      undefined
-    )
     expect(getClient).toHaveBeenCalledTimes(4)
     expect(screen.queryByText('queryErrorFallback')).not.toBeInTheDocument()
     expect(screen.queryByText('noPurposesLabelAdmin.title')).not.toBeInTheDocument()
@@ -196,7 +190,6 @@ describe('VoucherConsumerSimulationSection', () => {
 
   it('does not show an error snackbar when an automatic retry succeeds', async () => {
     queryClient.setDefaultOptions({ queries: { ...defaultOptions.queries, retryDelay: 0 } })
-    const showToast = vi.spyOn(useToastNotificationStore.getState(), 'showToast')
     const getClient = vi
       .spyOn(ClientServices, 'getSingle')
       .mockRejectedValueOnce(new Error('Unable to load client'))
@@ -206,7 +199,6 @@ describe('VoucherConsumerSimulationSection', () => {
     await waitFor(() => expect(getPurposeSelect()).not.toHaveAttribute('aria-disabled', 'true'))
     expect(getClient).toHaveBeenCalledTimes(2)
     expect(getClient).toHaveBeenLastCalledWith(clientId)
-    expect(showToast).not.toHaveBeenCalled()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 

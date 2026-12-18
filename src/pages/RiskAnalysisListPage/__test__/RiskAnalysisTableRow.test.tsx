@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import userEvent from '@testing-library/user-event'
 import { screen } from '@testing-library/react'
-import { createMemoryHistory } from 'history'
 import { RiskAnalysisTableRow } from '../components/RiskAnalysisTableRow'
 import { mockUseJwt, renderWithApplicationContext } from '@/utils/testing.utils'
 import { createMockPurpose } from '@/../__mocks__/data/purpose.mocks'
@@ -38,12 +37,26 @@ function renderRow(
         <RiskAnalysisTableRow purpose={purpose} />
       </tbody>
     </table>,
-    { withRouterContext: true, withReactQueryContext: true },
-    createMemoryHistory({ initialEntries: [`/?tab=${tab}`] })
+    {
+      withRouterContext: true,
+      withReactQueryContext: true,
+      nuqsTestingAdapterProps: { searchParams: { tab } },
+    }
   )
 }
 
 describe('RiskAnalysisTableRow', () => {
+  it.each(['todo', 'done'])(
+    'should show the purpose title immediately after the e-service in the %s tab',
+    (tab) => {
+      renderRow(tab === 'todo' ? 'ASSIGNED' : 'SIGNED', {}, tab)
+
+      const cells = screen.getAllByRole('cell')
+      expect(cells).toHaveLength(7)
+      expect(cells[2]).toBe(screen.getByRole('cell', { name: 'Verifica residenza' }))
+    }
+  )
+
   it.each<RiskAnalysisSigningState>(['SIGNED', 'REJECTED'])(
     'should link a %s risk analysis to the purpose detail page',
     async (signingState) => {

@@ -1,6 +1,7 @@
 import React from 'react'
+import { FEATURE_FLAG_PRODUCER_DASHBOARD } from '@/config/env'
 import { EServiceQueries } from '@/api/eservice'
-import { useParams } from '@/router'
+import { routes, useParams } from '@/router'
 import { useMarkNotificationsAsRead } from '@/hooks/useMarkNotificationsAsRead'
 import { Tab } from '@mui/material'
 import { useGetProviderEServiceActions } from '@/hooks/useGetProviderEServiceActions'
@@ -22,15 +23,32 @@ import {
 import { ProviderEServiceDetailsAlerts } from './components/ProviderEServiceDetailsTab/ProviderEServiceDetailsAlerts'
 import { AuthHooks } from '@/api/auth'
 import { ProviderEServiceDelegatorArchivingAlert } from './components/ProviderEServiceDelegatorArchivingAlert'
+import {
+  PROVIDER_ESERVICE_MONITORING_TAB,
+  ProviderEServiceMonitoringTab,
+} from './components/ProviderEServiceMonitoringTab'
 
 const ProviderEServiceDetailsPage: React.FC = () => {
   const { t } = useTranslation('eservice', { keyPrefix: 'read' })
   const { eserviceId, descriptorId } = useParams<'PROVIDE_ESERVICE_MANAGE'>()
-  const { isAdmin, isSupport, isOperatorSecurity, isViewer } = AuthHooks.useJwt()
+  const { currentRoles, isAdmin, isSupport, isOperatorSecurity, isViewer } = AuthHooks.useJwt()
 
   const { activeTab, updateActiveTab } = useActiveTab('eserviceDetails')
   const canViewKeychains = isAdmin || isSupport || isOperatorSecurity
-  const selectedTab = canViewKeychains ? activeTab : 'eserviceDetails'
+  const canViewMonitoring =
+    FEATURE_FLAG_PRODUCER_DASHBOARD &&
+    routes.PROVIDE_DASHBOARD.authLevels.some((role) => currentRoles.includes(role))
+  const availableTabs = React.useMemo(
+    () => [
+      'eserviceDetails',
+      ...(canViewMonitoring ? [PROVIDER_ESERVICE_MONITORING_TAB] : []),
+      ...(canViewKeychains ? ['keychains'] : []),
+    ],
+    [canViewKeychains, canViewMonitoring]
+  )
+  // Unknown or unauthorized `?tab=` values fall back to the details.
+  const isActiveTabAvailable = availableTabs.includes(activeTab)
+  const selectedTab = isActiveTabAvailable ? activeTab : 'eserviceDetails'
   const { openDialog } = useDialog()
   const {
     isOpen: isVersionSelectorDrawerOpen,
@@ -45,10 +63,10 @@ const ProviderEServiceDetailsPage: React.FC = () => {
   useMarkNotificationsAsRead(`${eserviceId}/${descriptorId}`)
 
   React.useEffect(() => {
-    if (!canViewKeychains && activeTab === 'keychains') {
+    if (!isActiveTabAvailable) {
       updateActiveTab(null, 'eserviceDetails')
     }
-  }, [activeTab, canViewKeychains, updateActiveTab])
+  }, [isActiveTabAvailable, updateActiveTab])
 
   const isEserviceFromTemplate = Boolean(descriptor?.templateRef)
 
@@ -106,10 +124,6 @@ const ProviderEServiceDetailsPage: React.FC = () => {
       menuActions={menuActions}
       isLoading={!descriptor}
       byDelegationChip={descriptor?.delegation ? { delegation: descriptor.delegation } : undefined}
-      backToAction={{
-        label: t('actions.backToListLabel'),
-        to: 'PROVIDE_ESERVICE_LIST',
-      }}
       infoSection={
         descriptor
           ? {
@@ -151,26 +165,34 @@ const ProviderEServiceDetailsPage: React.FC = () => {
         onViewKeychains={canViewKeychains ? handleViewKeychains : undefined}
       />
       {!isViewer && <ProviderEServiceDelegatorArchivingAlert descriptor={descriptor} />}
-      {!isViewer ? (
-        <TabContext value={selectedTab}>
-          <TabList onChange={updateActiveTab} aria-label={t('tabs.ariaLabel')} variant="fullWidth">
-            <Tab label={t('tabs.eserviceDetails')} value="eserviceDetails" />
-            {canViewKeychains && <Tab label={t('tabs.keychain')} value="keychains" />}
-          </TabList>
-
-          <TabPanel value="eserviceDetails">
-            <ProviderEserviceDetailsTab />
-          </TabPanel>
-
-          {canViewKeychains && (
-            <TabPanel value="keychains">
-              <ProviderEserviceKeychainsTab />
-            </TabPanel>
+      <TabContext value={selectedTab}>
+        <TabList onChange={updateActiveTab} aria-label={t('tabs.ariaLabel')} variant="fullWidth">
+          <Tab label={t('tabs.eserviceDetails')} value="eserviceDetails" />
+          {canViewKeychains && <Tab label={t('tabs.keychain')} value="keychains" />}
+          {canViewMonitoring && (
+            <Tab label={t('tabs.monitoring')} value={PROVIDER_ESERVICE_MONITORING_TAB} />
           )}
-        </TabContext>
-      ) : (
-        <ProviderEserviceDetailsTab />
-      )}
+        </TabList>
+
+        <TabPanel value="eserviceDetails">
+          <ProviderEserviceDetailsTab />
+        </TabPanel>
+
+        {canViewKeychains && (
+          <TabPanel value="keychains">
+            <ProviderEserviceKeychainsTab />
+          </TabPanel>
+        )}
+
+        {canViewMonitoring && (
+          <TabPanel value={PROVIDER_ESERVICE_MONITORING_TAB}>
+            <ProviderEServiceMonitoringTab
+              eserviceName={descriptor?.eservice.name}
+              dailyCallsPerConsumer={descriptor?.dailyCallsPerConsumer}
+            />
+          </TabPanel>
+        )}
+      </TabContext>
       {descriptor && (
         <EServiceVersionSelectorDrawer
           isOpen={isVersionSelectorDrawerOpen}
