@@ -39,11 +39,11 @@ importers:
         specifier: 6.20.2
         version: 6.20.2(@emotion/react@11.14.0(@types/react@18.3.28)(react@18.3.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@18.3.28)(react@18.3.1))(@types/react@18.3.28)(react@18.3.1))(@mui/material@5.18.0(@emotion/react@11.14.0(@types/react@18.3.28)(react@18.3.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@18.3.28)(react@18.3.1))(@types/react@18.3.28)(react@18.3.1))(@types/react@18.3.28)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@mui/system@5.18.0(@emotion/react@11.14.0(@types/react@18.3.28)(react@18.3.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@18.3.28)(react@18.3.1))(@types/react@18.3.28)(react@18.3.1))(@types/react@18.3.28)(react@18.3.1))(@types/react@18.3.28)(date-fns@2.30.0)(dayjs@1.11.21)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@pagopa/interop-fe-commons':
-        specifier: 1.5.6-RC1
-        version: 1.5.6-RC1(jjhclw2hbpfbmlnqoyq6b4py2y)
+        specifier: 1.5.6
+        version: 1.5.6(xpmu6gaqxxa7mcnvqvkreyteba)
       '@pagopa/mui-italia':
-        specifier: 2.9.0-RC.4
-        version: 2.9.0-RC.4(dyvxuajnxmfgebpwpefvcxn5gi)
+        specifier: 2.9.0
+        version: 2.9.0(dyvxuajnxmfgebpwpefvcxn5gi)
       '@tanstack/react-query':
         specifier: 5.51.4
         version: 5.51.4(react@18.3.1)
@@ -1006,8 +1006,8 @@ packages:
   '@open-draft/until@1.0.3':
     resolution: {integrity: sha512-Aq58f5HiWdyDlFffbbSjAlv596h/cOnt2DO1w3DOC7OJ5EHs0hd/nycJfiu9RJbT6Yk6F1knnRRXNSpxoIVZ9Q==}
 
-  '@pagopa/interop-fe-commons@1.5.6-RC1':
-    resolution: {integrity: sha512-1S9ohFcppTVp5n8Am6g1hK3iQxwCtPAQSnM1nw/l3LJZ5cBBFoX6GRANteV0x384akUQ0Rox3HKBTSoTy/z8Jw==}
+  '@pagopa/interop-fe-commons@1.5.6':
+    resolution: {integrity: sha512-970vDWhoQYswIFVmDQXIA8ZZUFix5kDqKTQKgwQ+yWmbugR9Ah253I52VqxWphOvtUSLLhfqGqTQdYTYrT+oMA==}
     peerDependencies:
       '@emotion/react': ^11.14.0
       '@emotion/styled': ^11.14.0
@@ -1028,8 +1028,8 @@ packages:
       react-router-dom: ^6.16.0
       zod: ^4.0.0
 
-  '@pagopa/mui-italia@2.9.0-RC.4':
-    resolution: {integrity: sha512-xFL86HIfOfKaTSFoW1ISvBwgN+q6PLDjy6OdUAyFINHRdg3/l9iUV1OD/TLHXZ72FJxuL0drTk0iEcnKy6Tx+Q==}
+  '@pagopa/mui-italia@2.9.0':
+    resolution: {integrity: sha512-dFPgW7jrv3SyE5PUxcYlGgPvDcXJmAHv3PYIIqEmoD6LMl3h6eYWUN7Y/hVezpJ9yUDnabyEQWtouS+VidWlNQ==}
     engines: {node: '>=22.x'}
     peerDependencies:
       '@emotion/react': ^11.14.0
@@ -4750,7 +4750,7 @@ snapshots:
 
   '@open-draft/until@1.0.3': {}
 
-  '@pagopa/interop-fe-commons@1.5.6-RC1(jjhclw2hbpfbmlnqoyq6b4py2y)':
+  '@pagopa/interop-fe-commons@1.5.6(xpmu6gaqxxa7mcnvqvkreyteba)':
     dependencies:
       '@emotion/react': 11.14.0(@types/react@18.3.28)(react@18.3.1)
       '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@18.3.28)(react@18.3.1))(@types/react@18.3.28)(react@18.3.1)
@@ -4760,7 +4760,7 @@ snapshots:
       '@mui/material': 5.18.0(@emotion/react@11.14.0(@types/react@18.3.28)(react@18.3.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@18.3.28)(react@18.3.1))(@types/react@18.3.28)(react@18.3.1))(@types/react@18.3.28)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@mui/system': 5.18.0(@emotion/react@11.14.0(@types/react@18.3.28)(react@18.3.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@18.3.28)(react@18.3.1))(@types/react@18.3.28)(react@18.3.1))(@types/react@18.3.28)(react@18.3.1)
       '@mui/x-date-pickers': 6.20.2(@emotion/react@11.14.0(@types/react@18.3.28)(react@18.3.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@18.3.28)(react@18.3.1))(@types/react@18.3.28)(react@18.3.1))(@mui/material@5.18.0(@emotion/react@11.14.0(@types/react@18.3.28)(react@18.3.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@18.3.28)(react@18.3.1))(@types/react@18.3.28)(react@18.3.1))(@types/react@18.3.28)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@mui/system@5.18.0(@emotion/react@11.14.0(@types/react@18.3.28)(react@18.3.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@18.3.28)(react@18.3.1))(@types/react@18.3.28)(react@18.3.1))(@types/react@18.3.28)(react@18.3.1))(@types/react@18.3.28)(date-fns@2.30.0)(dayjs@1.11.21)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@pagopa/mui-italia': 2.9.0-RC.4(dyvxuajnxmfgebpwpefvcxn5gi)
+      '@pagopa/mui-italia': 2.9.0(dyvxuajnxmfgebpwpefvcxn5gi)
       date-fns: 2.30.0
       i18next: 23.16.8
       mixpanel-browser: 2.75.0(@mixpanel/rrweb-utils@2.0.0-alpha.18.3)
@@ -4771,7 +4771,7 @@ snapshots:
       react-router-dom: 6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       zod: 4.6.6
 
-  '@pagopa/mui-italia@2.9.0-RC.4(dyvxuajnxmfgebpwpefvcxn5gi)':
+  '@pagopa/mui-italia@2.9.0(dyvxuajnxmfgebpwpefvcxn5gi)':
     dependencies:
       '@emotion/react': 11.14.0(@types/react@18.3.28)(react@18.3.1)
       '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@18.3.28)(react@18.3.1))(@types/react@18.3.28)(react@18.3.1)
