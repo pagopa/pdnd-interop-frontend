@@ -32,7 +32,6 @@ import type {
   MonitoringArchiving,
   MonitoringArchivingRow,
   ProducerDashboard,
-  ProducerDashboardConsumers,
   ProducerDashboardSaturation,
   ProducerDashboardSaturationItem,
 } from '@/api/api.generatedTypes'
@@ -84,7 +83,7 @@ const dashboard: ProducerDashboard = {
   },
   pendingAgreements: 13,
   waitingForApprovalPurposes: 29,
-  activeAgreements: 14321,
+  consumersWithActiveOrSuspendedAgreements: 42,
   alignment: {
     aligned: 11001,
     agreementWithoutPurposes: 2202,
@@ -93,25 +92,13 @@ const dashboard: ProducerDashboard = {
   averageActivePurposesPerEService: 4.7,
 }
 
-const consumers: ProducerDashboardConsumers = {
-  totalConsumers: 42,
-  results: [],
-  pagination: { offset: 0, limit: 1, totalCount: 42 },
-}
-
 const emptyDashboard: ProducerDashboard = {
   eservices: { total: 0, published: 0, suspended: 0, archiving: 0, archivingSuspended: 0 },
   pendingAgreements: 0,
   waitingForApprovalPurposes: 0,
-  activeAgreements: 0,
+  consumersWithActiveOrSuspendedAgreements: 0,
   alignment: { aligned: 0, agreementWithoutPurposes: 0, purposesWithoutAgreement: 0 },
   averageActivePurposesPerEService: 0,
-}
-
-const emptyConsumers: ProducerDashboardConsumers = {
-  totalConsumers: 0,
-  results: [],
-  pagination: { offset: 0, limit: 1, totalCount: 0 },
 }
 
 const CurrentPath = () => <span data-testid="current-path">{useLocation().pathname}</span>
@@ -231,7 +218,6 @@ describe('ProviderDashboardPage', () => {
     mockUseJwt({ currentRoles: ['admin'] })
     vi.spyOn(router, 'useNavigate').mockReturnValue(navigateMock)
     vi.spyOn(ProducerServices, 'getDashboard').mockResolvedValue(dashboard)
-    vi.spyOn(ProducerServices, 'getDashboardConsumers').mockResolvedValue(consumers)
     vi.spyOn(ProducerServices, 'getDashboardSaturation').mockResolvedValue(saturationResponse([]))
     vi.spyOn(ProducerServices, 'getDashboardArchiving').mockResolvedValue(emptyArchiving)
   })
@@ -258,7 +244,7 @@ describe('ProviderDashboardPage', () => {
     expect(cards[1].content).toMatchObject({ metric: { value: 13 } })
     expect(cards[2].content).toMatchObject({ metric: { value: 29 } })
     expect(cards[3].content).toMatchObject({
-      metric: { value: 14321, label: itPages.dashboard.units.activeAgreements },
+      metric: { value: 42, label: itPages.dashboard.units.consumers },
     })
     expect(cards[4].content).toMatchObject({
       metrics: [{ value: 11001 }, { value: 2202 }, { value: 303 }],
@@ -318,7 +304,6 @@ describe('ProviderDashboardPage', () => {
 
   it('should preserve valid zero metrics and show empty content only for the first four cards', async () => {
     vi.mocked(ProducerServices.getDashboard).mockResolvedValue(emptyDashboard)
-    vi.mocked(ProducerServices.getDashboardConsumers).mockResolvedValue(emptyConsumers)
 
     await renderDashboard()
 
@@ -395,7 +380,7 @@ describe('ProviderDashboardPage', () => {
                 'richieste',
                 'richiesta',
                 'finalità',
-                'richieste attive',
+                'fruitori',
                 'finalità per e-service',
               ],
               sectionDescriptions: [
@@ -426,7 +411,7 @@ describe('ProviderDashboardPage', () => {
                 'requests',
                 'request',
                 'purposes',
-                'active requests',
+                'consumers',
                 'purposes per e-service',
               ],
               sectionDescriptions: [
@@ -512,7 +497,7 @@ describe('ProviderDashboardPage', () => {
         },
         {
           heading: itPages.dashboard.headings.activeAgreements,
-          text: itPages.dashboard.actions.activeAgreements,
+          text: itPages.dashboard.actions.viewConsumers,
           destination: 'PROVIDE_DASHBOARD_CONSUMERS',
           options: undefined,
         },
@@ -552,7 +537,7 @@ describe('ProviderDashboardPage', () => {
           itPages.dashboard.actions.agreements,
           itPages.dashboard.actions.purposesAwaitingApproval,
           itPages.dashboard.actions.purposesReceived,
-          itPages.dashboard.actions.activeAgreements,
+          itPages.dashboard.actions.viewConsumers,
         ])
       )
     }
@@ -586,7 +571,6 @@ describe('ProviderDashboardPage loaded-empty presentation', () => {
     mockUseJwt({ currentRoles: ['admin'] })
     vi.spyOn(router, 'useNavigate').mockReturnValue(navigateMock)
     vi.spyOn(ProducerServices, 'getDashboard').mockResolvedValue(emptyDashboard)
-    vi.spyOn(ProducerServices, 'getDashboardConsumers').mockResolvedValue(emptyConsumers)
     vi.spyOn(ProducerServices, 'getDashboardSaturation').mockResolvedValue(saturationResponse([]))
     vi.spyOn(ProducerServices, 'getDashboardArchiving').mockResolvedValue(emptyArchiving)
   })
@@ -650,10 +634,6 @@ describe('ProviderDashboardPage loaded-empty presentation', () => {
         'metrics',
         'metric',
       ])
-      expect(ProducerServices.getDashboardConsumers).toHaveBeenCalledExactlyOnceWith({
-        offset: 0,
-        limit: 1,
-      })
       const grid = container.querySelector('.MuiGrid-container')
       expect(grid?.children).toHaveLength(6)
       for (const item of Array.from(grid?.children ?? [])) {
@@ -689,13 +669,13 @@ describe('ProviderDashboardPage loaded-empty presentation', () => {
     }
   )
 
-  it('decides each empty state independently and uses the consumer total, not active agreements', async () => {
+  it('uses the dashboard consumer count to decide whether to show the empty state', async () => {
     vi.mocked(ProducerServices.getDashboard).mockResolvedValue({
       ...dashboard,
       eservices: { ...dashboard.eservices, total: 0 },
       waitingForApprovalPurposes: 0,
+      consumersWithActiveOrSuspendedAgreements: 0,
     })
-    // Active agreements are nonzero, but the dedicated consumer count is zero.
     await renderDashboard()
     const cards = getCards()
     expect(cards.map((card) => card.content.kind)).toEqual([
@@ -713,27 +693,13 @@ describe('ProviderDashboardPage loaded-empty presentation', () => {
     expect(cards[3].action).toBeUndefined()
   })
 
-  it('does not infer no consumers from zero active agreements or an empty limited result list', async () => {
-    vi.mocked(ProducerServices.getDashboardConsumers).mockResolvedValue(consumers)
-    await renderDashboard()
-    expect(getCards()[3]).toMatchObject({
-      heading: itPages.dashboard.headings.activeAgreements,
-      content: {
-        kind: 'metric',
-        metric: { value: 0, label: itPages.dashboard.units.activeAgreements },
-      },
-      action: { type: 'link', text: itPages.dashboard.actions.activeAgreements },
-    })
-    expect(screen.queryByText(itPages.dashboard.empty.consumers)).not.toBeInTheDocument()
-  })
-
   it('keeps a nonzero e-service total and purposes visible alongside zero pending agreements', async () => {
     vi.mocked(ProducerServices.getDashboard).mockResolvedValue({
       ...emptyDashboard,
       eservices: { ...emptyDashboard.eservices, total: 1 },
       waitingForApprovalPurposes: 3,
+      consumersWithActiveOrSuspendedAgreements: 42,
     })
-    vi.mocked(ProducerServices.getDashboardConsumers).mockResolvedValue(consumers)
     await renderDashboard()
     const cards = getCards()
     expect(cards.map((card) => card.content.kind)).toEqual([
@@ -761,32 +727,6 @@ describe('ProviderDashboardPage loaded-empty presentation', () => {
       screen.queryByText(itPages.dashboard.empty.purposesAwaitingApproval)
     ).not.toBeInTheDocument()
   })
-
-  it('does not show empty cards while the independent consumer count is loading', async () => {
-    let resolveConsumers!: (data: ProducerDashboardConsumers) => void
-    vi.mocked(ProducerServices.getDashboardConsumers).mockReturnValue(
-      new Promise((resolve) => {
-        resolveConsumers = resolve
-      })
-    )
-    await renderDashboard('it', false)
-    await waitFor(() => expect(ProducerServices.getDashboardConsumers).toHaveBeenCalled())
-    expect(screen.getByRole('status')).toHaveTextContent('Loading dashboard')
-    expect(cardMock).not.toHaveBeenCalled()
-    expect(screen.queryByText(itPages.dashboard.empty.consumers)).not.toBeInTheDocument()
-    await act(async () => resolveConsumers(emptyConsumers))
-    expect(await screen.findByText(itPages.dashboard.empty.consumers)).toBeVisible()
-  })
-
-  it('does not treat a failed consumer query as a loaded zero', async () => {
-    vi.mocked(ProducerServices.getDashboardConsumers).mockRejectedValue(
-      new Error('Consumers unavailable')
-    )
-    await renderDashboard('it', false)
-    expect(await screen.findByRole('alert')).toHaveTextContent('Dashboard error')
-    expect(cardMock).not.toHaveBeenCalled()
-    expect(screen.queryByText(itPages.dashboard.empty.consumers)).not.toBeInTheDocument()
-  })
 })
 
 describe('ProviderDashboardPage tables', () => {
@@ -800,7 +740,6 @@ describe('ProviderDashboardPage tables', () => {
     mockUseJwt({ currentRoles: ['admin'] })
     vi.spyOn(router, 'useNavigate').mockReturnValue(navigateMock)
     vi.spyOn(ProducerServices, 'getDashboard').mockResolvedValue(dashboard)
-    vi.spyOn(ProducerServices, 'getDashboardConsumers').mockResolvedValue(consumers)
     vi.spyOn(ProducerServices, 'getDashboardSaturation').mockResolvedValue(saturationResponse([]))
     vi.spyOn(ProducerServices, 'getDashboardArchiving').mockResolvedValue(emptyArchiving)
   })

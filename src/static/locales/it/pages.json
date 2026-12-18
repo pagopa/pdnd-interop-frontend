@@ -38,7 +38,7 @@
       "requests": "richieste",
       "requestSingular": "richiesta",
       "purposes": "finalit\u00e0",
-      "activeAgreements": "richieste attive",
+      "consumers": "fruitori",
       "purposesPerEservice": "finalit\u00e0 per e-service"
     },
     "sections": {
@@ -93,7 +93,7 @@
       "agreements": "Vai alle richieste da approvare",
       "purposesAwaitingApproval": "Vai alle finalit\u00e0 da approvare",
       "purposesReceived": "Vai alle finalità ricevute",
-      "activeAgreements": "Vai alla lista fruitori"
+      "viewConsumers": "Vai alla lista fruitori"
     }
   },
   "providerDashboardConsumerList": {

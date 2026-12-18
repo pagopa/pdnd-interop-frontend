@@ -3467,7 +3467,7 @@ export interface ProducerDashboard {
   /** @format int32 */
   waitingForApprovalPurposes: number;
   /** @format int32 */
-  activeAgreements: number;
+  consumersWithActiveOrSuspendedAgreements: number;
   alignment: {
     /** @format int32 */
     aligned: number;

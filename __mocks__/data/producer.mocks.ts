@@ -22,7 +22,7 @@ export const mockProducerDashboard: ProducerDashboard = {
   },
   pendingAgreements: 4,
   waitingForApprovalPurposes: 7,
-  activeAgreements: 230,
+  consumersWithActiveOrSuspendedAgreements: 230,
   alignment: {
     aligned: 200,
     agreementWithoutPurposes: 30,

@@ -33,7 +33,7 @@ beforeEach(() => {
     eservices: { total: 0, published: 0, suspended: 0, archiving: 0, archivingSuspended: 0 },
     pendingAgreements: 0,
     waitingForApprovalPurposes: 0,
-    activeAgreements: 0,
+    consumersWithActiveOrSuspendedAgreements: 0,
     alignment: { aligned: 0, agreementWithoutPurposes: 0, purposesWithoutAgreement: 0 },
     averageActivePurposesPerEService: 0,
   })
