@@ -83,7 +83,7 @@
             }
           },
           "edit": {
-            "title": "Complete the access request",
+            "title": "Complete the access request for the e-service",
             "description": "Select the organization for which you wish to complete a request for access or use."
           },
           "updateConfirm": {
