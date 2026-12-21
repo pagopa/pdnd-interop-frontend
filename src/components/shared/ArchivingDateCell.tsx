@@ -1,4 +1,5 @@
-import { Chip, Stack, Typography } from '@mui/material'
+import { Stack, Typography } from '@mui/material'
+import { MIChip } from '@pagopa/mui-italia'
 import { useTranslation } from 'react-i18next'
 import { getArchivingRelativeDate } from '@/utils/archiving.utils'
 import { formatDateStringNumeric } from '@/utils/format.utils'
@@ -24,7 +25,7 @@ export function ArchivingDateCell({ archivableOn }: Readonly<{ archivableOn: str
       <Typography component="span" variant="body2">
         {formatDateStringNumeric(archivableOn)}
       </Typography>
-      <Chip component="span" size="small" label={label} color={color} />
+      <MIChip component="span" label={label} color={color} />
     </Stack>
   )
 }

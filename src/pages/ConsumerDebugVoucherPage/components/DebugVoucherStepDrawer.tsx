@@ -1,4 +1,5 @@
-import { Chip, List, ListItem, Stack, Typography } from '@mui/material'
+import { List, ListItem, Stack, Typography } from '@mui/material'
+import { MIChip } from '@pagopa/mui-italia'
 import React from 'react'
 import { useDebugVoucherContext } from '../DebugVoucherContext'
 import { useTranslation } from 'react-i18next'
@@ -41,7 +42,7 @@ const DebugVoucherStepDrawer: React.FC = () => {
       <Stack spacing={2}>
         <Stack direction="row" justifyContent="space-between" alignItems="center">
           <Typography variant="body2">{t('stepDrawer.stepResultLabel')}</Typography>
-          {chipProps && <Chip size="small" label={chipProps.label} color={chipProps.color} />}
+          {chipProps && <MIChip label={chipProps.label} color={chipProps.color} />}
         </Stack>
 
         <List sx={{ listStyleType: 'disc', pl: 4 }}>

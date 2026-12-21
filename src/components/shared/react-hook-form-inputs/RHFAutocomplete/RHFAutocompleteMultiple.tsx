@@ -1,5 +1,5 @@
 import React from 'react'
-import { Chip } from '@mui/material'
+import { MIChip } from '@pagopa/mui-italia'
 import { useFormContext } from 'react-hook-form'
 import { _RHFAutocompleteBase } from './_RHFAutocompleteBase'
 import type { RHFAutocompleteBaseProps, RHFAutocompleteInput } from './_RHFAutocompleteBase'
@@ -76,9 +76,8 @@ export function RHFAutocompleteMultiple<T>(props: RHFAutocompleteMultipleProps<T
         options
           .filter((option) => selectedValues?.includes(option.value))
           .map((option, index: number) => (
-            <Chip
+            <MIChip
               variant="filled"
-              size="small"
               label={option.label}
               {...getTagProps({ index })}
               key={option.label}

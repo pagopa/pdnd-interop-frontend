@@ -1,6 +1,7 @@
 import type { DelegationWithCompactTenants } from '@/api/api.generatedTypes'
 import { AuthHooks } from '@/api/auth'
-import { Chip, Skeleton, Tooltip } from '@mui/material'
+import { Skeleton, Tooltip } from '@mui/material'
+import { MIChip } from '@pagopa/mui-italia'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { match } from 'ts-pattern'
@@ -37,7 +38,7 @@ export const ByDelegationChip: React.FC<ByDelegationChipProps> = ({ delegation }
         .exhaustive()
     : undefined
 
-  const chip = <Chip label={tenantRoleLabel} color={'info'} sx={{ borderRadius: 1, ml: 1 }} />
+  const chip = <MIChip label={tenantRoleLabel} color="info" sx={{ ml: 1 }} />
 
   return tooltipLabel ? (
     <Tooltip title={tooltipLabel} arrow>

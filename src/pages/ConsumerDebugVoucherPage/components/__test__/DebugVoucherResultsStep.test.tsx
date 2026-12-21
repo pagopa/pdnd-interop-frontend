@@ -1,20 +1,22 @@
 import React from 'react'
 import { mockDebugVoucherContext } from './test.commons'
 import { createMockDebugVoucherResultStep } from '@/../__mocks__/data/voucher.mocks'
-import { fireEvent, render } from '@testing-library/react'
+import { fireEvent } from '@testing-library/react'
 import { vi } from 'vitest'
 import { DebugVoucherResultsStep } from '../DebugVoucherResultsStep'
+import { renderWithApplicationContext } from '@/utils/testing.utils'
 
 describe('DebugVoucherResultsStep testing', () => {
   it('should setDebugVoucherStepDrawer function be called on click', () => {
     const setDebugVoucherStepDrawerMockFn = vi.fn()
     mockDebugVoucherContext({ setDebugVoucherStepDrawer: setDebugVoucherStepDrawerMockFn })
 
-    const screen = render(
+    const screen = renderWithApplicationContext(
       <DebugVoucherResultsStep
         step={createMockDebugVoucherResultStep()}
         stepKey={'clientAssertionValidation'}
-      />
+      />,
+      {}
     )
 
     expect(

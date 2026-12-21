@@ -1,41 +1,45 @@
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { SummaryAccordion } from '../SummaryAccordion'
+import { renderWithApplicationContext } from '@/utils/testing.utils'
 
 describe('SummaryAccordion', () => {
   it('renders no status chip when statusChip is not provided', () => {
-    render(
+    renderWithApplicationContext(
       <SummaryAccordion headline="1" title="Title">
         <div>content</div>
-      </SummaryAccordion>
+      </SummaryAccordion>,
+      {}
     )
 
     expect(screen.queryByText('Status')).not.toBeInTheDocument()
   })
 
   it('renders the status chip label when statusChip is provided', () => {
-    render(
+    renderWithApplicationContext(
       <SummaryAccordion
         headline="1"
         title="Title"
         statusChip={{ label: 'Status', color: 'warning' }}
       >
         <div>content</div>
-      </SummaryAccordion>
+      </SummaryAccordion>,
+      {}
     )
 
     expect(screen.getByText('Status')).toBeInTheDocument()
   })
 
   it('renders only the header (no body, no expand affordance) when there is no content', () => {
-    render(
+    renderWithApplicationContext(
       <SummaryAccordion
         headline="1"
         title="Title"
         statusChip={{ label: 'Status', color: 'warning' }}
       >
         {null}
-      </SummaryAccordion>
+      </SummaryAccordion>,
+      {}
     )
 
     // Header (title + chip) is still visible...

@@ -1,10 +1,12 @@
 import { useTranslation } from 'react-i18next'
-import type { ChipProps } from '@mui/material'
+import type { MIChipProps } from '@pagopa/mui-italia'
 import type { TokenGenerationValidationEntry } from '@/api/api.generatedTypes'
+
+type StandardMIChipProps = Extract<MIChipProps, { onDelete?: never }>
 
 export function useGetDebugVoucherResultChipProps(
   step?: TokenGenerationValidationEntry
-): ChipProps | undefined {
+): Pick<StandardMIChipProps, 'label' | 'color'> | undefined {
   const { t } = useTranslation('voucher', { keyPrefix: 'consumerDebugVoucher.result' })
 
   if (!step) {

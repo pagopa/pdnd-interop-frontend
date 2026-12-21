@@ -183,7 +183,7 @@ export const PurposeEditStepRiskAnalysis: React.FC<ActiveStepProps> = ({ back })
       <>
         <SectionContainer
           title={t('stepRiskAnalysis.title')}
-          titleEndAdornment={<StatusChip for="riskAnalysis" state={lockedState} size="small" />}
+          titleEndAdornment={<StatusChip for="riskAnalysis" state={lockedState} />}
           description={t(`stepRiskAnalysis.readOnlySubtitle`)}
           sx={{ mb: 2 }}
         >

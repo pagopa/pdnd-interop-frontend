@@ -1,13 +1,25 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
+import { theme } from '@pagopa/interop-fe-commons'
 import { StatusChip } from '../StatusChip'
 import { renderWithApplicationContext } from '@/utils/testing.utils'
 import type { AgreementState, RiskAnalysisSigningState } from '@/api/api.generatedTypes'
 import { createMockPurpose } from '@/../__mocks__/data/purpose.mocks'
 import { createMockAgreement } from '@/../__mocks__/data/agreement.mocks'
 
+const chipBackgroundColors = {
+  Success: theme.colors.success[100],
+  Error: theme.colors.error[100],
+  Warning: theme.colors.warning[100],
+  Info: theme.colors.info[100],
+}
+
+const expectChipColor = (chip: Element | null, color: keyof typeof chipBackgroundColors) => {
+  expect(chip).toHaveStyle({ backgroundColor: chipBackgroundColors[color] })
+}
+
 describe('StatusChip', () => {
-  it.each<[AgreementState, string]>([
+  it.each<[AgreementState, keyof typeof chipBackgroundColors]>([
     ['ACTIVE', 'Success'],
     ['SUSPENDED', 'Error'],
     ['PENDING', 'Warning'],
@@ -19,7 +31,7 @@ describe('StatusChip', () => {
     renderWithApplicationContext(<StatusChip for="agreementState" state={state} />, {})
 
     const chip = screen.getByText(`status.agreement.${state}`).closest('.MuiChip-root')
-    expect(chip).toHaveClass(`MuiChip-color${color}`, 'MuiChip-sizeSmall')
+    expectChipColor(chip, color)
     expect(screen.queryByText(/status.agreement.frontendStatus/)).not.toBeInTheDocument()
   })
 
@@ -35,7 +47,7 @@ describe('StatusChip', () => {
     for (const reason of ['suspendedByPlatform', 'suspendedByProducer', 'suspendedByConsumer']) {
       expect(
         screen.getByText(`status.agreement.frontendStatus.${reason}`).closest('.MuiChip-root')
-      ).toHaveClass('MuiChip-colorError')
+      ).toHaveStyle({ backgroundColor: theme.colors.error[100] })
     }
     expect(screen.queryByText('status.agreement.SUSPENDED')).not.toBeInTheDocument()
   })
@@ -57,27 +69,32 @@ describe('StatusChip', () => {
   // The risk analysis chip routes the state to its label key (i18n returns the key
   // as text in tests) and to its color through the shared data-driven arm, so both
   // the label namespace and the resolved `MuiChip-color*` class are asserted.
-  it.each<[Exclude<RiskAnalysisSigningState, 'DRAFT'>, string]>([
-    ['ASSIGNED', 'MuiChip-colorWarning'],
-    ['SUBMITTED', 'MuiChip-colorWarning'],
-    ['SIGNED', 'MuiChip-colorSuccess'],
-    ['REJECTED', 'MuiChip-colorError'],
+  it.each<[Exclude<RiskAnalysisSigningState, 'DRAFT'>, keyof typeof chipBackgroundColors]>([
+    ['ASSIGNED', 'Warning'],
+    ['SUBMITTED', 'Warning'],
+    ['SIGNED', 'Success'],
+    ['REJECTED', 'Error'],
   ])('renders the risk analysis label and color for state %s', (state, colorClass) => {
     renderWithApplicationContext(<StatusChip for="riskAnalysis" state={state} />, {})
 
     const chip = screen.getByText(`status.riskAnalysis.${state}`).closest('.MuiChip-root')
     expect(chip).toBeInTheDocument()
-    expect(chip).toHaveClass(colorClass)
+    expectChipColor(chip, colorClass)
   })
-  it.each<[Exclude<RiskAnalysisSigningState, 'DRAFT' | 'SIGNED' | 'REJECTED'>, string]>([
-    ['ASSIGNED', 'MuiChip-colorWarning'],
-    ['SUBMITTED', 'MuiChip-colorInfo'],
+  it.each<
+    [
+      Exclude<RiskAnalysisSigningState, 'DRAFT' | 'SIGNED' | 'REJECTED'>,
+      keyof typeof chipBackgroundColors,
+    ]
+  >([
+    ['ASSIGNED', 'Warning'],
+    ['SUBMITTED', 'Info'],
   ])('renders the risk analysis list label and color for state %s', (state, colorClass) => {
     renderWithApplicationContext(<StatusChip for="riskAnalysisList" state={state} />, {})
 
     const chip = screen.getByText(`status.riskAnalysisList.${state}`).closest('.MuiChip-root')
     expect(chip).toBeInTheDocument()
-    expect(chip).toHaveClass(colorClass)
+    expectChipColor(chip, colorClass)
   })
 
   // The "simple" variants all share the same data-driven path: the label key is
@@ -96,34 +113,40 @@ describe('StatusChip', () => {
 
     const chipOf = (label: string) => screen.getByText(label).closest('.MuiChip-root')
 
-    expect(chipOf('status.delegation.ACTIVE')).toHaveClass('MuiChip-colorSuccess')
-    expect(chipOf('status.eserviceTemplate.DRAFT')).toHaveClass('MuiChip-colorInfo')
-    expect(chipOf('status.purposeTemplate.SUSPENDED')).toHaveClass('MuiChip-colorError')
+    expectChipColor(chipOf('status.delegation.ACTIVE'), 'Success')
+    expectChipColor(chipOf('status.eserviceTemplate.DRAFT'), 'Info')
+    expectChipColor(chipOf('status.purposeTemplate.SUSPENDED'), 'Error')
   })
 
   it('renders the descriptor label for a plain state', () => {
-    const { baseElement } = render(
-      <StatusChip for="descriptor" state="PUBLISHED" isActiveDescriptor={false} />
+    const { baseElement } = renderWithApplicationContext(
+      <StatusChip for="descriptor" state="PUBLISHED" isActiveDescriptor={false} />,
+      {}
     )
     expect(baseElement).toHaveTextContent('status.descriptor.PUBLISHED')
   })
 
   it('masks an active descriptor pending archiving as PUBLISHED', () => {
-    const { baseElement } = render(
-      <StatusChip for="descriptor" state="ARCHIVING" isActiveDescriptor />
+    const { baseElement } = renderWithApplicationContext(
+      <StatusChip for="descriptor" state="ARCHIVING" isActiveDescriptor />,
+      {}
     )
     expect(baseElement).toHaveTextContent('status.descriptor.PUBLISHED')
   })
 
   it('masks an active descriptor pending archiving-suspended as SUSPENDED', () => {
-    const { baseElement } = render(
-      <StatusChip for="descriptor" state="ARCHIVING_SUSPENDED" isActiveDescriptor />
+    const { baseElement } = renderWithApplicationContext(
+      <StatusChip for="descriptor" state="ARCHIVING_SUSPENDED" isActiveDescriptor />,
+      {}
     )
     expect(baseElement).toHaveTextContent('status.descriptor.SUSPENDED')
   })
 
   it('renders the DRAFT_TO_CORRECT label when isDraftToCorrect is set', () => {
-    const { baseElement } = render(<StatusChip for="eservice" state="DRAFT" isDraftToCorrect />)
+    const { baseElement } = renderWithApplicationContext(
+      <StatusChip for="eservice" state="DRAFT" isDraftToCorrect />,
+      {}
+    )
     expect(baseElement).toHaveTextContent('status.eservice.DRAFT_TO_CORRECT')
   })
 
@@ -142,17 +165,26 @@ describe('StatusChip', () => {
   })
 
   it('masks ARCHIVING as the active (PUBLISHED) status', () => {
-    const { baseElement } = render(<StatusChip for="eservice" state="ARCHIVING" />)
+    const { baseElement } = renderWithApplicationContext(
+      <StatusChip for="eservice" state="ARCHIVING" />,
+      {}
+    )
     expect(baseElement).toHaveTextContent('status.eservice.PUBLISHED')
   })
 
   it('masks ARCHIVING_SUSPENDED as the suspended status', () => {
-    const { baseElement } = render(<StatusChip for="eservice" state="ARCHIVING_SUSPENDED" />)
+    const { baseElement } = renderWithApplicationContext(
+      <StatusChip for="eservice" state="ARCHIVING_SUSPENDED" />,
+      {}
+    )
     expect(baseElement).toHaveTextContent('status.eservice.SUSPENDED')
   })
 
   it('leaves non-archiving states unchanged', () => {
-    const { baseElement } = render(<StatusChip for="eservice" state="DEPRECATED" />)
+    const { baseElement } = renderWithApplicationContext(
+      <StatusChip for="eservice" state="DEPRECATED" />,
+      {}
+    )
     expect(baseElement).toHaveTextContent('status.eservice.DEPRECATED')
   })
 

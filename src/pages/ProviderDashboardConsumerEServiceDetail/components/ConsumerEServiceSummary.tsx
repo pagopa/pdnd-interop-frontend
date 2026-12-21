@@ -1,5 +1,6 @@
 import React from 'react'
-import { Box, Chip, Stack, Tooltip, Typography } from '@mui/material'
+import { Box, Stack, Tooltip, Typography } from '@mui/material'
+import { MIChip } from '@pagopa/mui-italia'
 import { useTranslation } from 'react-i18next'
 import type { ProducerEServiceMonitoringConsumerPurposes } from '@/api/api.generatedTypes'
 import { formatThousands } from '@/utils/format.utils'
@@ -77,7 +78,7 @@ export function ConsumerEServiceSummary({
               name: attribute.name,
             })}
           >
-            <Chip size="small" color="primary" tabIndex={0} label={t('customizedThreshold')} />
+            <MIChip color="default" tabIndex={0} label={t('customizedThreshold')} />
           </Tooltip>
         )}
       </Stack>
@@ -89,8 +90,7 @@ export function ConsumerEServiceSummary({
         <Typography component="span" variant="body2" fontWeight={600}>
           {t('dailyCalls', { value: formatThousands(data.approvedDailyCalls) })}
         </Typography>
-        <Chip
-          size="small"
+        <MIChip
           color={getPercentageChipColor(data.percentage)}
           label={t('percentage', { value: formatThousands(data.percentage) })}
           aria-label={t('percentageAriaLabel', { value: formatThousands(data.percentage) })}

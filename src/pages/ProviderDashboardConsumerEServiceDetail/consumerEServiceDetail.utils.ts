@@ -1,5 +1,4 @@
 import { parseAsArrayOf, parseAsString } from 'nuqs'
-import type { MUIColor } from '@/types/common.types'
 import type { DateNameSortBy, PurposeVersionState } from '@/api/api.generatedTypes'
 import type { RouteKey } from '@/router'
 
@@ -30,7 +29,7 @@ export const PURPOSE_STATE_FILTER_OPTIONS = [
 ] as const satisfies readonly PurposeVersionState[]
 
 /** Keep the same thresholds as the monitoring SaturationDonut. */
-export function getPercentageChipColor(percentage: number): MUIColor {
+export function getPercentageChipColor(percentage: number): 'error' | 'warning' | 'success' {
   if (percentage >= 90) return 'error'
   if (percentage >= 70) return 'warning'
   return 'success'

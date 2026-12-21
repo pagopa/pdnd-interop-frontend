@@ -1,5 +1,6 @@
 import React from 'react'
-import { Button, Chip, Stack, Typography } from '@mui/material'
+import { Button, Stack, Typography } from '@mui/material'
+import { MIChip } from '@pagopa/mui-italia'
 import RightArrowIcon from '@mui/icons-material/ChevronRight'
 import { useDebugVoucherContext } from '../DebugVoucherContext'
 import { useTranslation } from 'react-i18next'
@@ -47,8 +48,7 @@ export const DebugVoucherResultsStep: React.FC<ResultStepProps> = ({ step, stepK
       </Typography>
       <Stack direction="row" justifyContent="end" spacing={2}>
         {chipProps && (
-          <Chip
-            size="small"
+          <MIChip
             label={chipProps.label}
             color={chipProps.color}
             sx={{

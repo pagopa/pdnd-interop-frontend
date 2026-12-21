@@ -4,13 +4,13 @@ import {
   AccordionDetails,
   AccordionSummary,
   Box,
-  Chip,
   List,
   ListItem,
   ListItemText,
   Tooltip,
   Typography,
 } from '@mui/material'
+import { MIChip } from '@pagopa/mui-italia'
 import React from 'react'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import type {
@@ -145,12 +145,10 @@ const RiskAnalysisInfoSummary: React.FC<PurposeTemplateRiskAnalysisInfoSummaryPr
                       </Box>
                       {!isEditable && suggestedValues.length === 0 && (
                         <Tooltip title={t('notEditableTooltip')} arrow>
-                          <Chip
-                            size="small"
+                          <MIChip
                             label={t('notEditableLabel')}
                             color="default"
                             sx={{
-                              borderRadius: 1,
                               flexShrink: 0,
                               whiteSpace: 'nowrap',
                             }}
