@@ -23,6 +23,14 @@ describe('useGetDelegationActions', () => {
     mockUseJwt({ isAdmin: true })
   })
 
+  it('returns no actions when the delegation is undefined', () => {
+    const { result } = renderHookWithApplicationContext(() => useGetDelegationActions(undefined), {
+      withReactQueryContext: true,
+    })
+
+    expect(result.current).toEqual({ primary: undefined, secondary: undefined })
+  })
+
   it('returns the revoke action for an active producer delegation and passes delegateName to the dialog', () => {
     const delegation = createMockDelegation({
       id: 'delegation-id',
@@ -46,10 +54,11 @@ describe('useGetDelegationActions', () => {
       withReactQueryContext: true,
     })
 
-    expect(result.current.actions).toHaveLength(1)
-    expect(result.current.actions[0].label).toBe('revoke')
+    expect(result.current.primary?.label).toBe('revoke')
+    expect(result.current.secondary).toBeUndefined()
+    expect(result.current.primary?.variant).toBe('outlined')
 
-    result.current.actions[0].action()
+    result.current.primary?.action()
 
     expect(openDialogMock).toHaveBeenCalledWith({
       type: 'revokeDelegation',
@@ -83,7 +92,7 @@ describe('useGetDelegationActions', () => {
       withReactQueryContext: true,
     })
 
-    result.current.actions[0].action()
+    result.current.primary?.action()
 
     expect(openDialogMock).toHaveBeenCalledWith({
       type: 'revokeDelegation',
@@ -92,5 +101,59 @@ describe('useGetDelegationActions', () => {
       delegateName: '-',
       delegationKind: 'DELEGATED_PRODUCER',
     })
+  })
+
+  it('returns accept and reject actions for an admin delegate waiting for approval', () => {
+    const delegation = createMockDelegation({
+      id: 'delegation-id',
+      kind: 'DELEGATED_PRODUCER',
+      state: 'WAITING_FOR_APPROVAL',
+      delegator: {
+        id: 'delegator-id',
+        name: 'Delegator organization',
+      },
+      delegate: {
+        id: 'organizationId',
+        name: 'My organization',
+      },
+    })
+
+    const { result } = renderHookWithApplicationContext(() => useGetDelegationActions(delegation), {
+      withReactQueryContext: true,
+    })
+
+    expect(result.current.primary?.label).toBe('accept')
+    expect(result.current.primary?.variant).toBe('contained')
+    expect(result.current.secondary?.label).toBe('reject')
+    expect(result.current.secondary?.variant).toBe('outlined')
+
+    result.current.primary?.action()
+    result.current.secondary?.action()
+
+    expect(openDialogMock).toHaveBeenNthCalledWith(1, {
+      type: 'acceptDelegation',
+      delegationId: 'delegation-id',
+      delegationKind: 'DELEGATED_PRODUCER',
+    })
+    expect(openDialogMock).toHaveBeenNthCalledWith(2, {
+      type: 'rejectDelegation',
+      delegationId: 'delegation-id',
+      delegationKind: 'DELEGATED_PRODUCER',
+    })
+  })
+
+  it('returns no actions when the current tenant is not an admin delegate', () => {
+    mockUseJwt({ isAdmin: false })
+    const delegation = createMockDelegation({
+      state: 'WAITING_FOR_APPROVAL',
+      delegator: { id: 'delegator-id', name: 'Delegator organization' },
+      delegate: { id: 'organizationId', name: 'My organization' },
+    })
+
+    const { result } = renderHookWithApplicationContext(() => useGetDelegationActions(delegation), {
+      withReactQueryContext: true,
+    })
+
+    expect(result.current).toEqual({ primary: undefined, secondary: undefined })
   })
 })
