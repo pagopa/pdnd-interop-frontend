@@ -5,15 +5,20 @@ import { useTranslation } from 'react-i18next'
 import GradingIcon from '@mui/icons-material/Grading'
 import CloseIcon from '@mui/icons-material/Close'
 import { AuthHooks } from '@/api/auth'
+import { match } from 'ts-pattern'
 
-export function useGetDelegationActions(delegation: Delegation | CompactDelegation | undefined) {
+export function useGetDelegationActions(delegation: Delegation | CompactDelegation | undefined): {
+  primary: ActionItemButton | undefined
+  secondary?: ActionItemButton
+  menu?: Array<ActionItemButton>
+} {
   const { t: tCommon } = useTranslation('common', { keyPrefix: 'actions' })
   const { openDialog } = useDialog()
   const { jwt, isAdmin } = AuthHooks.useJwt()
 
   const actions: Array<ActionItemButton> = []
 
-  if (!delegation) return { actions: actions }
+  if (!delegation) return { primary: undefined, secondary: undefined }
 
   const isCurrentTenantDelgate = delegation.delegate.id === jwt?.organizationId
   const isCurrentTenantDelgator = delegation.delegator.id === jwt?.organizationId
@@ -31,6 +36,7 @@ export function useGetDelegationActions(delegation: Delegation | CompactDelegati
     label: tCommon('accept'),
     color: 'primary',
     icon: GradingIcon,
+    variant: 'contained',
   }
 
   const handleReject = () => {
@@ -46,6 +52,7 @@ export function useGetDelegationActions(delegation: Delegation | CompactDelegati
     label: tCommon('reject'),
     color: 'error',
     icon: CloseIcon,
+    variant: 'outlined',
   }
 
   const handleRevoke = () => {
@@ -63,6 +70,7 @@ export function useGetDelegationActions(delegation: Delegation | CompactDelegati
     label: tCommon('revoke'),
     color: 'error',
     icon: CloseIcon,
+    variant: 'outlined',
   }
 
   if (delegation.state === 'WAITING_FOR_APPROVAL' && isCurrentTenantDelgate && isAdmin) {
@@ -73,7 +81,9 @@ export function useGetDelegationActions(delegation: Delegation | CompactDelegati
     actions.push(revokeAction)
   }
 
-  return {
-    actions: actions,
-  }
+  return match(actions.length)
+    .with(0, () => ({ primary: undefined, secondary: undefined }))
+    .with(1, () => ({ primary: actions[0], secondary: undefined }))
+    .with(2, () => ({ primary: actions[0], secondary: actions[1] }))
+    .otherwise(() => ({ primary: actions[0], menu: actions.slice(1) }))
 }

@@ -1,7 +1,6 @@
 import { AuthHooks } from '@/api/auth'
 import { DelegationDownloads, DelegationQueries } from '@/api/delegation'
 import { SectionContainer, SectionContainerSkeleton } from '@/components/layout/containers'
-import { StatusChip } from '@/components/shared/StatusChip'
 import { Link } from '@/router'
 import { getLastDescriptor } from '@/utils/eservice.utils'
 import { formatDateString } from '@/utils/format.utils'
@@ -206,10 +205,6 @@ export const DelegationGeneralInfoSection: React.FC<DelegationGeneralInfoSection
                 content={formatDateString(delegation.createdAt)}
               />
             )}
-            <InformationContainer
-              label={t('delegationStateField.label')}
-              content={<StatusChip for="delegation" state={delegation.state} />}
-            />
           </Stack>
         </SectionContainer>
       </Grid>

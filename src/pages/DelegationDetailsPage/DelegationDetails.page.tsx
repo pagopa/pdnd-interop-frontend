@@ -1,5 +1,4 @@
 import { DelegationQueries } from '@/api/delegation'
-import { PageContainer } from '@/components/layout/containers'
 import { useParams } from '@/router'
 import { useMarkNotificationsAsRead } from '@/hooks/useMarkNotificationsAsRead'
 import { useQuery } from '@tanstack/react-query'
@@ -13,6 +12,7 @@ import { Alert, Link } from '@mui/material'
 import { useDrawerState } from '@/hooks/useDrawerState'
 import { RejectReasonDrawer } from '@/components/shared/RejectReasonDrawer'
 import { useGetDelegationActions } from '@/hooks/useGetDelegationActions'
+import { NewPageContainer } from '@/components/layout/containers/NewPageContainer'
 
 export const DelegationDetailsPage: React.FC = () => {
   const { delegationId } = useParams<'DELEGATION_DETAILS'>()
@@ -26,10 +26,16 @@ export const DelegationDetailsPage: React.FC = () => {
 
   const { isOpen, openDrawer, closeDrawer } = useDrawerState()
 
-  const { actions } = useGetDelegationActions(delegation)
+  const { primary, secondary } = useGetDelegationActions(delegation)
 
   return (
-    <PageContainer title={t('title')} isLoading={isLoading} topSideActions={actions}>
+    <NewPageContainer
+      title={t('title')}
+      isLoading={isLoading}
+      statusChip={delegation ? { for: 'delegation', state: delegation?.state } : undefined}
+      primaryAction={primary}
+      secondaryAction={secondary}
+    >
       {delegation && delegation.state === 'REJECTED' && delegation.rejectionReason && (
         <Alert severity="error" sx={{ mb: 3 }} variant="outlined">
           <Trans
@@ -58,6 +64,6 @@ export const DelegationDetailsPage: React.FC = () => {
           rejectReason={delegation.rejectionReason}
         />
       )}
-    </PageContainer>
+    </NewPageContainer>
   )
 }

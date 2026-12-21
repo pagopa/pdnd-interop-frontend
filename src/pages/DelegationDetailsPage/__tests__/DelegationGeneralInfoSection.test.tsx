@@ -1,8 +1,5 @@
-import { type Delegation } from '@/api/api.generatedTypes'
-import { BACKEND_FOR_FRONTEND_URL } from '@/config/env'
+import React from 'react'
 import { queryClient } from '@/config/query-client'
-import { setupServer } from 'msw/node'
-import { rest } from 'msw'
 import { createMockDelegation } from '../../../../__mocks__/data/delegation.mocks'
 import {
   mockUseGetActiveUserParty,
@@ -74,54 +71,43 @@ vi.mock('@/api/delegation', async () => {
   }
 })
 
-const server = setupServer(
-  rest.get(`${BACKEND_FOR_FRONTEND_URL}/delegations/${delegationId}`, (_, res, ctx) => {
-    return res(
-      ctx.json<Delegation>(
-        createMockDelegation({
-          activationSignedContract: {
-            id: 'contract-signed-id-123',
-            prettyName: 'Delegation Contract Signed',
-          },
-        })
-      )
-    )
-  })
-)
-
-beforeAll(() => server.listen())
-
 afterEach(() => {
-  // This will remove any runtime request handlers
-  // after each test, ensuring isolated network behavior.
-  server.resetHandlers()
   vi.clearAllMocks()
   queryClient.clear()
 })
 
-describe('DelegationGeneralInfoSection', () => {
-  it('should render correctly', async () => {
-    const screen = renderWithApplicationContext(
-      <DelegationGeneralInfoSection delegationId={delegationId} />,
-      {
-        withReactQueryContext: true,
-        withRouterContext: true,
-      }
-    )
+function renderSection(
+  delegation = createMockDelegation({
+    activationSignedContract: {
+      id: 'contract-signed-id-123',
+      prettyName: 'Delegation Contract Signed',
+    },
+  })
+) {
+  queryClient.setQueryData(DelegationQueries.getSingle({ delegationId }).queryKey, delegation)
 
-    await waitFor(() => {
-      expect(screen).toBeDefined()
-    })
+  return renderWithApplicationContext(
+    <React.Suspense fallback={<div>Loading delegation information</div>}>
+      <DelegationGeneralInfoSection delegationId={delegationId} />
+    </React.Suspense>,
+    {
+      withReactQueryContext: true,
+      withRouterContext: true,
+    }
+  )
+}
+
+describe('DelegationGeneralInfoSection', () => {
+  it('renders the general information', async () => {
+    const screen = renderSection()
+
+    expect(
+      await screen.findByText('party.delegations.details.generalInfoSection.title')
+    ).toBeInTheDocument()
   })
 
   it('should download signed delegation document when clicking download button', async () => {
-    const screen = renderWithApplicationContext(
-      <DelegationGeneralInfoSection delegationId={delegationId} />,
-      {
-        withReactQueryContext: true,
-        withRouterContext: true,
-      }
-    )
+    const screen = renderSection()
 
     await waitFor(() => {
       const button = screen.getByRole('button', {
@@ -133,28 +119,19 @@ describe('DelegationGeneralInfoSection', () => {
   })
 
   it('should download signed revocation document using the signed contract endpoint', async () => {
-    queryClient.setQueryData(
-      DelegationQueries.getSingle({ delegationId }).queryKey,
-      createMockDelegation({
-        state: 'REVOKED',
-        activationSignedContract: {
-          id: 'contract-signed-id-123',
-          prettyName: 'Delegation Contract Signed',
-        },
-        revocationSignedContract: {
-          id: 'revocation-signed-id-123',
-          prettyName: 'Revocation Contract Signed',
-        },
-      })
-    )
+    const delegation = createMockDelegation({
+      state: 'REVOKED',
+      activationSignedContract: {
+        id: 'contract-signed-id-123',
+        prettyName: 'Delegation Contract Signed',
+      },
+      revocationSignedContract: {
+        id: 'revocation-signed-id-123',
+        prettyName: 'Revocation Contract Signed',
+      },
+    })
 
-    const screen = renderWithApplicationContext(
-      <DelegationGeneralInfoSection delegationId={delegationId} />,
-      {
-        withReactQueryContext: true,
-        withRouterContext: true,
-      }
-    )
+    const screen = renderSection(delegation)
 
     const button = await screen.findByRole('button', {
       name: /party.delegations.details.generalInfoSection.downloadRevokedContractAction.label/i,
