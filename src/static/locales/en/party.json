@@ -255,9 +255,6 @@
         "submissionDateField": {
           "label": "Request date"
         },
-        "delegationStateField": {
-          "label": "Delegation status"
-        },
         "downloadContractAction": {
           "label": "Download delegation document"
         },

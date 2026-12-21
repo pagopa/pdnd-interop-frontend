@@ -98,15 +98,12 @@ function renderSection(
 }
 
 describe('DelegationGeneralInfoSection', () => {
-  it('renders the general information without the delegation state', async () => {
+  it('renders the general information', async () => {
     const screen = renderSection()
 
     expect(
       await screen.findByText('party.delegations.details.generalInfoSection.title')
     ).toBeInTheDocument()
-    expect(
-      screen.queryByText('party.delegations.details.generalInfoSection.delegationStateField.label')
-    ).not.toBeInTheDocument()
   })
 
   it('should download signed delegation document when clicking download button', async () => {
