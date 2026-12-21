@@ -267,7 +267,10 @@ export function ProviderEServiceMonitoringTab({
                 kind: 'metric',
                 metric: {
                   value: data.pendingAgreements,
-                  label: t('versions.pendingAgreementsCard.unit'),
+                  label:
+                    data.pendingAgreements === 1
+                      ? t('versions.pendingAgreementsCard.unit_one')
+                      : t('versions.pendingAgreementsCard.unit'),
                 },
               },
         action:

@@ -1267,6 +1267,7 @@
           "heading": "Agreement requests awaiting approval",
           "empty": "You have no agreement requests to approve",
           "unit": "requests",
+          "unit_one": "request",
           "action": "Go to requests to approve"
         }
       },
