@@ -1,7 +1,7 @@
 import type { LANGUAGES } from '@/config/constants'
 import type { SvgIconComponent } from '@mui/icons-material'
 import type { ButtonProps } from '@mui/material'
-import type { MIButtonProps } from '@pagopa/mui-italia'
+import { MIChipProps, type MIButtonProps } from '@pagopa/mui-italia'
 
 export type PagoPAEnvVars = {
   STAGE: 'DEV' | 'PROD' | 'UAT' | 'ATT' | 'QA' | 'DEV_REF'
@@ -37,7 +37,6 @@ export type ExtendedWindow = Window & {
 }
 
 export type LangCode = keyof typeof LANGUAGES
-
 export type MUIColor =
   | 'primary'
   | 'secondary'

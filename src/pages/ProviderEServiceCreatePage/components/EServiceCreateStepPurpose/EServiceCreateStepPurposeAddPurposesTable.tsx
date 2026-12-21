@@ -1,5 +1,6 @@
-import { Button, Chip, Stack, Tooltip, Typography } from '@mui/material'
+import { Button, Stack, Tooltip, Typography } from '@mui/material'
 import { Table, TableRow } from '@pagopa/interop-fe-commons'
+import { MIChip } from '@pagopa/mui-italia'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import PlusOneIcon from '@mui/icons-material/PlusOne'
@@ -80,7 +81,7 @@ export const EServiceCreateStepPurposeAddPurposesTable: React.FC = () => {
                     })}
                     arrow
                   >
-                    <Chip color="default" size="small" label={t('nextExpiringRulesetChip')} />
+                    <MIChip color="default" label={t('nextExpiringRulesetChip')} />
                   </Tooltip>
                 ) : null}
               </Stack>,

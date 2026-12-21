@@ -1,6 +1,6 @@
 import React from 'react'
 import { StatusChip, StatusChipSkeleton } from '@/components/shared/StatusChip'
-import { Box, Chip, Skeleton, Stack, Tooltip, Typography } from '@mui/material'
+import { Box, Skeleton, Stack, Tooltip, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@/router'
 import { ActionMenu, ActionMenuSkeleton } from '@/components/shared/ActionMenu'
@@ -15,6 +15,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { NotificationBadgeDot } from '@/components/shared/NotificationBadgeDot/NotificationBadgeDot'
 import { ByDelegationChip } from '@/components/shared/ByDelegationChip'
 import { formatDateStringNumeric } from '@/utils/format.utils'
+import { MIChip } from '@pagopa/mui-italia'
 
 type EServiceTableRow = {
   eservice: ProducerEService
@@ -109,7 +110,7 @@ export const EServiceTableRow: React.FC<EServiceTableRow> = ({ eservice }) => {
                   date: formatDateStringNumeric(eservice.activeDescriptor.archivableOn),
                 })}
               >
-                <Chip label={tEservice('status')} color="info" />
+                <MIChip label={tEservice('status')} color="info" />
               </Tooltip>
             )}
           {(!hasActiveDescriptor || eservice?.draftDescriptor) && (

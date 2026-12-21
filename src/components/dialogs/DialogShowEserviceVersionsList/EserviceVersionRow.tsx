@@ -55,7 +55,6 @@ export const EserviceVersionRow: React.FC<EserviceVersionRowProps> = ({
           for="descriptor"
           state={descriptor.state}
           isActiveDescriptor={isActiveDescriptor}
-          size="small"
         />
         {archivableOn && isDescriptorPendingArchiving(descriptor.state) && (
           <ArchivingScheduleBadge

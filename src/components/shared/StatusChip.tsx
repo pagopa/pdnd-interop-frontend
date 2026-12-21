@@ -1,7 +1,6 @@
 import React from 'react'
-import type { MUIColor } from '@/types/common.types'
-import { Chip, Skeleton, Stack } from '@mui/material'
-import type { ChipProps } from '@mui/material'
+import { Skeleton, Stack } from '@mui/material'
+import { MIChip, type MIChipProps } from '@pagopa/mui-italia'
 import omit from 'lodash/omit'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
@@ -20,7 +19,10 @@ import type {
   RiskAnalysisSigningState,
 } from '@/api/api.generatedTypes'
 
-const CHIP_COLORS_E_SERVICE: Record<EServiceDescriptorState, MUIColor> = {
+type MIChipColor = NonNullable<Extract<MIChipProps, { onDelete?: never }>['color']>
+type StandardMIChipProps = Extract<MIChipProps, { onDelete?: never }>
+
+const CHIP_COLORS_E_SERVICE: Record<EServiceDescriptorState, MIChipColor> = {
   PUBLISHED: 'success',
   DRAFT: 'info',
   SUSPENDED: 'error',
@@ -31,18 +33,18 @@ const CHIP_COLORS_E_SERVICE: Record<EServiceDescriptorState, MUIColor> = {
   ARCHIVING_SUSPENDED: 'error',
 }
 
-const CHIP_COLORS_DESCRIPTOR: Record<EServiceDescriptorState, MUIColor> = {
+const CHIP_COLORS_DESCRIPTOR: Record<EServiceDescriptorState, MIChipColor> = {
   PUBLISHED: 'success',
   DRAFT: 'info',
   SUSPENDED: 'error',
-  ARCHIVED: undefined,
+  ARCHIVED: 'default',
   DEPRECATED: 'warning',
   WAITING_FOR_APPROVAL: 'warning',
   ARCHIVING: 'warning',
   ARCHIVING_SUSPENDED: 'error',
 }
 
-const CHIP_COLORS_AGREEMENT: Record<AgreementState, MUIColor> = {
+const CHIP_COLORS_AGREEMENT: Record<AgreementState, MIChipColor> = {
   ACTIVE: 'success',
   SUSPENDED: 'error',
   PENDING: 'warning',
@@ -52,7 +54,7 @@ const CHIP_COLORS_AGREEMENT: Record<AgreementState, MUIColor> = {
   MISSING_CERTIFIED_ATTRIBUTES: 'error',
 }
 
-const CHIP_COLORS_PURPOSE: Record<PurposeVersionState, MUIColor> = {
+const CHIP_COLORS_PURPOSE: Record<PurposeVersionState, MIChipColor> = {
   DRAFT: 'info',
   ACTIVE: 'success',
   SUSPENDED: 'error',
@@ -61,28 +63,28 @@ const CHIP_COLORS_PURPOSE: Record<PurposeVersionState, MUIColor> = {
   REJECTED: 'error',
 }
 
-const CHIP_COLORS_RISK_ANALYSIS: Record<Exclude<RiskAnalysisSigningState, 'DRAFT'>, MUIColor> = {
+const CHIP_COLORS_RISK_ANALYSIS: Record<Exclude<RiskAnalysisSigningState, 'DRAFT'>, MIChipColor> = {
   ASSIGNED: 'warning',
   SUBMITTED: 'warning',
   SIGNED: 'success',
   REJECTED: 'error',
 }
 
-const CHIP_COLORS_DELEGATION: Record<DelegationState, MUIColor> = {
+const CHIP_COLORS_DELEGATION: Record<DelegationState, MIChipColor> = {
   ACTIVE: 'success',
   REJECTED: 'error',
   REVOKED: 'error',
   WAITING_FOR_APPROVAL: 'warning',
 }
 
-const CHIP_COLORS_E_SERVICE_TEMPLATE: Record<EServiceTemplateVersionState, MUIColor> = {
+const CHIP_COLORS_E_SERVICE_TEMPLATE: Record<EServiceTemplateVersionState, MIChipColor> = {
   PUBLISHED: 'success',
   DRAFT: 'info',
   SUSPENDED: 'error',
   DEPRECATED: 'warning',
 }
 
-const CHIP_COLORS_PURPOSE_TEMPLATE: Record<PurposeTemplateState, MUIColor> = {
+const CHIP_COLORS_PURPOSE_TEMPLATE: Record<PurposeTemplateState, MIChipColor> = {
   PUBLISHED: 'success',
   DRAFT: 'info',
   SUSPENDED: 'error',
@@ -105,7 +107,7 @@ const chipColors = {
   },
 } as const
 
-type StatusChipProps = Omit<ChipProps, 'color' | 'label'> &
+type StatusChipProps = Omit<StandardMIChipProps, 'color' | 'label' | 'size'> &
   (
     | {
         for: 'eservice'
@@ -162,8 +164,8 @@ type StatusChipProps = Omit<ChipProps, 'color' | 'label'> &
 function getAgreementChipState(
   item: Agreement | AgreementListEntry,
   t: TFunction<'common'>
-): Array<ChipProps> {
-  const result: Array<Partial<ChipProps>> = []
+): Array<{ label: string; color: MIChipColor }> {
+  const result: Array<{ label: string }> = []
 
   const isSuspended = item.state === 'SUSPENDED'
 
@@ -187,15 +189,15 @@ function getAgreementChipState(
 
   return result.map((r) => ({
     ...r,
-    color: CHIP_COLORS_AGREEMENT[item.state as AgreementState],
-  })) as Array<ChipProps>
+    color: CHIP_COLORS_AGREEMENT[item.state],
+  }))
 }
 
 export const StatusChip: React.FC<StatusChipProps> = (props) => {
   const { t } = useTranslation('common')
 
-  // Extra `ChipProps` (size, sx, onClick, …) forwarded to the rendered `Chip` for the
-  // single-chip variants; the discriminant and variant-specific fields are stripped out.
+  // Extra MIChip props (sx, onClick, …) are forwarded for the single-chip variants;
+  // the discriminant and variant-specific fields are stripped out.
   const chipProps = omit(props, [
     'for',
     'state',
@@ -211,8 +213,7 @@ export const StatusChip: React.FC<StatusChipProps> = (props) => {
 
   return match(props)
     .with({ for: 'agreementState' }, ({ state, waitingForApprovalLabel }) => (
-      <Chip
-        size="small"
+      <MIChip
         label={
           state === 'PENDING' && waitingForApprovalLabel
             ? waitingForApprovalLabel
@@ -225,7 +226,7 @@ export const StatusChip: React.FC<StatusChipProps> = (props) => {
     .with({ for: 'agreement' }, ({ agreement }) => (
       <Stack direction="row" spacing={1}>
         {getAgreementChipState(agreement, t).map(({ label, color }, i) => (
-          <Chip size="small" key={i} label={label} color={color} />
+          <MIChip key={i} label={label} color={color} />
         ))}
       </Stack>
     ))
@@ -248,13 +249,7 @@ export const StatusChip: React.FC<StatusChipProps> = (props) => {
         return (
           <Stack component="span" direction="row" spacing={1}>
             {labels.map((label) => (
-              <Chip
-                key={label}
-                size="small"
-                label={label}
-                color={chipColors.purpose[state]}
-                {...chipProps}
-              />
+              <MIChip key={label} label={label} color={chipColors.purpose[state]} {...chipProps} />
             ))}
           </Stack>
         )
@@ -271,7 +266,7 @@ export const StatusChip: React.FC<StatusChipProps> = (props) => {
         ? t('status.eservice.DRAFT_TO_CORRECT')
         : t(`status.eservice.${remappedState}`)
 
-      return <Chip label={label} color={color} {...chipProps} />
+      return <MIChip label={label} color={color} {...chipProps} />
     })
     .with({ for: 'descriptor' }, (p) => {
       const isActiveDescriptorBeingArchived =
@@ -286,7 +281,7 @@ export const StatusChip: React.FC<StatusChipProps> = (props) => {
         .otherwise(() => 'SUSPENDED' as const)
 
       return (
-        <Chip
+        <MIChip
           label={t(`status.descriptor.${remappedState}`)}
           color={chipColors.descriptor[remappedState]}
           {...chipProps}
@@ -294,35 +289,35 @@ export const StatusChip: React.FC<StatusChipProps> = (props) => {
       )
     })
     .with({ for: 'delegation' }, (p) => (
-      <Chip
+      <MIChip
         label={t(`status.delegation.${p.state}`)}
         color={chipColors.delegation[p.state]}
         {...chipProps}
       />
     ))
     .with({ for: 'eserviceTemplate' }, (p) => (
-      <Chip
+      <MIChip
         label={t(`status.eserviceTemplate.${p.state}`)}
         color={chipColors.eserviceTemplate[p.state]}
         {...chipProps}
       />
     ))
     .with({ for: 'purposeTemplate' }, (p) => (
-      <Chip
+      <MIChip
         label={t(`status.purposeTemplate.${p.state}`)}
         color={chipColors.purposeTemplate[p.state]}
         {...chipProps}
       />
     ))
     .with({ for: 'riskAnalysis' }, (p) => (
-      <Chip
+      <MIChip
         label={t(`status.riskAnalysis.${p.state}`)}
         color={chipColors.riskAnalysis[p.state]}
         {...chipProps}
       />
     ))
     .with({ for: 'riskAnalysisList' }, (p) => (
-      <Chip
+      <MIChip
         label={t(`status.riskAnalysisList.${p.state}`)}
         color={chipColors.riskAnalysisList[p.state]}
         {...chipProps}
@@ -344,22 +339,19 @@ const PurposeStatusChip: React.FC<{ purpose: Purpose }> = ({ purpose }) => {
   return (
     <Stack direction="row" spacing={1}>
       {purpose.currentVersion && (
-        <Chip
-          size="small"
+        <MIChip
           label={t(`status.purpose.${currentVersionState}`)}
           color={chipColors['purpose'][currentVersionState]}
         />
       )}
       {purpose.waitingForApprovalVersion && !purpose.currentVersion && (
-        <Chip
-          size="small"
+        <MIChip
           label={t(`status.purpose.${waitingForApprovalVersionState}`)}
           color={chipColors['purpose'][waitingForApprovalVersionState]}
         />
       )}
       {purpose.rejectedVersion && !purpose.currentVersion && (
-        <Chip
-          size="small"
+        <MIChip
           label={t(`status.purpose.${rejectedVersionState}`)}
           color={chipColors['purpose'][rejectedVersionState]}
         />

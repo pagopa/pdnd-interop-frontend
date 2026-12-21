@@ -1,8 +1,9 @@
 import React from 'react'
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { describe, it, expect, vi } from 'vitest'
 import { ByDelegationChip, ByDelegationChipSkeleton } from '../ByDelegationChip'
 import type { DelegationWithCompactTenants } from '@/api/api.generatedTypes'
+import { renderWithApplicationContext } from '@/utils/testing.utils'
 
 const mockUseJwt = vi.fn(() => ({ jwt: { organizationId: 'delegator-id' } }))
 
@@ -32,34 +33,34 @@ const mockDelegation: DelegationWithCompactTenants = {
 
 describe('ByDelegationChip', () => {
   it('renders the default chip label when delegation is undefined', () => {
-    render(<ByDelegationChip />)
+    renderWithApplicationContext(<ByDelegationChip />, {})
     expect(screen.getByText('byDelegationChip.label.default')).toBeInTheDocument()
   })
 
   it('renders the delegator chip label when jwt organization matches delegator', () => {
-    render(<ByDelegationChip delegation={mockDelegation} />)
+    renderWithApplicationContext(<ByDelegationChip delegation={mockDelegation} />, {})
     expect(screen.getByText('byDelegationChip.label.delegator')).toBeInTheDocument()
   })
 
   it('renders the delegate chip label when jwt organization matches delegate', () => {
     mockUseJwt.mockReturnValueOnce({ jwt: { organizationId: 'delegate-id' } })
-    render(<ByDelegationChip delegation={mockDelegation} />)
+    renderWithApplicationContext(<ByDelegationChip delegation={mockDelegation} />, {})
     expect(screen.getByText('byDelegationChip.label.delegate')).toBeInTheDocument()
   })
 
   it('does not show a tooltip when delegation is not provided', () => {
-    const { container } = render(<ByDelegationChip />)
+    const { container } = renderWithApplicationContext(<ByDelegationChip />, {})
     expect(container.querySelector('[aria-label]')).toBeNull()
   })
 
   it('renders the chip directly without a Tooltip wrapper when delegation is not provided', () => {
-    const { container } = render(<ByDelegationChip />)
+    const { container } = renderWithApplicationContext(<ByDelegationChip />, {})
     // The chip must be the first child of the container — no Tooltip span wrapper
     expect(container.firstElementChild).toHaveClass('MuiChip-root')
   })
 
   it('shows the delegator tooltip with the delegate name when jwt organization matches delegator', () => {
-    render(<ByDelegationChip delegation={mockDelegation} />)
+    renderWithApplicationContext(<ByDelegationChip delegation={mockDelegation} />, {})
     expect(
       screen.getByLabelText('delegationTooltip.label.delegator:Ente Delegato')
     ).toBeInTheDocument()
@@ -67,7 +68,7 @@ describe('ByDelegationChip', () => {
 
   it('shows the delegate tooltip with the delegator name when jwt organization matches delegate', () => {
     mockUseJwt.mockReturnValueOnce({ jwt: { organizationId: 'delegate-id' } })
-    render(<ByDelegationChip delegation={mockDelegation} />)
+    renderWithApplicationContext(<ByDelegationChip delegation={mockDelegation} />, {})
     expect(
       screen.getByLabelText('delegationTooltip.label.delegate:Ente Delegante')
     ).toBeInTheDocument()
@@ -75,14 +76,14 @@ describe('ByDelegationChip', () => {
 
   it('shows the default tooltip when jwt organization matches neither delegate nor delegator', () => {
     mockUseJwt.mockReturnValueOnce({ jwt: { organizationId: 'unknown-org-id' } })
-    render(<ByDelegationChip delegation={mockDelegation} />)
+    renderWithApplicationContext(<ByDelegationChip delegation={mockDelegation} />, {})
     expect(screen.getByLabelText('delegationTooltip.label.default')).toBeInTheDocument()
   })
 })
 
 describe('ByDelegationChipSkeleton', () => {
   it('renders a skeleton placeholder', () => {
-    const { container } = render(<ByDelegationChipSkeleton />)
+    const { container } = renderWithApplicationContext(<ByDelegationChipSkeleton />, {})
     expect(container.firstChild).toBeInTheDocument()
     expect(container.querySelector('.MuiSkeleton-root')).toBeInTheDocument()
   })

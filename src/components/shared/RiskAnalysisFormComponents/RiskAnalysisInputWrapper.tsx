@@ -1,7 +1,6 @@
 import { SectionContainer } from '@/components/layout/containers'
 import {
   Box,
-  Chip,
   FormControl,
   FormHelperText,
   FormLabel,
@@ -9,6 +8,7 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material'
+import { MIChip } from '@pagopa/mui-italia'
 import React, { useId } from 'react'
 import { RiskAnalysisAnswerComponent } from '@/pages/ConsumerPurposeTemplateEditPage/components/PurposeTemplateEditStepRiskAnalysis/RiskAnalysisForm/RiskAnalysisAnswerComponent'
 import { RiskAnalysisReadAnnotationsComponent } from '@/pages/ConsumerPurposeFromTemplateEditPage/components/PurposeFromTemplateEditStepRiskAnalysis/RiskAnalysisReadAnnotationsComponent'
@@ -86,12 +86,10 @@ const RiskAnalysisInputWrapper: React.FC<RiskAnalysisInputWrapperProps> = ({
               </Box>
               {isFromPurposeTemplate && type === 'consumer' && !isAssignedToTemplateUsersSwitch && (
                 <Tooltip title={tShared('notEditableTooltip')}>
-                  <Chip
-                    size="small"
+                  <MIChip
                     label={t('notEditableLabel')}
                     color="default"
                     sx={{
-                      borderRadius: 1,
                       flexShrink: 0,
                       whiteSpace: 'nowrap',
                     }}

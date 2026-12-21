@@ -3,7 +3,6 @@ import {
   Accordion as MUIAccordion,
   AccordionDetails,
   AccordionSummary,
-  Chip,
   Paper,
   Typography,
   Box,
@@ -12,6 +11,7 @@ import {
   Stack,
 } from '@mui/material'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import { MIChip } from '@pagopa/mui-italia'
 
 type SummaryAccordionStatusChip = {
   label: string
@@ -75,7 +75,7 @@ export const SummaryAccordion: React.FC<SummaryAccordionProps> = ({
               </Typography>
             </Stack>
             {statusChip && (
-              <Chip label={statusChip.label} color={statusChip.color} size="small" sx={{ mr: 3 }} />
+              <MIChip label={statusChip.label} color={statusChip.color} sx={{ mr: 3 }} />
             )}
           </Box>
         </AccordionSummary>
