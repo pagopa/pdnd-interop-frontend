@@ -1,6 +1,7 @@
 {
   "button": "Cerca",
   "results": "<1>{{count}}</1> risultati",
+  "oneResult": "<1>{{count}}</1> risultato",
   "remove": "Cancella tutto",
   "additionals": {
     "trigger": "Filtri avanzati",
