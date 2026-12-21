@@ -71,7 +71,9 @@ export const FiltersSection: React.FC<FiltersSectionProps> = ({
             {showResults && (
               <Typography variant="body2">
                 <Trans components={{ 1: <strong /> }}>
-                  {t('results', { count: results ?? 0 })}
+                  {results === 1
+                    ? t('oneResult', { count: results })
+                    : t('results', { count: results ?? 0 })}
                 </Trans>
               </Typography>
             )}
