@@ -56,7 +56,11 @@ const getConsumers = vi.mocked(ProducerServices.getDashboardConsumers)
 const copy = itPages.providerDashboardConsumerList
 const resultCount = (count: number) =>
   screen.queryByText(
-    (_, element) => element?.tagName === 'P' && element.textContent === `${count} risultati`
+    (_, element) =>
+      element?.tagName === 'P' &&
+      (count === 1
+        ? element.textContent === `${count} risultato`
+        : element.textContent === `${count} risultati`)
   )
 const consumers = Array.from({ length: 30 }, (_, index) => ({
   consumer: { id: `consumer-${index}`, name: `Consumer ${String(index).padStart(2, '0')}` },

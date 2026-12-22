@@ -1267,6 +1267,7 @@
           "heading": "Richieste di fruizione in attesa di approvazione",
           "empty": "Non hai richieste di fruizione da approvare",
           "unit": "richieste",
+          "unit_one": "richiesta",
           "action": "Vai alle richieste da approvare"
         }
       },
