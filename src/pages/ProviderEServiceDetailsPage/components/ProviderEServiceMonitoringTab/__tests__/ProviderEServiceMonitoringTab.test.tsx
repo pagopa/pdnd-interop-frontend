@@ -27,6 +27,7 @@ import {
   getMockProducerEServiceMonitoringSaturation,
 } from '../../../../../../__mocks__/data/producer-monitoring.mocks'
 import { ProviderEServiceMonitoringTab } from '../ProviderEServiceMonitoringTab'
+import { ProviderEServiceMonitoringConsumersTable } from '../ProviderEServiceMonitoringConsumersTable'
 
 vi.unmock('react-i18next')
 
@@ -1061,5 +1062,51 @@ describe('ProviderEServiceMonitoringTab', () => {
     expect(within(card).getByText('1 day', { selector: 'strong' }).parentElement).toHaveTextContent(
       'Median time to upgrade to the latest version: 1 day after publication.'
     )
+  })
+})
+
+describe('ProviderEServiceMonitoringConsumersTable', () => {
+  beforeEach(() => {
+    mockUseJwt({ currentRoles: ['admin'] })
+  })
+
+  const renderTable = (totalCount: number) => {
+    const consumersData = getMockProducerEServiceMonitoringSaturation({
+      eserviceId: ESERVICE_ID,
+      descriptorId: DESCRIPTOR_ID,
+    })
+    consumersData.pagination = { offset: 0, limit: 10, totalCount }
+    return render(
+      <ThemeProvider theme={theme}>
+        <MemoryRouter>
+          <ProviderEServiceMonitoringConsumersTable
+            eserviceId={ESERVICE_ID}
+            descriptorId={DESCRIPTOR_ID}
+            consumersData={consumersData}
+            pagination={{
+              page: 1,
+              count: 2,
+              itemsPerPageOptions: {
+                label: 'Righe per pagina',
+                limit: 10,
+                options: [10, 25],
+                onLimitChange: vi.fn(),
+              },
+              onChange: vi.fn(),
+            }}
+          />
+        </MemoryRouter>
+      </ThemeProvider>
+    )
+  }
+
+  it('hides the pagination when the total is 10 or fewer', () => {
+    renderTable(10)
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+  })
+
+  it('shows the pagination when the total exceeds 10', () => {
+    renderTable(11)
+    expect(screen.getByRole('navigation')).toBeInTheDocument()
   })
 })
