@@ -51,8 +51,9 @@ export function ProviderEServiceMonitoringConsumersTable({
   const { currentRoles } = AuthHooks.useJwt()
 
   const consumers = consumersData?.results ?? []
+
   const isEmpty = !isLoading && (!consumersData || consumers.length === 0)
-  const showPagination = consumers.length > 10
+  const showPagination = (consumersData?.pagination.totalCount ?? 0) > 10
   const canViewConsumer = routes.PROVIDE_ESERVICE_MONITORING_CONSUMER_DETAIL.authLevels.some(
     (role) => currentRoles.includes(role)
   )
