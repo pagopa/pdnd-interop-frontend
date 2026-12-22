@@ -70,7 +70,11 @@ const getConsumer = vi.mocked(ProducerServices.getDashboardConsumer)
 const copy = itPages.providerDashboardConsumerDetail
 const resultCount = (count: number) =>
   screen.queryByText(
-    (_, element) => element?.tagName === 'P' && element.textContent === `${count} risultati`
+    (_, element) =>
+      element?.tagName === 'P' &&
+      (count === 1
+        ? element.textContent === `${count} risultato`
+        : element.textContent === `${count} risultati`)
   )
 const summaryValue = (label: string = copy.summary) => screen.getByText(label).nextElementSibling
 
