@@ -57,7 +57,7 @@
             },
             "alerts": {
               "missingAttributes": "Il tuo ente non possiede gli attributi certificati richiesti dall’e-service. Puoi fare richiesta per un ente che ti ha delegato, se possiede gli attributi richiesti.",
-              "missingAttributesDelegated": "L’ente selezionato non possiede gli attributi certificati richiesti dall’e-service, seleziona un altro ente.",
+              "missingAttributesDelegated": "L’ente selezionato non possiede gli attributi certificati richiesti dal tuo e-service, seleziona un altro ente.",
               "delegated": "L’ente selezionato possiede gli attributi certificati richiesti dall’e-service. Per l’approvazione saranno verificati anche gli altri requisiti di accesso.",
               "owned": "Il tuo ente ha creato questo e-service: la richiesta di fruizione sarà approvata automaticamente, anche senza possedere gli attributi necessari.",
               "ownedDelegated": "Stai facendo richiesta di fruizione del tuo e-service per un ente che ti ha delegato: per l’approvazione saranno considerati i suoi attributi. "
