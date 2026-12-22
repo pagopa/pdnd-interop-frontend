@@ -1065,7 +1065,7 @@ describe('ProviderEServiceMonitoringTab', () => {
   })
 })
 
-describe('ProviderEServiceMonitoringConsumersTable pagination', () => {
+describe('ProviderEServiceMonitoringConsumersTable', () => {
   beforeEach(() => {
     mockUseJwt({ currentRoles: ['admin'] })
   })
