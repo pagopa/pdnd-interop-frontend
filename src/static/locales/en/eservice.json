@@ -364,6 +364,7 @@
           "recipient": {
             "label": "Recipient tenant",
             "options": {
+              "ALL": "All",
               "PA": "Public administrations",
               "PRIVATE": "Public service providers, publicly controlled companies, private individuals"
             }
