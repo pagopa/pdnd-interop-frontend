@@ -90,6 +90,7 @@ const PurposeTemplatesTab = () => {
     <SectionContainer
       sx={{
         backgroundColor: 'transparent',
+        padding: 0,
       }}
       title={t('title')}
       description={t('description')}
