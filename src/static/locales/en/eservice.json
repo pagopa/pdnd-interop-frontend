@@ -362,7 +362,7 @@
             "label": "Creator name"
           },
           "recipient": {
-            "label": "Recipient",
+            "label": "Recipient tenant",
             "options": {
               "PA": "Public administrations",
               "PRIVATE": "Public service providers, publicly controlled companies, private individuals"

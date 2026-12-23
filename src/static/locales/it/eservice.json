@@ -362,7 +362,7 @@
             "label": "Nome creatore"
           },
           "recipient": {
-            "label": "Destinatario",
+            "label": "Ente destinatario",
             "options": {
               "PA": "Pubbliche amministrazioni",
               "PRIVATE": "Gestori di pubblici servizi, Società a controllo pubblico, Privati"
