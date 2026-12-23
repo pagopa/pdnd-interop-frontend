@@ -42,10 +42,10 @@ vi.mock('@tanstack/react-query', async (importOriginal) => ({
   keepPreviousData: {},
 }))
 
-const renderTab = () =>
+const renderTab = (searchParams = '') =>
   renderWithApplicationContext(<PurposeTemplatesTab />, {
     withRouterContext: true,
-    nuqsTestingAdapterProps: { hasMemory: true },
+    nuqsTestingAdapterProps: { searchParams, hasMemory: true },
   })
 
 describe('PurposeTemplatesTab', () => {
@@ -63,9 +63,47 @@ describe('PurposeTemplatesTab', () => {
     expect(screen.getAllByRole('combobox')).toHaveLength(1)
     expect(screen.getByRole('button', { name: /trigger/ })).toBeInTheDocument()
     expect(mockedGetCatalogPurposeTemplates).toHaveBeenCalledWith(
-      expect.objectContaining({ eserviceIds: ['eservice-id'] })
+      expect.objectContaining({
+        eserviceIds: ['eservice-id'],
+        q: undefined,
+        creatorIds: undefined,
+        targetTenantKind: undefined,
+      })
     )
   })
+
+  it('omits the ALL recipient from the catalog query when selected', async () => {
+    const user = userEvent.setup()
+    renderTab()
+
+    await user.click(screen.getByRole('button', { name: 'trigger' }))
+    await user.click(screen.getByRole('combobox', { name: 'filters.recipient.label' }))
+    await user.click(await screen.findByRole('option', { name: 'filters.recipient.options.ALL' }))
+    await user.click(screen.getByRole('button', { name: 'actions.apply' }))
+
+    await waitFor(() =>
+      expect(mockedGetCatalogPurposeTemplates).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          eserviceIds: ['eservice-id'],
+          targetTenantKind: undefined,
+        })
+      )
+    )
+  })
+
+  it.each(['PA', 'PRIVATE'] as const)(
+    'passes the %s recipient to the catalog query',
+    (targetTenantKind) => {
+      renderTab(`?targetTenantKind=${targetTenantKind}`)
+
+      expect(mockedGetCatalogPurposeTemplates).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          eserviceIds: ['eservice-id'],
+          targetTenantKind,
+        })
+      )
+    }
+  )
 
   it('renders the empty state when there are no purpose templates', () => {
     renderTab()
