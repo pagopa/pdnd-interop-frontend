@@ -45,6 +45,10 @@ const FeatureFlagConfigs = z.object({
     .enum(['true', 'false'])
     .default('false')
     .transform((value) => value === 'true'),
+  FEATURE_FLAG_PRODUCER_DASHBOARD: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
 })
 
 const EndpointConfigs = z.object({
@@ -128,6 +132,7 @@ export const {
   FEATURE_FLAG_DPOP_CLIENT_ASSERTION_DEBUGGER,
   FEATURE_FLAG_DELEGATION_CONSTRAINT_SKIP,
   FEATURE_FLAG_ATTRIBUTE_CERTIFIED_DISCRETE,
+  FEATURE_FLAG_PRODUCER_DASHBOARD,
   DOCUMENTATION_URL,
   AVATAR_BASEPATH,
   SELFCARE_PRODUCT_ID,

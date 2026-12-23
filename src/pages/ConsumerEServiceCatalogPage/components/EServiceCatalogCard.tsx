@@ -12,18 +12,33 @@ import { PartyAvatar } from '@pagopa/mui-italia'
 import { useTranslation } from 'react-i18next'
 import React from 'react'
 import { catalogCardStyles, skeletonStyles } from '../style/eserviceCatalogCardStyle'
-import type { CatalogEService } from '@/api/api.generatedTypes'
+import type { CatalogEService, CatalogEServiceQueryResult } from '@/api/api.generatedTypes'
 import { commonTitleTextStyle, commonDescTextStyle } from '../style/commonStyle'
 import { EServiceCatalogCardActionButton } from './EServiceCatalogCardActionButton'
+import { useOptimisticSearchParams } from 'nuqs/adapters/react-router/v6'
+import { PARENT_QUERY_PARAMS_STATE_KEY } from '@/router'
+import { formatHierarchyWithoutParentRoot, getRootTenantFromHierarchy } from '@/utils/tenant.utils'
+import { TruncatedText } from '@/components/shared/TruncatedText'
 
 export const EServiceCatalogCard: React.FC<{
-  eservice: CatalogEService
+  eservice: CatalogEServiceQueryResult | CatalogEService
   disabled: boolean
   avatarUrl?: string
   prefetchFn: () => void
 }> = ({ eservice, disabled, prefetchFn, avatarUrl }) => {
   const { t: tCommon } = useTranslation('common')
   const { t } = useTranslation('eservice')
+
+  const searchParams = useOptimisticSearchParams()
+
+  const tenant = formatHierarchyWithoutParentRoot(
+    {
+      name: eservice.producer.name,
+      subUnitType: eservice.producer.subUnitType,
+    },
+    eservice.producer.parentTenants
+  )
+  const rootTenant = getRootTenantFromHierarchy(eservice.producer.parentTenants)
 
   return (
     <Card sx={{ ...catalogCardStyles.card, opacity: disabled ? 0.5 : 1 }}>
@@ -33,15 +48,16 @@ export const EServiceCatalogCard: React.FC<{
         title={
           <Box sx={catalogCardStyles.headerBox}>
             <PartyAvatar customSrc={avatarUrl} customAlt={eservice.producer.name} />
-            <Box sx={{ display: 'grid', gap: 0 }}>
-              <Typography
-                variant="caption"
-                color="text.secondary"
-                sx={catalogCardStyles.producerText}
-              >
-                {eservice.producer.name}
-              </Typography>
-            </Box>
+            <Stack>
+              <TruncatedText variant="caption" color="text.secondary">
+                {tenant}
+              </TruncatedText>
+              {rootTenant && (
+                <TruncatedText variant="caption" color="text.secondary">
+                  {rootTenant}
+                </TruncatedText>
+              )}
+            </Stack>
           </Box>
         }
       />
@@ -58,6 +74,7 @@ export const EServiceCatalogCard: React.FC<{
       <Box sx={{ minHeight: 6.5 }} />
       <CardActions sx={catalogCardStyles.actions}>
         <EServiceCatalogCardActionButton
+          queryParamsState={{ [PARENT_QUERY_PARAMS_STATE_KEY]: searchParams.toString() }}
           prefetchFn={prefetchFn}
           disabled={disabled}
           to="SUBSCRIBE_CATALOG_VIEW"

@@ -69,7 +69,15 @@ describe('FiltersSection', () => {
         fields: defaultProps.fields,
         filters,
         onChangeActiveFilters: defaultProps.onChangeActiveFilters,
+        submitButtonVariant: undefined,
       })
+    )
+  })
+
+  it('forwards the requested submit button variant', () => {
+    render(<FiltersSection {...defaultProps} submitButtonVariant="outlined" />)
+    expect(filtersMock).toHaveBeenCalledWith(
+      expect.objectContaining({ submitButtonVariant: 'outlined' })
     )
   })
 
@@ -79,6 +87,34 @@ describe('FiltersSection', () => {
 
     rerender(<FiltersSection {...defaultProps} results={42} />)
     expect(screen.getByText('results:42')).toBeInTheDocument()
+  })
+
+  it('keeps reset, additional filters and sorting available when results are hidden', () => {
+    const sorting = {
+      options: [{ label: 'A', value: 'a' }],
+      sortBy: 'a',
+      onSortingChange: vi.fn(),
+    }
+    const { rerender } = render(
+      <FiltersSection {...defaultProps} showResults={false} filters={{ q: 'abc' }} />
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'remove' }))
+    expect(defaultProps.onResetActiveFilters).toHaveBeenCalledTimes(1)
+    expect(screen.queryByText('results:0')).not.toBeInTheDocument()
+
+    rerender(
+      <FiltersSection
+        {...defaultProps}
+        showResults={false}
+        additionals={[{ title: 'section', fields: [] }]}
+      />
+    )
+    expect(screen.getByTestId('additional-filters')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'remove' })).not.toBeInTheDocument()
+
+    rerender(<FiltersSection {...defaultProps} showResults={false} sorting={sorting} />)
+    expect(screen.getByTestId('sort-by')).toBeInTheDocument()
+    expect(screen.queryByText('results:0')).not.toBeInTheDocument()
   })
 
   it('does not render AdditionalFilters when additionals is undefined or empty', () => {

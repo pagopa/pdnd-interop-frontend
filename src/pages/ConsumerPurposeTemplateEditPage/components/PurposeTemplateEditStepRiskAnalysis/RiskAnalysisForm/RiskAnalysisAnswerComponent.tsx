@@ -22,6 +22,7 @@ import { useParams } from '@/router'
 import { PurposeTemplateMutations } from '@/api/purposeTemplate/purposeTemplate.mutations'
 import { PurposeTemplateDownloads } from '@/api/purposeTemplate/purposeTemplate.downloads'
 import { getDownloadDocumentName } from '@/utils/purposeTemplate.utils'
+import { usePageContainerFormDirtyState } from '@/hooks/usePageContainerFormDirtyState'
 
 // Document Upload Form Component
 const DocumentUploadForm: React.FC<{
@@ -95,9 +96,14 @@ export const RiskAnalysisAnswerComponent: React.FC<{
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
 
   // Form for document upload
+  // The pending document is kept registered (no shouldUnregister) and explicitly reset whenever
+  // the input is hidden, so its dirty state stays comparable with the default value.
   const documentFormMethods = useForm<{ doc: File | null }>({
-    shouldUnregister: true,
+    defaultValues: { doc: null },
   })
+  // Independent from the outer risk analysis form: a pending (not yet uploaded) document
+  // must be reported to the PageContainer on its own.
+  usePageContainerFormDirtyState(documentFormMethods.control)
 
   // Get documents from annotation
   const docs: RiskAnalysisTemplateAnswerAnnotationDocument[] = annotation?.docs || []
@@ -172,6 +178,8 @@ export const RiskAnalysisAnswerComponent: React.FC<{
     setValue(`annotations.${questionKey}`, undefined, { shouldDirty: true })
     setValue(`answerIds.${questionKey}`, undefined, { shouldDirty: true })
     setValue(`__annotationUpload.${questionKey}`, null, { shouldDirty: true })
+    documentFormMethods.reset()
+    setSelectedFile(null)
     setShowDocInput(false)
   }
 
@@ -190,7 +198,12 @@ export const RiskAnalysisAnswerComponent: React.FC<{
 
         deleteAnswerAnnotation(
           { purposeTemplateId, answerId: existingAnswerId },
-          { onSuccess: clearAnnotation }
+          {
+            onSuccess: () => {
+              clearAnnotation()
+              showToast(t('notifications.annotationDeletedSuccess'), 'success')
+            },
+          }
         )
       },
     })
@@ -232,6 +245,7 @@ export const RiskAnalysisAnswerComponent: React.FC<{
           documentFormMethods.reset()
           setShowDocInput(false)
           setSelectedFile(null)
+          showToast(t('notifications.documentUploadedSuccess'), 'success')
         },
       }
     )
@@ -267,7 +281,12 @@ export const RiskAnalysisAnswerComponent: React.FC<{
 
     deleteDocumentFromAnnotation(
       { purposeTemplateId, answerId: existingAnswerId, documentId: doc.id },
-      { onSuccess: removeDocFromForm }
+      {
+        onSuccess: () => {
+          removeDocFromForm()
+          showToast(t('notifications.documentDeletedSuccess'), 'success')
+        },
+      }
     )
   }
 

@@ -1,5 +1,6 @@
 import React from 'react'
 import { render as rtlRender, screen, fireEvent } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { ThemeProvider } from '@mui/material'
 import { theme } from '@pagopa/mui-italia'
@@ -23,6 +24,16 @@ describe('SortBy', () => {
   it('renders the label of the selected option', () => {
     render(<SortBy options={options} sortBy="date" onSortingChange={onSortingChange} />)
     expect(screen.getByRole('button', { name: 'Date' })).toBeInTheDocument()
+  })
+
+  it('marks the current option as selected in the menu', async () => {
+    const user = userEvent.setup()
+    render(<SortBy options={options} sortBy="date" onSortingChange={onSortingChange} />)
+
+    await user.click(screen.getByRole('button', { name: 'Date' }))
+
+    expect(screen.getByRole('menuitem', { name: 'Date' })).toHaveClass('Mui-selected')
+    expect(screen.getByRole('menuitem', { name: 'Name' })).not.toHaveClass('Mui-selected')
   })
 
   it('renders an empty label when sortBy matches no option', () => {

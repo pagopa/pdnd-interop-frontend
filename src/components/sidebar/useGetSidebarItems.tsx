@@ -12,11 +12,15 @@ import NotificationsIcon from '@mui/icons-material/Notifications'
 import AssignmentIcon from '@mui/icons-material/Assignment'
 import { useTranslation } from 'react-i18next'
 import { useIsOrganizationAllowedToDelegations } from '@/api/hooks'
+import { FEATURE_FLAG_PRODUCER_DASHBOARD } from '@/config/env'
 
 export function useGetSidebarItems(): SidebarRoutes {
   const { t } = useTranslation('sidebar', { keyPrefix: 'menuItem' })
   const { currentRoles, isSupport, isReviewer, isViewer, isOrganizationAllowedToProduce } =
     AuthHooks.useJwt()
+  const canAccessProducerDashboard = routes.PROVIDE_DASHBOARD.authLevels.some((role) =>
+    currentRoles.includes(role)
+  )
 
   const { data: tenant } = TenantHooks.useGetActiveUserParty()
   const shouldCheckDelegationsPermission = isSupport || currentRoles.includes('admin')
@@ -65,9 +69,15 @@ export function useGetSidebarItems(): SidebarRoutes {
       {
         icon: ProviderIcon,
         label: t('provider.provider'),
-        rootRouteKey: 'PROVIDE_ESERVICE_LIST',
+        rootRouteKey:
+          FEATURE_FLAG_PRODUCER_DASHBOARD && canAccessProducerDashboard
+            ? 'PROVIDE_DASHBOARD'
+            : 'PROVIDE_ESERVICE_LIST',
         hide: !isSupport && !isOrganizationAllowedToProduce,
         children: [
+          ...(FEATURE_FLAG_PRODUCER_DASHBOARD && canAccessProducerDashboard
+            ? [{ to: 'PROVIDE_DASHBOARD' as const, label: t('provider.dashboard') }]
+            : []),
           { to: 'PROVIDE_ESERVICE_LIST', label: t('provider.providerEservice') },
           { to: 'PROVIDE_AGREEMENT_LIST', label: t('provider.providerAgreeemnt') },
           { to: 'PROVIDE_PURPOSE_LIST', label: t('provider.providerPurpose') },
@@ -137,6 +147,7 @@ export function useGetSidebarItems(): SidebarRoutes {
     isOrganizationAllowedToProduce,
     isOrganizationAllowedToDelegations,
     isOrganizationAllowedToDelegationsLoading,
+    canAccessProducerDashboard,
     isSupport,
     isReviewer,
     isViewer,

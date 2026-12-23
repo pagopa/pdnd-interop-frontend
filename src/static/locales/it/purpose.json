@@ -317,7 +317,7 @@
     },
     "riskAnalysisSection": {
       "title": "Analisi del rischio",
-      "providerRiskAnalysisAlert": "L’e-service scelto per questa finalità prevede che i dati vengano inviati dal fruitore all’erogatore. L’analisi del rischio è statata quindi compilata dall’erogatore.",
+      "providerRiskAnalysisAlert": "L’analisi del rischio è stata compilata dall’erogatore perché l’e-service associato a questa finalità riceve dati. Per questo non puoi modificarla.",
       "reviewStatus": {
         "chip": {
           "approvalToRequest": "Approvazione da richiedere",
@@ -348,10 +348,14 @@
   },
   "list": {
     "cantCreatePurposeTooltip": "Non puoi creare finalità perché non hai e-service da associare",
-    "newVersionAvailableTooltip": "Il fruitore ha richiesto un adeguamento che richiede la tua approvazione. Accedi alla finalità per maggiori dettagli",
+    "newVersionAvailableTooltip": "Hai una richiesta di cambio stima in attesa",
+    "noResultsLabel": "Nessun risultato trovato",
+    "providerTableLabel": "Finalità ricevute",
     "waitingForApprovalVersionTooltip": "Hai richiesto un adeguamento che richiede l’approvazione dell’erogatore. Accedi alla finalità per maggiori dettagli",
     "riskAnalysisApproved": "Analisi del rischio approvata",
     "riskAnalysisRejected": "Analisi del rischio rifiutata",
+    "noResultsLabel": "Nessun risultato trovato",
+    "tableLabel": "Finalità inoltrate",
     "filters": {
       "nameField": {
         "label": "Cerca per nome finalità"
@@ -594,11 +598,11 @@
             "na": "n/a",
             "dailyCallsPerConsumer": {
               "label": "Per fruitore",
-              "value": "<strong>{{min}}</strong> chiamate disponibili su <strong>{{max}}</strong>"
+              "value": "{{min}} chiamate disponibili su {{max}}"
             },
             "dailyCallsTotal": {
               "label": "Totali",
-              "value": "<strong>{{min}}</strong> chiamate disponibili su <strong>{{max}}</strong>"
+              "value": "{{min}} chiamate disponibili su {{max}}"
             }
           },
           "riskAnalysisSection": {

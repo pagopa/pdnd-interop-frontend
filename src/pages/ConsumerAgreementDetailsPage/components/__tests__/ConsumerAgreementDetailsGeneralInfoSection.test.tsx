@@ -56,11 +56,11 @@ vi.mock('@/api/agreement', () => ({
     useDownloadSignedContract: () => mockDownloadSignedContract,
   },
 }))
-function mockUseConsumerAgreementDetailsContext() {
+function mockUseConsumerAgreementDetailsContext(agreement = agreementMock) {
   const useConsumerAgreementDetailsContextSpy = vi
     .spyOn(ConsumerAgreementContext, 'useConsumerAgreementDetailsContext')
     .mockReturnValue({
-      agreement: agreementMock,
+      agreement,
       descriptorAttributes: {
         certified: [],
         declared: [],
@@ -95,29 +95,108 @@ describe('ConsumerPurposeDetailsGeneralInfoSection', () => {
   })
 
   it('should display provider(erogatore)', () => {
-    mockUseConsumerAgreementDetailsContext()
+    const agreementWithParentTenants = createMockAgreement({
+      producer: {
+        ...agreementMock.producer,
+        parentTenants: [{ id: 'producer-parent-id', name: 'Producer Parent' }],
+      },
+    })
+    mockUseConsumerAgreementDetailsContext(agreementWithParentTenants)
     const screen = renderWithApplicationContext(<ConsumerAgreementDetailsGeneralInfoSection />, {
       withReactQueryContext: true,
       withRouterContext: true,
     })
 
-    const producerAgreementName = screen.getByText(agreementMock.producer.name)
+    const producerAgreementName = screen.getByText(
+      `${agreementMock.producer.name} - Producer Parent`
+    )
     expect(producerAgreementName).toBeInTheDocument()
   })
 
   it('should display consumer (fruitore)', () => {
+    const agreementWithParentTenants = createMockAgreement({
+      consumer: {
+        ...agreementMock.consumer,
+        parentTenants: [{ id: 'consumer-parent-id', name: 'Consumer Parent' }],
+      },
+    })
+    mockUseConsumerAgreementDetailsContext(agreementWithParentTenants)
+    const screen = renderWithApplicationContext(<ConsumerAgreementDetailsGeneralInfoSection />, {
+      withReactQueryContext: true,
+      withRouterContext: true,
+    })
+
+    const consumerAgreementName = screen.getByText(
+      `${agreementMock.consumer.name} - Consumer Parent`
+    )
+    expect(consumerAgreementName).toBeInTheDocument()
+  })
+
+  it('should display producer and consumer without parent tenants', () => {
     mockUseConsumerAgreementDetailsContext()
     const screen = renderWithApplicationContext(<ConsumerAgreementDetailsGeneralInfoSection />, {
       withReactQueryContext: true,
       withRouterContext: true,
     })
 
-    const consumerAgreementName = screen.getByText(agreementMock.consumer.name)
-    expect(consumerAgreementName).toBeInTheDocument()
+    expect(screen.getByText(agreementMock.producer.name)).toBeInTheDocument()
+    expect(screen.getByText(agreementMock.consumer.name)).toBeInTheDocument()
+  })
+
+  it('should display producer and consumer with two parent tenants', () => {
+    const agreementWithTwoParentTenants = createMockAgreement({
+      producer: {
+        ...agreementMock.producer,
+        parentTenants: [
+          { id: 'producer-parent-1-id', name: 'Producer Parent 1' },
+          { id: 'producer-parent-2-id', name: 'Producer Parent 2' },
+        ],
+      },
+      consumer: {
+        ...agreementMock.consumer,
+        parentTenants: [
+          { id: 'consumer-parent-1-id', name: 'Consumer Parent 1' },
+          { id: 'consumer-parent-2-id', name: 'Consumer Parent 2' },
+        ],
+      },
+    })
+    mockUseConsumerAgreementDetailsContext(agreementWithTwoParentTenants)
+    const screen = renderWithApplicationContext(<ConsumerAgreementDetailsGeneralInfoSection />, {
+      withReactQueryContext: true,
+      withRouterContext: true,
+    })
+
+    expect(
+      screen.getByText(`${agreementMock.producer.name} - Producer Parent 1 - Producer Parent 2`)
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(`${agreementMock.consumer.name} - Consumer Parent 1 - Consumer Parent 2`)
+    ).toBeInTheDocument()
+  })
+
+  it('should not show signed agreement download while the agreement is pending', () => {
+    mockUseConsumerAgreementDetailsContext({
+      ...agreementMock,
+      state: 'PENDING',
+      isDocumentReady: false,
+    })
+    const screen = renderWithApplicationContext(<ConsumerAgreementDetailsGeneralInfoSection />, {
+      withReactQueryContext: true,
+      withRouterContext: true,
+    })
+
+    expect(
+      screen.queryByRole('button', {
+        name: /agreement.consumerRead.sections.generalInformations.documentation.link.label/i,
+      })
+    ).not.toBeInTheDocument()
   })
 
   it('should not be available download of signed agreement if document is not ready yet', () => {
-    mockUseConsumerAgreementDetailsContext()
+    mockUseConsumerAgreementDetailsContext({
+      ...agreementMock,
+      isDocumentReady: false,
+    })
     const screen = renderWithApplicationContext(<ConsumerAgreementDetailsGeneralInfoSection />, {
       withReactQueryContext: true,
       withRouterContext: true,

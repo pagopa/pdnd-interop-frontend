@@ -3,7 +3,6 @@ import path from 'path'
 
 const openApiSpecificationFileUrl =
   'https://raw.githubusercontent.com/pagopa/interop-be-monorepo/refs/heads/develop/packages/api-clients/open-api/bffApi.yml'
-
 const apiFolderPath = path.resolve('./src/api/')
 
 generateApi({
@@ -11,7 +10,7 @@ generateApi({
   url: openApiSpecificationFileUrl,
   output: apiFolderPath,
   generateClient: false,
-  generateUnionEnums: true,
+  enumStyle: 'union',
   extractRequestParams: true,
   extractRequestBody: true,
   generateRouteTypes: true,
