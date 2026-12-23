@@ -17,7 +17,7 @@ import { ChevronRight } from '@mui/icons-material'
 import { formatHierarchyWithoutParentRoot, getRootTenantFromHierarchy } from '@/utils/tenant.utils'
 import { TruncatedText } from '@/components/shared/TruncatedText'
 
-const Recipient: TargetTenantKind[] = ['PA', 'PRIVATE']
+const Recipient: Array<'ALL' | TargetTenantKind> = ['ALL', 'PA', 'PRIVATE']
 
 const PurposeTemplatesTab = () => {
   const { t } = useTranslation('eservice', { keyPrefix: 'consumer.detail.purposeTemplates' })
@@ -76,7 +76,12 @@ const PurposeTemplatesTab = () => {
   // Ensure eserviceId is always present in query params
   const queryParams: GetCatalogPurposeTemplatesParams = {
     ...paginationParams,
-    ...filters,
+    q: filters.q ?? undefined,
+    creatorIds: filters.creatorIds?.length ? filters.creatorIds : undefined,
+    targetTenantKind:
+      filters.targetTenantKind && filters.targetTenantKind !== 'ALL'
+        ? filters.targetTenantKind
+        : undefined,
     eserviceIds: [eserviceId],
   }
 
@@ -90,6 +95,7 @@ const PurposeTemplatesTab = () => {
     <SectionContainer
       sx={{
         backgroundColor: 'transparent',
+        padding: 0,
       }}
       title={t('title')}
       description={t('description')}
